@@ -10,6 +10,12 @@ replays_demo/
 traces/
 aprenentatge/dades/
 
+# Memòria: plantilles de la universitat (material del tutor) i imatges de revisió
+memoria/plantilla/
+memoria/previsualitzacio/
+~$*
+
 # Python
 __pycache__/
 *.pyc
+memoria/font/construir.log

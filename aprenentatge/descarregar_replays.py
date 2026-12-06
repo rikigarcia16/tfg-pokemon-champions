@@ -35,10 +35,13 @@ BASE = "https://replay.pokemonshowdown.com"
 USER_AGENT = "tfg-pokemon-champions-dataset/0.1 (+https://github.com/rikigarcia16/tfg-pokemon-champions)"
 DATA = Path(__file__).resolve().parent / "dades"
 
-# Formats competitius de Champions: individuals (BSS) i dobles (VGC), regulació actual i anterior.
+# De moment el TFG treballa només amb individuals (BSS): regulació actual i anterior.
 FORMATS = [
     "gen9championsbssregmc",
     "gen9championsbssregmb",
+]
+# Dobles (VGC), per si més endavant s'amplia el TFG: --formats amb aquests noms.
+VGC_FORMATS = [
     "gen9championsvgc2026regmc",
     "gen9championsvgc2026regmcbo3",
     "gen9championsvgc2026regmb",
@@ -217,7 +220,7 @@ def stats() -> None:
                 label = name
         return label
 
-    for fmt in FORMATS:
+    for fmt in FORMATS + VGC_FORMATS:
         index = read_jsonl(DATA / "index" / f"{fmt}.jsonl")
         if not index:
             continue

@@ -7,13 +7,13 @@ ciutat: Tarragona
 any: 2027
 
 @RESUM_CA
-Pokémon Champions és un joc de combats per torns amb informació oculta: cap jugador coneix les estadístiques, els objectes ni els moviments exactes del rival. Aquest treball desenvolupa un agent que juga el format competitiu oficial (BSS Reg M-C) en un servidor local de Pokémon Showdown, explica cada decisió i servirà de rival de pràctica. La primera versió és heurística i fa servir un estimador de dany propi que suposa explícitament les estadístiques del rival. En 300 combats guanya el 99% contra un rival aleatori, el 89% contra un que tria el moviment més potent i entre el 64% i el 76% contra l'agent heurístic de poke-env. També s'han indexat 771.491 repeticions públiques, classificables per rànquing i sense bots, per entrenar models amb partides de jugadors experts.
+Pokémon Champions és un joc de combats per torns amb informació oculta: cap jugador coneix les estadístiques, els objectes ni els moviments exactes del rival. Aquest treball desenvolupa un agent que juga el format competitiu oficial (BSS Reg M-C) en un servidor local de Pokémon Showdown, explica cada decisió i servirà de rival de pràctica. La primera versió és heurística i fa servir un estimador de dany propi que suposa explícitament les estadístiques del rival. En 300 combats guanya el 99% contra un rival aleatori, el 89% contra un que tria el moviment més potent i entre el 64% i el 76% contra l'agent heurístic de poke-env. També s'han descarregat les 25.410 repeticions públiques del format d'individuals, classificables per rànquing i sense bots, per entrenar models amb partides de jugadors experts.
 
 @RESUM_ES
-Pokémon Champions es un juego de combates por turnos con información oculta: ningún jugador conoce las estadísticas, los objetos ni los movimientos exactos del rival. Este trabajo desarrolla un agente que juega el formato competitivo oficial (BSS Reg M-C) en un servidor local de Pokémon Showdown, explica cada decisión y servirá de rival de práctica. La primera versión es heurística y usa un estimador de daño propio que supone explícitamente las estadísticas del rival. En 300 combates gana el 99% contra un rival aleatorio, el 89% contra uno que elige el movimiento más potente y entre el 64% y el 76% contra el agente heurístico de poke-env. También se han indexado 771.491 repeticiones públicas, clasificables por ranking y sin bots, para entrenar modelos con partidas de jugadores expertos.
+Pokémon Champions es un juego de combates por turnos con información oculta: ningún jugador conoce las estadísticas, los objetos ni los movimientos exactos del rival. Este trabajo desarrolla un agente que juega el formato competitivo oficial (BSS Reg M-C) en un servidor local de Pokémon Showdown, explica cada decisión y servirá de rival de práctica. La primera versión es heurística y usa un estimador de daño propio que supone explícitamente las estadísticas del rival. En 300 combates gana el 99% contra un rival aleatorio, el 89% contra uno que elige el movimiento más potente y entre el 64% y el 76% contra el agente heurístico de poke-env. También se han descargado las 25.410 repeticiones públicas del formato individual, clasificables por ranking y sin bots, para entrenar modelos con partidas de jugadores expertos.
 
 @RESUM_EN
-Pokémon Champions is a turn-based battle game with hidden information: no player knows the opponent's exact stats, items or moves. This project develops an agent that plays the official competitive format (BSS Reg M-C) on a local Pokémon Showdown server, explains every decision and will serve as a practice opponent. The first version is heuristic and uses its own damage estimator, which makes explicit assumptions about the opponent's stats. Over 300 battles it wins 99% against a random player, 89% against a max-base-power player and between 64% and 76% against poke-env's heuristic agent. An index of 771,491 public replays has also been built, which can be filtered by rating and stripped of bot games, to train models on games played by expert players.
+Pokémon Champions is a turn-based battle game with hidden information: no player knows the opponent's exact stats, items or moves. This project develops an agent that plays the official competitive format (BSS Reg M-C) on a local Pokémon Showdown server, explains every decision and will serve as a practice opponent. The first version is heuristic and uses its own damage estimator, which makes explicit assumptions about the opponent's stats. Over 300 battles it wins 99% against a random player, 89% against a max-base-power player and between 64% and 76% against poke-env's heuristic agent. All 25,410 public singles replays have also been downloaded; they can be filtered by rating and stripped of bot games to train models on games played by expert players.
 
 @COS
 # Introducció
@@ -145,7 +145,7 @@ A la reunió de l'1 de desembre de 2026 es van identificar els riscos de la Taul
 | RF6 | Avaluar l'agent contra agents de referència amb intervals de confiança | Fet
 | RF7 | Permetre que una persona hi jugui des del navegador | Fet (en local)
 | RF8 | Construir un índex de les repeticions públiques de Champions | Fet
-| RF9 | Descarregar les repeticions i classificar-les per rànquing i bots | En curs
+| RF9 | Descarregar les repeticions d'individuals i classificar-les per rànquing i bots | Descàrrega feta; classificació prevista
 | RF10 | Extreure de cada repetició els equips, les accions i el resultat | Previst
 | RF11 | Entrenar un model a partir de les partides PRO | Previst
 | RF12 | Mostrar explicacions entenedores per a jugadors | Previst
@@ -196,7 +196,7 @@ Les repeticions es desen comprimides en blocs gzip complets de 200 en 200. Si el
 ## Disseny del conjunt de dades
 El conjunt de dades es construeix en tres fases (Figura 4): un índex de totes les repeticions públiques de cada format, la descàrrega del log de cada repetició i la classificació. La descàrrega comença per les partides amb rànquing més alt, de manera que si s'atura, les dades ja obtingudes són les més valuoses.
 [FIG fig_pipeline_dades.png | Procés de construcció del conjunt de dades | 15.5]
-Es descarreguen sis formats: BSS i VGC de les regulacions M-B i M-C, incloent-hi les variants al millor de tres partides. La regulació anterior aporta més partides del mateix joc, encara que amb una llista de Pokémon una mica diferent.
+Es descarreguen els dos formats d'individuals: BSS Reg M-C, que és el format del treball, i la regulació anterior, M-B, que aporta més partides del mateix joc amb una llista de Pokémon una mica diferent. Els quatre formats de dobles (VGC de les regulacions M-B i M-C, incloent-hi les variants al millor de tres) només s'han indexat per comparar-ne el volum: de moment el TFG se centra en individuals i no se'n descarreguen les partides.
 
 ## Interfície d'usuari
 Actualment la interfície és el client web oficial de Showdown, servit en local, i la consola de l'agent, que mostra a cada torn les tres millors alternatives, la puntuació i el motiu. Per a la versió final (abril i maig de 2027) es preveu un backend que exposi l'agent i un frontend amb les explicacions pensades per al jugador, no per al desenvolupador.
@@ -296,6 +296,7 @@ L'agent supera els tres rivals amb significació estadística: el límit inferio
 | Combat d'una persona contra l'agent des del navegador | RF7 | Correcte
 | Torneig de 300 combats | RF2, RF6, RNF1, RNF2 | Correcte: 0 errors de l'agent
 | Índex de BSS Reg M-C | RF8 | Correcte: 18.645 repeticions del 9-9-2026 a l'1-12-2026
+| Descàrrega completa d'individuals | RF9 | Correcte: 25.410 repeticions, totes llegibles
 | Reprendre la descàrrega després d'aturar-la | RF9, RNF5 | Correcte: continua des de done.txt
 
 ## Estat del conjunt de dades
@@ -303,7 +304,7 @@ L'índex conté 771.491 repeticions públiques dels sis formats fins a l'1 de de
 [FIG fig_dataset_rankings.png | Repeticions públiques per format i rànquing | 15.5]
 Se n'extreuen tres conclusions. Primera, el format de dobles té molt més volum que el d'individuals: 227.475 partides a VGC Reg M-C davant de 18.645 a BSS Reg M-C en el mateix període, unes 2.700 al dia davant de 225. Segona, els bots són una part important de les dades: a VGC Reg M-B, 154.458 partides (el 48%) tenen algun jugador amb "bot" al nom, de manera que filtrar-los és imprescindible per parlar de partides PRO. Tercera, l'escala del rànquing depèn del format: a BSS cap partida supera els 1.600 punts i el màxim és d'uns 1.550, mentre que a VGC Reg M-C n'hi ha 8.733 per sobre. Per això el llindar de PRO es definirà per percentil dins de cada format.
 
-En el moment de redactar aquest capítol s'estan descarregant els logs, començant per BSS Reg M-C i per les partides de rànquing més alt. Un log de BSS comprimit ocupa menys d'1 kB, de manera que el conjunt complet cap en uns pocs gigabytes.
+S'han descarregat totes les repeticions d'individuals: 25.410 partides (18.645 de Reg M-C i 6.765 de Reg M-B), que ocupen 15 MB comprimides, menys d'1 kB per partida. Tot i que dobles té unes dotze vegades més partides, el treball se centra de moment en individuals, que és el format de l'agent; les partides de dobles queden com a ampliació possible.
 
 ## Avaluació prevista
 - Banc de proves reproduïble: més combats per rival, 4–6 equips del metajoc i diverses execucions per mesurar la variància.

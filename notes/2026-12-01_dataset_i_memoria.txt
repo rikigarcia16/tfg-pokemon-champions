@@ -1,0 +1,276 @@
+NOTES DE TREBALL · 1 DE DESEMBRE DE 2026
+========================================
+
+Què es va fer aquest dia, pas a pas, i per què. Escrit perquè puguis entendre
+cada peça i refer-la tu si cal.
+
+Resum en tres línies:
+  1. Es va arreglar el servidor de Showdown, que havia deixat d'arrencar.
+  2. Es va construir el conjunt de dades de partides "PRO" (pas de desembre del Planning).
+  3. Es va generar la memòria del TFG amb la plantilla oficial de la universitat.
+
+
+-----------------------------------------------------------------------
+0. ON ÉS CADA COSA
+-----------------------------------------------------------------------
+
+Tot és a C:\Users\rinox\Desktop\Pokemon Showdown
+
+  1_servidor.bat                      Arreglat avui (Node portable al PATH)
+  aprenentatge\descarregar_replays.py Descarregador de repeticions (NOU)
+  aprenentatge\dades\index\           Índex de repeticions, un .jsonl per format (no va a git)
+  aprenentatge\dades\replays\         Repeticions completes, un .jsonl.gz per format (no va a git)
+  aprenentatge\dades\descarrega.log   Registre de la descàrrega en curs
+  memoria\Memoria-TFG.docx            Memòria en Word, editable (NOU)
+  memoria\Memoria-TFG.pdf             La mateixa memòria en PDF (NOU)
+  memoria\Reunio-tutor-2026-12.pdf    Guió i pla de la reunió amb el tutor
+  memoria\font\memoria.txt            Text de la memòria (el que s'edita)
+  memoria\font\construir_memoria.ps1  Converteix memoria.txt a Word amb la plantilla
+  memoria\font\figures.py             Genera les figures a partir dels resultats
+  memoria\font\previsualitzar.py      Passa pàgines del PDF a imatges per revisar-les
+  memoria\figures\                    Les 6 figures de la memòria
+  memoria\plantilla\                  Plantilla oficial, portada i TFG d'exemple (no va a git)
+  notes\                              Aquestes notes
+
+Git: tot el que és nou està al commit 4bd0fcc de la branca main, encara NO pujat
+a GitHub. Les plantilles del tutor i les dades queden fora (.gitignore).
+
+
+-----------------------------------------------------------------------
+1. EL SERVIDOR NO ARRENCAVA
+-----------------------------------------------------------------------
+
+Símptoma: 1_servidor.bat s'obria i es tancava sense fer res.
+
+Com es va trobar la causa:
+  - Es va engegar el servidor a mà amb la sortida d'errors desada en un fitxer.
+  - L'error era: "node no se reconoce como un comando..." dins de "node build".
+
+Per què passava:
+  - El fitxer "pokemon-showdown" comprova si el codi està compilat i, si no ho
+    està, executa "node build" cridant "node" pel PATH de Windows.
+  - Nosaltres fem servir un Node portable (tools\node-v22.11.0-win-x64\) que NO
+    és al PATH. Abans funcionava perquè la compilació ja estava feta; algun canvi
+    (dates de fitxers, actualització...) va fer que tornés a voler compilar.
+
+Solució:
+  - A 1_servidor.bat s'afegeix la carpeta del Node portable al PATH abans
+    d'arrencar:  set "PATH=%~dp0tools\node-v22.11.0-win-x64;%PATH%"
+  - Es va comprovar: servidor escoltant al port 8000, demo de consola completa
+    (victòria en 5 torns) i client web connectant amb canvi de nom.
+
+Lliçó: quan una eina en crida una altra "pel nom", ha d'estar al PATH.
+
+
+-----------------------------------------------------------------------
+2. QUÈ DEIA EL TUTOR (Planning.xlsx i Acords.docx, carpeta compartida)
+-----------------------------------------------------------------------
+
+Només es van LLEGIR. A la carpeta del tutor no es toca res.
+
+Planning:
+  Novembre   Guardar traces i replays        (fet)
+  Desembre   Guardar dades de combats PRO    <-- el pas d'avui
+  Des.-Gen.  Definir el model a entrenar
+  Febrer     Training
+  Març       Avaluació
+  Abril      "Backend"
+  Maig       Frontend i documentació
+  Juny       Presentació
+
+Acords:
+  - Riscos: tenir dades -> només Pokémon; tenir prou dades -> fer moltes
+    simulacions i descarregar partides PRO, i decidir com classificar-les.
+  - Maquinari: GPU AMD i 32 GB de RAM.
+  - Decidir quins models fer servir de seguida.
+  - Abast: només Pokémon. Presentació al juny.
+
+
+-----------------------------------------------------------------------
+3. EL CONJUNT DE DADES DE PARTIDES PRO
+-----------------------------------------------------------------------
+
+3.1 D'on surten les dades
+  Showdown publica les repeticions que els jugadors desen, amb una API pública:
+    - Cerca:  https://replay.pokemonshowdown.com/search.json?format=<format>
+              Torna 51 resultats, de la més nova a la més antiga.
+              Amb &before=<data> torna les anteriors a aquella data.
+    - Una:    https://replay.pokemonshowdown.com/<id>.json
+              Torna la repetició sencera, amb el "log" del combat.
+  Cada resultat de la cerca ja porta el RÀNQUING de la partida. Això és clau,
+  perquè permet saber quines són "PRO" sense haver de baixar-les totes.
+
+3.2 Quins formats
+  Els sis formats competitius de Champions:
+    gen9championsbssregmc        individuals, regulació actual (la del TFG)
+    gen9championsbssregmb        individuals, regulació anterior
+    gen9championsvgc2026regmc    dobles, regulació actual
+    gen9championsvgc2026regmcbo3 dobles, al millor de 3 (estil torneig)
+    gen9championsvgc2026regmb    dobles, regulació anterior
+    gen9championsvgc2026regmbbo3 dobles, regulació anterior, al millor de 3
+  Per què també la regulació anterior: és el mateix joc i dona més partides.
+  Per què també dobles: el tutor va dir que si dobles dona més dades, endavant.
+
+3.3 Com funciona el descarregador (aprenentatge\descarregar_replays.py)
+  Tres fases, que es poden llançar juntes ("all") o per separat:
+
+  a) INDEX: per a cada format, demana pàgines de la cerca cap enrere fins al
+     principi i desa una línia per repetició a dades\index\<format>.jsonl
+     (id, data, jugadors, rànquing).
+       - Detall important: "before" és exclusiu i diverses partides poden tenir
+         el mateix segon. Per no perdre'n cap, es demana "data de la més antiga
+         + 1" i s'eliminen els repetits. Si una pàgina no porta res de nou,
+         s'avança.
+       - Si es torna a executar, només demana les partides noves.
+
+  b) DOWNLOAD: baixa el JSON complet de cada repetició de l'índex,
+     ORDENADES PER RÀNQUING DE MÉS ALT A MÉS BAIX.
+       - Per què aquest ordre: si s'atura, el que ja tens és el més valuós.
+       - Es desa a dades\replays\<format>.jsonl.gz en blocs de 200. Cada bloc
+         és un "membre" gzip complet: si el procés s'atura a mitges, el fitxer
+         continua sent llegible.
+       - Els id ja baixats van a <format>.done.txt; en reprendre, se salten.
+       - Es treu el camp "inputlog" (no aporta res i ocupa).
+
+  c) STATS: resum per format, per franja de rànquing i separant bots.
+
+  Bones pràctiques amb el servidor de Showdown (és un projecte de voluntaris):
+       - Màxim 3 peticions per segon entre tots els fils (classe Throttle).
+       - Si respon 429 o 5xx (com el 522 de l'octubre), reintenta esperant
+         2, 4, 8... segons (espera exponencial).
+       - User-Agent amb el nom del projecte i l'enllaç al repositori, sense
+         correus ni dades personals.
+
+  Ordres:
+    .venv\Scripts\python.exe aprenentatge\descarregar_replays.py all --rate 3 --workers 3
+    .venv\Scripts\python.exe aprenentatge\descarregar_replays.py stats
+    .venv\Scripts\python.exe aprenentatge\descarregar_replays.py download --min-rating 1400
+
+3.4 Resultats (1-12-2026)
+  Índex: 771.491 repeticions en total.
+    BSS Reg M-C        18.645  (9-9-2026 a 1-12-2026)
+    BSS Reg M-B         6.765
+    VGC Reg M-C       227.475
+    VGC Reg M-C Bo3   134.876
+    VGC Reg M-B       320.926
+    VGC Reg M-B Bo3    62.804
+  Descarregades: tot BSS (25.410 partides, 15 MB comprimides). Comprovat:
+  totes llegibles, cap duplicada, totes amb log. Un log de BSS comprimit ocupa
+  menys d'1 kB.
+
+  DECISIÓ (mateix dia): de moment NOMÉS INDIVIDUALS (1 contra 1).
+    - Es va aturar la descàrrega de VGC (n'hi havia ~3.800 de baixades, que
+      es poden esborrar sense problema: gen9championsvgc2026regmc.*).
+    - El descarregador ara treballa per defecte només amb els dos formats BSS.
+      Els de dobles queden a la llista VGC_FORMATS per si s'amplia el TFG:
+        ... descarregar_replays.py all --formats gen9championsvgc2026regmc
+    - Els índexs de VGC es mantenen: ocupen poc i serveixen per comparar volums.
+    - Per tenir les partides noves d'individuals, torna a executar
+      "all": només baixa el que encara no tens.
+
+3.5 Tres coses que es van descobrir (i que importen per classificar "PRO")
+  1. Hi ha MOLTS bots. A VGC Reg M-B, 154.458 partides (el 48%) tenen algun
+     jugador amb "bot" al nom. Si no es filtren, el model aprendria de bots.
+     -> Regla: una partida és de humans si cap nom conté "bot" (ara com ara;
+        es pot millorar).
+  2. El rànquing NO és comparable entre formats. A BSS ningú passa de 1.600
+     (el màxim ronda 1.550), mentre que a VGC Reg M-C n'hi ha 8.733 per sobre.
+     -> Regla: "PRO" es defineix per PERCENTIL dins de cada format (per
+        exemple, el 10% més alt), no amb un número fix.
+  3. Dobles té ~12 vegades més partides que individuals (unes 2.700/dia davant
+     de 225/dia de mitjana). A l'octubre havíem estimat 70/dia per a BSS mirant
+     una sola pàgina de resultats: o aquella estimació era dolenta o el volum ha
+     crescut. Amb l'índex sencer ja no cal estimar-ho.
+
+3.6 Què falta (i és feina teva)
+  - Classificar: escriure la funció que marca PRO per percentil i sense bots.
+  - Parser: passar cada "log" a una estructura per torn (equips de la
+    previsualització, Pokémon triats, moviments, objectes revelats, canvis,
+    vida, guanyador). Pista: cada línia del log comença per |tipus|...
+  - Reconstruir què veia cada jugador a cada torn (les repeticions són des del
+    punt de vista d'un espectador).
+  - "Fer moltes simulacions" (Acords): partides bot contra bot al servidor
+    local, que també generen dades.
+
+
+-----------------------------------------------------------------------
+4. LA MEMÒRIA DEL TFG
+-----------------------------------------------------------------------
+
+4.1 Material de partida (descarregat de la carpeta del tutor amb permís)
+  - plantillaTFG.dot: plantilla de Word oficial. Defineix:
+      A4, marges de 2,5 cm (3 cm a l'esquerra), Times New Roman 12,
+      Títol 1 = 14 negreta, Títol 2 = 12 negreta, Títol 3 = 12 negreta i cursiva,
+      títols numerats, capçalera amb el nom del capítol, número de pàgina centrat.
+      Ja porta la portada, els resums i els índexs (capítols, taules, figures).
+  - Model de portada TFG-TFM.docx: confirma què ha de dir la portada.
+  - ContingutDocumentacioTFG2026.pdf / TFG_2025.pdf: l'estructura que demana el
+    DEIM i recomanacions: detall tècnic, res de text de farciment, res de to
+    comercial, diagrames d'enginyeria, explicar els problemes tècnics trobats,
+    conclusions reflexives.
+
+4.2 Per què un fitxer de text + un script, i no escriure directament a Word
+  - El text és a memoria\font\memoria.txt, en un format senzill:
+        # títol 1 / ## títol 2 / - llista / [TAULA ...] / [FIG ...] / [EQ ...]
+  - L'script construir_memoria.ps1 obre la plantilla amb Word, posa la portada
+    i els resums, esborra el text d'exemple i hi escriu el contingut fent servir
+    ELS ESTILS DE LA PLANTILLA. Al final actualitza els índexs i desa .docx i .pdf.
+  - Avantatges: el format sempre és l'oficial; es pot regenerar en 30 segons
+    quan canvia alguna cosa; el text es pot versionar amb git.
+  - També pots editar directament el .docx a Word quan ja sigui la versió final.
+  Ordre:
+    powershell -ExecutionPolicy Bypass -File memoria\font\construir_memoria.ps1
+
+4.3 Les figures (memoria\font\figures.py)
+  Es generen amb matplotlib i Times New Roman, a partir dels fitxers reals
+  (results\resultats.json, aprenentatge\dades\index\), no amb números escrits a mà:
+    1 Product Vision Board (pàgina del PDF passada a imatge)
+    2 Arquitectura del sistema
+    3 Seqüència d'una decisió en un torn
+    4 Procés de construcció del conjunt de dades
+    5 Taxa de victòries amb l'interval de confiança del 95%
+    6 Repeticions per format i rànquing, separant bots
+  Ordre:  .venv\Scripts\python.exe memoria\font\figures.py
+
+4.4 Problemes trobats en generar el Word, i solució
+  a) Word no deixava crear un document a partir del .dot (format antic, bloquejat).
+     -> Es converteix una vegada a .dotx i es crea el document a partir d'aquest.
+  b) PowerShell 5 llegia malament els accents de l'script.
+     -> L'script es desa en UTF-8 AMB BOM.
+  c) L'apòstrof tipogràfic (’) dins d'una cadena trencava PowerShell.
+     -> S'escriu com [char]0x2019.
+  d) Word es quedava "penjat" en desar (bucle, sense cap finestra visible).
+     Es va trobar per eliminació: proves aïllades desaven en 0,1 s, l'script no.
+     La diferència: la ruta venia de Join-Path, que a PowerShell és un objecte
+     embolcallat (PSObject); passat a SaveAs2, Word entrava en bucle.
+     -> Les rutes es declaren com a [string] abans de passar-les a Word.
+  e) Afegir l'etiqueta "Figura" a Word modificava la plantilla Normal; en tancar,
+     Word mostrava un diàleg ocult i es quedava obert.
+     -> No es toca la plantilla Normal (els números de figura són camps SEQ) i
+        abans de tancar es marca com a desada.
+  f) Pàgines en blanc entre capítols: l'estil Títol 1 ja comença pàgina nova i
+     l'script n'afegia una altra. -> Fora el salt extra.
+  g) Peus de taula separats de la taula. -> "Mantenir amb el següent" al peu.
+  h) L'abstract en anglès no cabia en una pàgina. -> Resums de menys de 130
+     paraules (la plantilla ho demana).
+  Resultat: 33 pàgines, ~7.000 paraules, revisades pàgina per pàgina.
+
+4.5 Què has de fer tu a la memòria
+  - Llegir-la sencera i reescriure amb les teves paraules el que calgui.
+  - Capítol 11 (Valoració): és personal i reflexiva, l'has d'escriure tu.
+  - Capítol 8 (Costos): quadrar hores i imports amb Despeses.xlsx del tutor.
+  - Bibliografia: comprovar autors i números d'arXiv de les referències.
+  - Revisar el títol de la portada.
+
+
+-----------------------------------------------------------------------
+5. COSES A RECORDAR
+-----------------------------------------------------------------------
+
+  - La descàrrega està aturada i el dataset d'individuals està complet.
+    Si es torna a llançar, continua on ho havia deixat.
+  - Les dades contenen noms d'usuari: són dades personals (RGPD). No es pugen
+    a git i abans d'entrenar o publicar s'han de pseudonimitzar.
+  - La carpeta del tutor al OneDrive és només de lectura.
+  - El commit 4bd0fcc no està pujat a GitHub (repositori públic, i la memòria
+    porta el teu nom). Puja'l quan vulguis amb:  git push

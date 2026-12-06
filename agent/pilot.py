@@ -1,4 +1,7 @@
-"""Pilot: dos jugadors aleatoris al format Champions BSS per comprovar que poke-env funciona."""
+"""Pilot: dos jugadors aleatoris al format Champions BSS per comprovar que poke-env funciona.
+
+Ús: python -m agent.pilot 30
+"""
 
 import asyncio
 import sys
@@ -7,7 +10,8 @@ from pathlib import Path
 from poke_env import AccountConfiguration
 from poke_env.player import RandomPlayer
 
-FORMAT = "gen9championsbssregmc"
+from .config import FORMAT
+
 TEAMS = Path(__file__).resolve().parent.parent / "teams"
 
 

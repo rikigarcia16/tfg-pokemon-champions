@@ -10,7 +10,7 @@ Es pot aturar (Ctrl+C) i tornar a llançar: continua on ho havia deixat.
 
 Ús:
     python aprenentatge/descarregar_replays.py all
-    python aprenentatge/descarregar_replays.py index --formats gen9championsbssregmc
+    python aprenentatge/descarregar_replays.py index --formats gen9championsbssregmd
     python aprenentatge/descarregar_replays.py download --min-rating 1300
     python aprenentatge/descarregar_replays.py stats
 """
@@ -35,13 +35,17 @@ BASE = "https://replay.pokemonshowdown.com"
 USER_AGENT = "tfg-pokemon-champions-dataset/0.1 (+https://github.com/rikigarcia16/tfg-pokemon-champions)"
 DATA = Path(__file__).resolve().parent / "dades"
 
-# De moment el TFG treballa només amb individuals (BSS): regulació actual i anterior.
+# El TFG treballa només amb individuals (BSS). Format principal: Reg M-D (2-12-2026 a 3-3-2027).
+# M-D és M-C sense prohibicions, així que les partides de M-C i M-B continuen sent útils.
 FORMATS = [
+    "gen9championsbssregmd",
     "gen9championsbssregmc",
     "gen9championsbssregmb",
 ]
 # Dobles (VGC), per si més endavant s'amplia el TFG: --formats amb aquests noms.
 VGC_FORMATS = [
+    "gen9championsvgc2026regmd",
+    "gen9championsvgc2026regmdbo3",
     "gen9championsvgc2026regmc",
     "gen9championsvgc2026regmcbo3",
     "gen9championsvgc2026regmb",
@@ -240,7 +244,7 @@ def main() -> None:
     parser.add_argument("phase", choices=["index", "download", "stats", "all"])
     parser.add_argument("--formats", nargs="+", default=FORMATS)
     parser.add_argument("--workers", type=int, default=4, help="fils de descàrrega")
-    parser.add_argument("--rate", type=float, default=4.0, help="peticions per segon, com a màxim")
+    parser.add_argument("--rate", type=float, default=3.0, help="peticions per segon, com a màxim")
     parser.add_argument("--min-rating", type=int, default=0, help="només descarregar a partir d'aquest rànquing")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)

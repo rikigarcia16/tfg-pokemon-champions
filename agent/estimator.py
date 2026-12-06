@@ -3,6 +3,23 @@
 Els Pokémon propis es descriuen amb les estadístiques exactes del |request| del servidor.
 Els del rival s'estimen amb la fórmula de Champions i un supòsit explícit de punts
 (SP_ASSUMED), que és la peça que el TFG substituirà per inferència amb dades d'ús.
+
+Habilitats del rival que encara no s'han vist: cada efecte que en depèn (immunitats,
+Guts, Toxic Boost, Multiscale) es pondera amb la probabilitat que la tingui, suposant
+totes les habilitats possibles igual de probables (View.chance). El dany que surt és una
+esperança. És el supòsit que el model del rival, entrenat amb dades d'ús, haurà de substituir.
+
+Reg M-D (afegit el 6-12-2026, després de dues revisions amb dades de 499 partides de M-D):
+  - Choice Band, Choice Specs i Assault Vest (×1,5). En el rival només s'apliquen si
+    l'objecte s'ha revelat: aquests objectes no s'anuncien en entrar.
+  - Air Balloon: immunitat a Terra mentre no es punxa.
+  - Facade (×2 amb estat, ignora la cremada), Toxic Boost (×2 a Champions) i Guts (×1,5).
+  - Transistor, Dragon's Maw, Fire Mane, Dragonize, Mega Sol i Eelevate.
+  - Mold Breaker, Teravolt i Turboblaze ignoren les immunitats i Multiscale del defensor.
+  - La forma actual del rival (megues) arriba de l'agent, perquè poke-env no actualitza
+    mon.species i les habilitats de les megues de poke-env no són les de Champions.
+No es modelen: bloqueig dels objectes Choice del rival, Weakness Policy, Unaware,
+Slow Start, Adrenaline Orb, Mirror Herb ni la mega del torn en què es megaevoluciona.
 """
 
 from __future__ import annotations
@@ -30,11 +47,18 @@ TYPE_ITEMS = {
     "spelltag": "Ghost", "twistedspoon": "Psychic",
 }
 IMMUNITY_ABILITIES = {
-    "levitate": "Ground", "eartheater": "Ground", "flashfire": "Fire", "waterabsorb": "Water",
-    "stormdrain": "Water", "dryskin": "Water", "voltabsorb": "Electric", "lightningrod": "Electric",
-    "motordrive": "Electric", "sapsipper": "Grass",
+    "levitate": "Ground", "eelevate": "Ground", "eartheater": "Ground", "flashfire": "Fire",
+    "waterabsorb": "Water", "stormdrain": "Water", "dryskin": "Water", "voltabsorb": "Electric",
+    "lightningrod": "Electric", "motordrive": "Electric", "sapsipper": "Grass",
 }
-ATE_ABILITIES = {"pixilate": "Fairy", "aerilate": "Flying", "refrigerate": "Ice", "galvanize": "Electric"}
+ATE_ABILITIES = {"pixilate": "Fairy", "aerilate": "Flying", "refrigerate": "Ice", "galvanize": "Electric",
+                 "dragonize": "Dragon"}
+# Habilitats que potencien l'atac d'un tipus (showdown/data/abilities.ts, mod champions).
+TYPE_BOOST_ABILITIES = {"transistor": ("Electric", 5325 / 4096), "dragonsmaw": ("Dragon", 1.5),
+                        "firemane": ("Fire", 1.5)}
+# Ignoren les habilitats del defensor (immunitats, Multiscale...).
+MOLD_BREAKERS = ("moldbreaker", "teravolt", "turboblaze")
+POISONED = (Status.PSN, Status.TOX)
 
 
 def boost_mult(stage: int) -> float:
@@ -62,9 +86,19 @@ class View:
         return self.stats["hp"]
 
     def has_ability(self, ability_id: str) -> bool:
+        """Segur que la té: s'ha revelat o és l'única possible."""
         if self.ability:
             return self.ability == ability_id
         return self.possible_abilities == [ability_id]
+
+    def chance(self, ability_id: str, ruled_out: tuple[str, ...] = ()) -> float:
+        """Probabilitat que tingui l'habilitat: 1 o 0 si se sap; si no, uniforme entre les
+        possibles (traient les que ja s'han descartat, p. ex. Immunity si està enverinat).
+        És el supòsit que el model del rival, entrenat amb dades d'ús, haurà de substituir."""
+        if self.ability:
+            return float(self.ability == ability_id)
+        candidates = [a for a in self.possible_abilities if a not in ruled_out]
+        return candidates.count(ability_id) / len(candidates) if candidates else 0.0
 
     def speed(self) -> float:
         spe = self.stats["spe"] * boost_mult(self.boosts.get("spe", 0))
@@ -75,12 +109,30 @@ class View:
         return spe
 
 
-def _species_entry(mon: Pokemon) -> dict:
-    return dex.species(mon.species) or dex.species(mon.base_species) or {
+def _species_entry(mon: Pokemon, form: str | None = None) -> dict:
+    """Entrada del dex de Champions per a la forma actual (form) o, si no n'hi ha, l'espècie."""
+    return (form and dex.species(form)) or dex.species(mon.species) or dex.species(mon.base_species) or {
         "types": [t.name.title() for t in mon.types if t is not None],
         "baseStats": mon.base_stats,
         "abilities": [],
     }
+
+
+def _ability(mon: Pokemon, entry: dict, form: str | None = None) -> str | None:
+    """Habilitat coneguda, corregida amb el dex de Champions.
+
+    Quan un Pokémon megaevoluciona, poke-env li posa l'habilitat de la mega segons les seves
+    dades, que a Champions poden ser altres (Heatran-Mega: Water Compaction, no Flash Fire;
+    Garchomp-Mega-Z: Levitate), o li deixa la que tenia abans (Tatsugiri-Mega). Si la forma
+    ha canviat o l'habilitat ve d'un canvi de forma i no és al dex de Champions, es corregeix.
+    """
+    ability = mon.ability
+    allowed = [dex.to_id(a) for a in entry.get("abilities", [])]
+    forced = getattr(mon, "forme_change_ability", None)
+    changed_form = form is not None and form != mon.species
+    if ability and allowed and ability not in allowed and (changed_form or ability == forced):
+        ability = allowed[0] if len(allowed) == 1 else None
+    return ability
 
 
 def _known(value: str | None) -> str | None:
@@ -88,6 +140,7 @@ def _known(value: str | None) -> str | None:
 
 
 def view_own(mon: Pokemon) -> View:
+    # Dels propis, poke-env ja actualitza l'espècie amb els detalls de cada |request|.
     entry = _species_entry(mon)
     stats = {k: v for k, v in (mon.stats or {}).items() if v}
     stats["hp"] = mon.max_hp or dex.stat_value(entry["baseStats"]["hp"], 0, "hp")
@@ -101,25 +154,25 @@ def view_own(mon: Pokemon) -> View:
         boosts=dict(mon.boosts),
         status=mon.status,
         item=_known(mon.item),
-        ability=mon.ability,
+        ability=_ability(mon, entry),
         moves=list(mon.moves),
     )
 
 
-def view_opponent(mon: Pokemon) -> View:
-    entry = _species_entry(mon)
+def view_opponent(mon: Pokemon, form: str | None = None) -> View:
+    entry = _species_entry(mon, form)
     base = entry["baseStats"]
     stats = {s: dex.stat_value(base[s], SP_ASSUMED[s], s) for s in SP_ASSUMED}
     stats["spe"] = int(stats["spe"] * SPEED_NATURE_ASSUMED)
     return View(
-        species=mon.species,
+        species=form or mon.species,
         types=entry["types"],
         stats=stats,
         hp_frac=mon.current_hp_fraction,
         boosts=dict(mon.boosts),
         status=mon.status,
         item=_known(mon.item),
-        ability=mon.ability,
+        ability=_ability(mon, entry, form),
         possible_abilities=[dex.to_id(a) for a in entry.get("abilities", [])],
         moves=list(mon.moves),
         is_opponent=True,
@@ -127,32 +180,64 @@ def view_opponent(mon: Pokemon) -> View:
 
 
 def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
-            weather: dict | None, hits: float = 1) -> float:
+            weather: dict | None, hits: float = 1, move_id: str | None = None) -> float:
+    """Dany esperat com a fracció dels PS màxims del defensor.
+
+    Les habilitats que no se saben del rival es ponderen amb View.chance (supòsit uniforme):
+    el resultat és una esperança, no el pitjor cas.
+    """
+    breaks = any(att.has_ability(a) for a in MOLD_BREAKERS)
     if move_type == "Normal":
         for ability, new_type in ATE_ABILITIES.items():
             if att.has_ability(ability):
                 move_type, bp = new_type, bp * 1.2
-    for ability, immune_type in IMMUNITY_ABILITIES.items():
-        if move_type == immune_type and dfn.has_ability(ability):
-            return 0.0
-    eff = dex.type_effectiveness(move_type, dfn.types)
-    if eff == 0:
+    if move_type == "Ground" and dfn.item == "airballoon":
         return 0.0
+    not_immune = 1.0
+    if not breaks:
+        for ability, immune_type in IMMUNITY_ABILITIES.items():
+            if move_type == immune_type:
+                not_immune -= dfn.chance(ability)
+    eff = dex.type_effectiveness(move_type, dfn.types)
+    if eff == 0 or not_immune <= 1e-9:
+        return 0.0
+
+    statused = att.status not in (None, Status.FNT)
+    if move_id == "facade" and statused and att.status != Status.SLP:
+        bp *= 2
+    if physical and att.status in POISONED:
+        # Toxic Boost a Champions: ×2 (data/mods/champions/abilities.ts). Enverinat, no pot ser Immunity.
+        bp *= 1 + att.chance("toxicboost", ruled_out=("immunity",))
 
     a_stat, d_stat = ("atk", "def") if physical else ("spa", "spd")
     attack = att.stats[a_stat] * boost_mult(att.boosts.get(a_stat, 0))
     defense = dfn.stats[d_stat] * boost_mult(dfn.boosts.get(d_stat, 0))
+    # Objectes que Reg M-D torna a permetre: multipliquen l'estadística per 1,5
+    # (showdown/data/items.ts, el mod champions no els modifica).
+    if (att.item == "choiceband" and physical) or (att.item == "choicespecs" and not physical):
+        attack *= 1.5
+    if dfn.item == "assaultvest" and not physical:
+        defense *= 1.5
+    for ability, (boost_type, factor) in TYPE_BOOST_ABILITIES.items():
+        if move_type == boost_type and att.has_ability(ability):
+            attack *= factor
     damage = math.floor(math.floor(22 * bp * attack / defense) / 50) + 2
 
-    mods = RANDOM_ROLL_MEAN * eff * hits
+    mods = RANDOM_ROLL_MEAN * eff * hits * not_immune
     if move_type in att.types:
         mods *= 2.0 if att.has_ability("adaptability") else 1.5
-    if physical and att.status == Status.BRN and not att.has_ability("guts"):
-        mods *= 0.5
+    if physical and statused:
+        # Guts: ×1,5 i la cremada no redueix el dany; sense Guts, la cremada el redueix a la
+        # meitat (Facade no). Amb l'habilitat desconeguda, esperança entre les dues opcions.
+        burn = 0.5 if att.status == Status.BRN and move_id != "facade" else 1.0
+        p_guts = att.chance("guts")
+        mods *= p_guts * 1.5 + (1 - p_guts) * burn
     weather = weather or {}
-    if Weather.SUNNYDAY in weather or Weather.DESOLATELAND in weather:
+    sunny = (Weather.SUNNYDAY in weather or Weather.DESOLATELAND in weather
+             or att.has_ability("megasol"))  # Mega Sol: els seus atacs es fan com amb sol
+    if sunny:
         mods *= {"Fire": 1.5, "Water": 0.5}.get(move_type, 1.0)
-    if Weather.RAINDANCE in weather or Weather.PRIMORDIALSEA in weather:
+    elif Weather.RAINDANCE in weather or Weather.PRIMORDIALSEA in weather:
         mods *= {"Water": 1.5, "Fire": 0.5}.get(move_type, 1.0)
     if att.item == "lifeorb":
         mods *= 1.3
@@ -162,8 +247,8 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
         mods *= 1.2
     if (att.item == "muscleband" and physical) or (att.item == "wiseglasses" and not physical):
         mods *= 1.1
-    if dfn.has_ability("multiscale") and dfn.hp_frac >= 1.0:
-        mods *= 0.5
+    if not breaks and dfn.hp_frac >= 1.0:
+        mods *= 1 - 0.5 * dfn.chance("multiscale")
     return damage * mods / dfn.max_hp
 
 
@@ -176,7 +261,7 @@ def damage_fraction(att: View, dfn: View, move_id: str, weather: dict | None = N
     if isinstance(hits, list):
         hits = 3
     return _damage(att, dfn, mv["type"], mv["basePower"] or UNKNOWN_BP,
-                   mv["category"] == "Physical", weather, hits)
+                   mv["category"] == "Physical", weather, hits, move_id=dex.to_id(move_id))
 
 
 def best_damage(att: View, dfn: View, weather: dict | None = None) -> tuple[float, str]:

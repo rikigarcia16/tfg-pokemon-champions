@@ -9,6 +9,7 @@ import time
 from poke_env import AccountConfiguration
 from poke_env.player import SimpleHeuristicsPlayer
 
+from .config import FORMAT
 from .play_vs_human import ROOT, NarratedAgent
 
 
@@ -16,14 +17,14 @@ async def main() -> None:
     tag = int(time.time()) % 10000
     agent = NarratedAgent(
         AccountConfiguration(f"TFGAgent{tag}", None),
-        battle_format="gen9championsbssregmc",
+        battle_format=FORMAT,
         team=(ROOT / "teams" / "equip_a.txt").read_text(encoding="utf-8"),
         save_replays=str(ROOT / "replays_demo"),
         trace_dir=ROOT / "traces",
     )
     rival = SimpleHeuristicsPlayer(
         AccountConfiguration(f"Rival{tag}", None),
-        battle_format="gen9championsbssregmc",
+        battle_format=FORMAT,
         team=(ROOT / "teams" / "equip_b.txt").read_text(encoding="utf-8"),
     )
     await agent.battle_against(rival, n_battles=1)

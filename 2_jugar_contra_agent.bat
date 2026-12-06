@@ -7,6 +7,6 @@ start "Client Showdown (no tancar)" /min ".venv\Scripts\python.exe" -m http.serv
 timeout /t 2 > nul
 start "" "http://localhost:8080/jugar.html"
 echo Al navegador: tria un nom, carrega un equip i repta TFGAgent
-echo al format [Gen 9 Champions] BSS Reg M-C. Les decisions surten aqui.
+echo al format [Gen 9 Champions] BSS Reg M-D. Les decisions surten aqui.
 ".venv\Scripts\python.exe" -m agent.play_vs_human --team equip_a --battles 10
 pause

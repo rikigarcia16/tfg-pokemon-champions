@@ -25,6 +25,8 @@ from .estimator import View, best_damage, damage_fraction, view_opponent, view_o
 
 PROTECT_MOVES = {"protect", "detect", "spikyshield", "kingsshield", "banefulbunker", "silktrap",
                  "burningbulwark"}
+# Missatges del protocol que diuen la forma actual d'un Pokémon (p. ex. després d'una mega).
+FORM_EVENTS = {"switch", "drag", "replace", "detailschange", "-formechange"}
 HEAL_MOVES = {"roost", "recover", "slackoff", "softboiled", "moonlight", "synthesis", "morningsun",
               "shoreup", "milkdrink"}
 KO_BONUS = 0.6
@@ -39,6 +41,20 @@ class Candidate:
     score: float
     reason: str
     order: object = None
+
+
+def form_updates(messages: list[list[str]]) -> list[tuple[str, str]]:
+    """Formes que anuncien els missatges d'un bloc: [("p2: Gyarados", "gyaradosmega"), ...].
+
+    L'identificador es normalitza com fa poke-env ("p2a: X" -> "p2: X") i la forma és l'id de
+    l'espècie del camp de detalls ("Gyarados-Mega, L50, F" -> "gyaradosmega").
+    """
+    updates = []
+    for msg in messages:
+        if len(msg) > 3 and msg[1] in FORM_EVENTS and len(msg[2]) > 3:
+            ident = msg[2][:2] + msg[2][3:] if msg[2][3] != " " else msg[2]
+            updates.append((ident, dex.to_id(msg[3].split(",")[0])))
+    return updates
 
 
 def move_first(me: View, opp: View, priority: int) -> bool:
@@ -79,7 +95,11 @@ def score_move(me: View, opp: View, move_id: str, weather: dict, opp_threat: flo
     if move_id == "willowisp":
         physical = opp.stats["atk"] > opp.stats["spa"]
         if opp.status is None and "Fire" not in opp.types and physical:
-            return 0.45 * mv["accuracy"] / 100, "cremar un atacant físic"
+            # Amb Guts, cremar-lo el fa més fort: es pondera amb la probabilitat de no tenir-ne.
+            no_guts = 1 - opp.chance("guts")
+            if no_guts > 0:
+                return 0.45 * no_guts * mv["accuracy"] / 100, "cremar un atacant físic"
+            return 0.0, "té Guts: cremar-lo el faria més fort"
         return 0.0, "cremada inútil contra aquest rival"
     if move_id in HEAL_MOVES or mv["heal"]:
         if me.hp_frac < 0.55 and opp_threat < 0.5:
@@ -113,6 +133,28 @@ class HeuristicAgent(Player):
         self.traces: dict[str, list[dict]] = {}
         self.errors = 0
         self._trace_dir = trace_dir
+        # Forma actual de cada Pokémon per combat: {battle_tag: {"p2: Gyarados": "gyaradosmega"}}.
+        # poke-env no actualitza mon.species quan un Pokémon RIVAL megaevoluciona (dels propis
+        # sí, amb els detalls de cada |request|), així que només es fa servir per al rival.
+        self._forms: dict[str, dict[str, str]] = {}
+
+    # --- Formes del rival (megues) ----------------------------------------------------------
+    async def _handle_battle_message(self, split_messages):
+        # Es llegeixen ABANS que poke-env processi el bloc, perquè la decisió d'aquest torn
+        # ja vegi la forma nova. Si el bloc no n'anuncia cap (p. ex. |deinit| en acabar), no
+        # es crea res.
+        if split_messages and split_messages[0] and split_messages[0][0].startswith(">battle"):
+            updates = form_updates(split_messages[1:])
+            if updates:
+                self._forms.setdefault(split_messages[0][0][1:], {}).update(updates)
+        await super()._handle_battle_message(split_messages)
+
+    def _form(self, battle: AbstractBattle, mon) -> str | None:
+        forms = self._forms.get(battle.battle_tag, {})
+        for ident, other in battle.opponent_team.items():
+            if other is mon:
+                return forms.get(ident)
+        return None
 
     # --- Team preview: tria 3 de 6 segons enfrontaments ---------------------------------
     def teampreview(self, battle: AbstractBattle) -> str:
@@ -151,7 +193,7 @@ class HeuristicAgent(Player):
         opp_mon = battle.opponent_active_pokemon
         if opp_mon is None or battle.active_pokemon is None:
             return self.choose_random_move(battle)
-        opp = view_opponent(opp_mon)
+        opp = view_opponent(opp_mon, self._form(battle, opp_mon))
         candidates: list[Candidate] = []
 
         if battle.force_switch or not battle.available_moves:
@@ -201,6 +243,7 @@ class HeuristicAgent(Player):
         self.traces.setdefault(battle.battle_tag, []).append(entry)
 
     def _battle_finished_callback(self, battle: AbstractBattle) -> None:
+        self._forms.pop(battle.battle_tag, None)
         if self._trace_dir is None:
             return
         self._trace_dir.mkdir(parents=True, exist_ok=True)

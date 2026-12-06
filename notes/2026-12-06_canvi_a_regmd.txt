@@ -1,0 +1,216 @@
+NOTES DE TREBALL · 6 DE DESEMBRE DE 2026
+========================================
+
+Canvi del format del TFG: de BSS Reg M-C a BSS Reg M-D. Què s'ha fet, pas a pas,
+i per què.
+
+
+-----------------------------------------------------------------------
+0. PER QUÈ CANVIEM
+-----------------------------------------------------------------------
+
+  - La Reg M-D és la regulació vigent del 2-12-2026 (02:00 UTC) al 3-3-2027
+    (01:59 UTC), segons l'anunci oficial de Pokémon. És el format que es juga
+    durant tot el desenvolupament (desembre-febrer).
+  - Després del canvi, a Showdown la M-C gairebé no es juga (4 partides públiques
+    entre el 2 i el 6 de desembre). La M-D en té unes 140 al dia.
+  - M-D = M-C SENSE LA LLISTA DE PROHIBICIONS (comprovat a config/formats.ts del
+    Showdown oficial). Afegeix:
+      24 Pokémon: Cobalion, Cryogonal, Dondozo, Flamigo, Flygon, Grafaiai,
+        Greninja-Bond, Grumpig, Heatran, Kecleon, Latias, Latios, Porygon-Z,
+        Regice, Regidrago, Regieleki, Regigigas, Regirock, Registeel, Seviper,
+        Tatsugiri, Terrakion, Virizion, Zangoose.
+      12 objectes: Adrenaline Orb, Assault Vest, Choice Band, Choice Specs,
+        Flame Orb, Heatranite, Latiasite, Latiosite, Mirror Herb,
+        Tatsugirinite, Toxic Orb, Weakness Policy.
+    Conseqüència important: tot el que era legal a M-C ho continua sent, així
+    que les 26.336 partides de M-C i M-B continuen servint per entrenar.
+  - El 3-3-2027 entrarà una regulació nova (mes d'avaluació). No cal tornar a
+    canviar: el servidor local continua jugant M-D mentre tinguem fixada la
+    versió de Showdown. A la memòria: "s'avalua sobre una regulació fixada perquè
+    els resultats siguin reproduïbles".
+
+
+-----------------------------------------------------------------------
+1. ETIQUETES ABANS DE TOCAR RES
+-----------------------------------------------------------------------
+
+  git tag v0.1-regmc                 (al nostre repositori: estat abans del canvi)
+  git -C showdown tag tfg-regmc      (al Showdown local: commit cbdc851, el que funcionava)
+
+  Per què: si alguna cosa es trenca, es pot tornar exactament a l'estat anterior.
+  Tornar enrere el Showdown:
+     git -C showdown checkout tfg-regmc
+     (i tornar a compilar: 1_servidor.bat ho fa sol en arrencar)
+
+  El Showdown tenia un canvi local a package-lock.json (d'un "npm install"
+  antic). S'ha guardat amb "git stash" per no perdre'l:
+     git -C showdown stash list
+
+
+-----------------------------------------------------------------------
+2. ACTUALITZAR EL SHOWDOWN LOCAL
+-----------------------------------------------------------------------
+
+  git -C showdown fetch origin
+  git -C showdown merge --ff-only origin/master     (cbdc851 -> 7aa073f, 112 commits)
+  node build                                        (dins de showdown/, amb el Node portable al PATH)
+
+  Per què no cal "npm install": package.json i package-lock.json no han canviat
+  en aquests 112 commits (git diff --stat), així que node_modules continua valent.
+  Comprovat: el Dex compilat coneix gen9championsbssregmd i gen9championsbssregmc.
+
+
+-----------------------------------------------------------------------
+3. DADES DE JOC PER A L'AGENT
+-----------------------------------------------------------------------
+
+  node tools\export_dex.js  ->  agent\data\champions_dex.json
+
+  Resultat: les espècies i els moviments eren els mateixos (els megas nous ja hi
+  eren: el mod els tenia i només el format M-C els prohibia). Canvis:
+    - 5 precisions (pegat de M-D): Frost Breath 90->100, Metal Sound 85->100,
+      Rock Slide 90->95, Screech 85->100, Steel Wing 90->100.
+    - Habilitats de megues: Heatran-Mega passa a Water Compaction (abans Flash
+      Fire / Flame Body) i les tres Tatsugiri-Mega a Special Order.
+    - Noms amb caràcters especials ben codificats (Farfetch'd, Flabébé...).
+  Compte: el fitxer s'ha d'escriure en UTF-8 SENSE BOM (dex.py el llegeix amb
+  utf-8). A PowerShell 5, "Out-File -Encoding utf8" posa BOM.
+
+
+-----------------------------------------------------------------------
+4. ESTIMADOR DE DANY (agent\estimator.py)
+-----------------------------------------------------------------------
+
+  Primer pas: els objectes que tornen i que canvien el dany directament, amb els
+  mateixos multiplicadors que Showdown (data/items.ts; el mod champions no els
+  modifica):
+    Choice Band   ×1,5 a l'atac (moviments físics)
+    Choice Specs  ×1,5 a l'atac especial (moviments especials)
+    Assault Vest  ×1,5 a la defensa especial del defensor
+  S'apliquen després de les millores d'estadístiques, com al joc.
+  Compte: al rival aquests objectes no s'anuncien en entrar; només es tenen en
+  compte si s'han revelat (Frisk, Trick, Knock Off). Els equips de prova no en
+  porten, així que el torneig no posa a prova aquest canvi: ho fan els tests.
+
+  Segon pas, després de la revisió (secció 8): vegeu-la.
+
+
+-----------------------------------------------------------------------
+5. EL FORMAT EN UN SOL LLOC (agent\config.py)
+-----------------------------------------------------------------------
+
+  Abans el nom del format era escrit a mà a 5 fitxers. Ara:
+    agent\config.py:  FORMAT = "gen9championsbssregmd"   (i FORMAT_REGMC per reproduir la PoC)
+  i tournament.py, demo.py, play_vs_human.py i pilot.py l'importen.
+  Per què: el proper canvi de regulació serà canviar una sola línia.
+
+  agent\tournament.py té dues opcions noves:
+    --format   per jugar un altre format (p. ex. reproduir la PoC a M-C)
+    --out      carpeta on desa resultats.json i resultats.md
+  Per què: abans sempre sobreescrivia results\resultats.json, que és el
+  resultat de M-C que cita la memòria.
+
+  Altres: 2_jugar_contra_agent.bat diu M-D; descarregar_replays.py baixa M-D,
+  M-C i M-B i va a 3 peticions/s per defecte (el que promet la memòria).
+
+
+-----------------------------------------------------------------------
+6. PROVES
+-----------------------------------------------------------------------
+
+  - tools\validate.js: equip_a i equip_b són legals a M-D.
+  - Servidor actualitzat: arrenca i escolta al port 8000.
+  - Demo (3_demo_consola.bat): victòria en 8 torns; ja surt Rock Slide al 95%.
+  - Torneig a M-D (python -m agent.tournament --battles 50): vegeu la secció 8
+    (tres execucions, 96-97 / 87-89 / 73-75, 0 errors).
+    results\resultats.json (M-C) no s'ha tocat.
+  - Client web: es connecta al servidor nou i ofereix "BSS Reg M-D".
+    El client és de l'octubre (commit 702e90d): si algun dia el navegador no
+    mostra bé els megas nous, caldrà actualitzar-lo.
+
+
+-----------------------------------------------------------------------
+7. DADES
+-----------------------------------------------------------------------
+
+  python aprenentatge\descarregar_replays.py all
+    M-D: 499 partides (2-12 a 6-12-2026), el 30% amb "bot" al nom.
+    M-C: +926 partides de les últimes hores (1-12 12:00 a 2-12 05:00 UTC).
+         Dataset de M-C TANCAT: 19.571 partides (9-9 a 2-12-2026).
+    M-B: 6.765, sense canvis.
+  Per tenir més M-D: tornar a executar la mateixa ordre (només baixa el nou).
+  Recomanat: a finals de gener (per entrenar al febrer) i a principis de març.
+  Integritat comprovada per un revisor: cada id de l'índex hi és una sola vegada
+  al .jsonl.gz i al .done.txt, tots els logs tenen contingut i la línia |tier|
+  coincideix amb el format.
+
+
+-----------------------------------------------------------------------
+8. REVISIÓ ADVERSÀRIA I CORRECCIONS
+-----------------------------------------------------------------------
+
+  Després de la migració, quatre revisors independents (estimador, codi, dades i
+  regles) la van intentar trencar. Després de les correccions, dos més van
+  revisar les correccions. Què van trobar i què s'ha fet:
+
+  a) README encara deia M-C. poke-env només accepta reptes del SEU format: un
+     repte a M-C seguint el README s'ignorava sense cap avís. -> README a M-D.
+  b) L'ordre del torneig sobreescrivia results\resultats.json (el de M-C que cita
+     la memòria). -> Ara, per defecte, desa a results\<regulació> (results\regmd)
+     i una ruta relativa es resol des de l'arrel del projecte.
+  c) config.py deia que FORMAT_REGMC reprodueix la PoC: no és cert, el mod ha
+     canviat. -> Per reproduir-la cal tornar als tags v0.1-regmc i tfg-regmc.
+  d) MEGA DEL RIVAL (error antic, ara pesa més): poke-env no actualitza
+     mon.species quan el rival megaevoluciona, i l'estimador feia servir les
+     estadístiques i els tipus de la forma base (Gyarados-Mega com a Aigua/Volador).
+     A més, poke-env té habilitats de megues que no són les de Champions
+     (Heatran-Mega "Flash Fire": l'agent el creia immune al Foc).
+     -> L'agent llegeix la forma dels missatges switch/drag/replace/detailschange
+        ABANS que poke-env els processi, i l'estimador agafa tipus, estadístiques i
+        habilitats del dex de Champions per a aquesta forma. Comprovat a les traces:
+        "vs gyaradosmega ... (STAB Dark suposat)".
+        Dels Pokémon propis no cal: poke-env ja actualitza l'espècie amb cada request.
+  e) POKÉMON NOUS DE M-D que l'estimador no entenia:
+       - Zangoose amb Toxic Orb: Toxic Boost (×2 a Champions) + Facade (×2 amb
+         estat). L'amenaça sortia 4 vegades més baixa.
+       - Air Balloon: Earthquake contra un Heatran amb globus sortia com a KO.
+       - Flash Fire no revelat: l'agent atacava Heatran amb Foc.
+       - Eelevate (Levitate d'Eelektross-Mega), Dragonize, Fire Mane, Mega Sol,
+         Transistor, Dragon's Maw.
+       - Mold Breaker / Teravolt / Turboblaze: ignoren les immunitats i Multiscale.
+  f) UN CRITERI ÚNIC PER A LES HABILITATS QUE NO SE SABEN (important per a la memòria):
+     si el rival encara no ha revelat l'habilitat, cada efecte que en depèn es
+     pondera amb la probabilitat que la tingui, suposant totes les possibles
+     igual de probables (View.chance). Exemple: un Heatran desconegut té un 50% de
+     Flash Fire, així que el Foc hi fa la meitat del dany "esperat".
+     Per què: la primera versió suposava el pitjor cas per a Guts i deia que un
+     Heracross cremat pegava un 50% MÉS fort, quan el més probable és que pegui la
+     meitat. Ara és coherent. I és exactament la peça que el MODEL DEL RIVAL
+     (entrenat amb dades d'ús) haurà de substituir: canviar probabilitats
+     uniformes per probabilitats apreses.
+     També: Will-O-Wisp es valora menys contra un rival que pot tenir Guts.
+  g) BOTS: tres comptes sense "bot" al nom (SaikyoDbl7983, smart_slowbro,
+     tsukumo99) juguen 21-28 partides per hora i surten en el 31% de les
+     partides de M-C. A M-D, amb ace_slowbro, les partides amb bot passen del 30% al
+     51%. -> Encara no s'ha tocat: és la feina del classificador PRO (desembre),
+     que ha de detectar bots també pel comportament.
+
+  Proves automàtiques: agent\test_estimator.py, 23 proves que comproven les
+  ràtios exactes (×1,5, ×4, esperances...):
+     .venv\Scripts\python.exe -m unittest agent.test_estimator -v
+
+  Torneig final a M-D (50 combats per sentit i rival, 0 errors):
+     execució 1 (abans de les correccions): 97 / 88 / 75
+     execució 2 (primeres correccions):     97 / 89 / 73
+     execució 3 (versió final):             96 / 87 / 75
+  És estable. Els equips de prova no porten Zangoose ni Heatran, així que les
+  correccions de la secció e) no es noten al torneig; es comproven amb les proves.
+
+  Limitacions que queden (documentades al README i a la memòria):
+    - L'agent encara no megaevoluciona mai: la previsualització puntua la forma
+      base i no tria els Pokémon amb megapedra (pas 7 del pla).
+    - No es modelen el bloqueig de Choice del rival, Weakness Policy, Unaware ni
+      Slow Start, ni la mega del torn en què l'agent megaevoluciona.
+    - Els rivals de referència de poke-env fan servir dades de moviments de gen9,
+      no les de Champions (amenaça a la validesa de l'avaluació).

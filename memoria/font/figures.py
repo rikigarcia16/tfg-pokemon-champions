@@ -192,6 +192,7 @@ def resultats():
 def dataset():
     bot = re.compile(r"bot", re.IGNORECASE)
     formats = [
+        ("gen9championsbssregmd", "BSS Reg M-D"),
         ("gen9championsbssregmc", "BSS Reg M-C"),
         ("gen9championsbssregmb", "BSS Reg M-B"),
         ("gen9championsvgc2026regmc", "VGC Reg M-C"),
@@ -220,7 +221,7 @@ def dataset():
                     counts[k] += 1
                     break
         rows.append((label, counts, bots))
-    fig, ax = plt.subplots(figsize=(8, 3.4))
+    fig, ax = plt.subplots(figsize=(8, 3.8))
     for i, (label, counts, bots) in enumerate(rows):
         left = 0
         for k, c in enumerate(counts):
@@ -233,7 +234,7 @@ def dataset():
         ax.text(left + bots / 1000 + 3, i, f"{total:,}".replace(",", "."), va="center", fontsize=9.5)
     ax.set_yticks(range(len(rows)), [r[0] for r in rows])
     ax.invert_yaxis()
-    ax.set_xlabel("Milers de repeticions públiques (fins a l'1-12-2026)")
+    ax.set_xlabel("Milers de repeticions públiques (BSS fins al 6-12-2026; VGC fins a l'1-12-2026)")
     ax.legend(ncol=3, fontsize=8.5, frameon=False, loc="lower right")
     fig.savefig(OUT / "fig_dataset_rankings.png")
     plt.close(fig)

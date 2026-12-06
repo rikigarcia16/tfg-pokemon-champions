@@ -3,7 +3,7 @@
 1. Engegar el servidor:   node showdown/pokemon-showdown start --no-security 8000
 2. Engegar l'agent:       python -m agent.play_vs_human
 3. Obrir http://localhost:8000, triar un nom, i reptar "TFGAgent" al format
-   [Gen 9 Champions] BSS Reg M-C amb un equip legal (p. ex. teams/equip_b.txt).
+   [Gen 9 Champions] BSS Reg M-D amb un equip legal (p. ex. teams/equip_b.txt).
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from pathlib import Path
 
 from poke_env import AccountConfiguration
 
+from .config import FORMAT, FORMAT_NAME
 from .heuristic import HeuristicAgent
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,12 +36,12 @@ class NarratedAgent(HeuristicAgent):
 async def main(team: str, n: int) -> None:
     agent = NarratedAgent(
         AccountConfiguration("TFGAgent", None),
-        battle_format="gen9championsbssregmc",
+        battle_format=FORMAT,
         team=(ROOT / "teams" / f"{team}.txt").read_text(encoding="utf-8"),
         save_replays=str(ROOT / "replays"),
         trace_dir=ROOT / "traces",
     )
-    print(f"TFGAgent connectat amb {team}. Repta'l des de http://localhost:8000")
+    print(f"TFGAgent connectat amb {team}. Repta'l al format {FORMAT_NAME}.")
     await agent.accept_challenges(None, n)
 
 

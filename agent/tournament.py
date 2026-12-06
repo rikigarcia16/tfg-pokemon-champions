@@ -1,10 +1,13 @@
 """Mini torneig: l'agent heurístic contra els baselines de poke-env al format Champions.
 
 Ús (amb el servidor local engegat al port 8000):
-    python -m agent.tournament --battles 50
+    python -m agent.tournament --battles 50                 (format de config.py, desa a results/regmd)
+    python -m agent.tournament --battles 50 --out results/prova1
 
 Cada enfrontament es juga amb els equips en els dos sentits (A contra B i B contra A)
-perquè el resultat no depengui de quin equip és millor.
+perquè el resultat no depengui de quin equip és millor. Escriu resultats.json i
+resultats.md a la carpeta --out; per defecte, results/<regulació> (p. ex. results/regmd),
+de manera que mai no sobreescriu results/resultats.json, el resultat de M-C de la memòria.
 """
 
 from __future__ import annotations
@@ -19,9 +22,9 @@ from pathlib import Path
 from poke_env import AccountConfiguration
 from poke_env.player import MaxBasePowerPlayer, RandomPlayer, SimpleHeuristicsPlayer
 
+from .config import FORMAT
 from .heuristic import HeuristicAgent
 
-FORMAT = "gen9championsbssregmc"
 ROOT = Path(__file__).resolve().parent.parent
 TEAMS = {name: (ROOT / "teams" / f"{name}.txt").read_text(encoding="utf-8")
          for name in ("equip_a", "equip_b")}
@@ -41,16 +44,17 @@ def wilson(wins: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return centre - half, centre + half
 
 
-async def play(baseline_name: str, our_team: str, their_team: str, n: int, run: int) -> dict:
+async def play(baseline_name: str, our_team: str, their_team: str, n: int, run: int,
+               fmt: str) -> dict:
     tag = f"{run}{our_team[-1]}"
     ours = HeuristicAgent(
         AccountConfiguration(f"TFGAgent{baseline_name[:4]}{tag}", None),
-        battle_format=FORMAT, team=TEAMS[our_team], max_concurrent_battles=10,
+        battle_format=fmt, team=TEAMS[our_team], max_concurrent_battles=10,
         save_replays=str(ROOT / "replays"), trace_dir=ROOT / "traces",
     )
     rival = BASELINES[baseline_name](
         AccountConfiguration(f"{baseline_name[:10]}{tag}", None),
-        battle_format=FORMAT, team=TEAMS[their_team], max_concurrent_battles=10,
+        battle_format=fmt, team=TEAMS[their_team], max_concurrent_battles=10,
     )
     start = time.perf_counter()
     await ours.battle_against(rival, n_battles=n)
@@ -62,12 +66,12 @@ async def play(baseline_name: str, our_team: str, their_team: str, n: int, run: 
     }
 
 
-async def main(n: int) -> None:
+async def main(n: int, fmt: str, out: Path) -> None:
     run = int(time.time()) % 1000
     rows = []
     for baseline in BASELINES:
         for our_team, their_team in (("equip_a", "equip_b"), ("equip_b", "equip_a")):
-            row = await play(baseline, our_team, their_team, n, run)
+            row = await play(baseline, our_team, their_team, n, run, fmt)
             rows.append(row)
             print(f"{baseline:17} {our_team} vs {their_team}: "
                   f"{row['victories']}/{row['combats']}  (errors: {row['errors_agent']})")
@@ -80,10 +84,9 @@ async def main(n: int) -> None:
         summary.append({"rival": baseline, "victories": wins, "combats": total,
                         "taxa": wins / total, "ic95": [lo, hi]})
 
-    out = ROOT / "results"
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     (out / "resultats.json").write_text(
-        json.dumps({"format": FORMAT, "detall": rows, "resum": summary}, indent=1),
+        json.dumps({"format": fmt, "detall": rows, "resum": summary}, indent=1),
         encoding="utf-8")
     lines = ["| Rival | Victòries agent | Taxa | IC 95% |", "| --- | --- | --- | --- |"]
     for s in summary:
@@ -96,4 +99,9 @@ async def main(n: int) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--battles", type=int, default=50, help="combats per sentit i rival")
-    asyncio.run(main(parser.parse_args().battles))
+    parser.add_argument("--format", default=FORMAT, help="format de Showdown (per defecte, el de config.py)")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="carpeta dels resultats (per defecte results/<regulació>; relativa a l'arrel)")
+    args = parser.parse_args()
+    out = args.out or Path("results") / args.format.removeprefix("gen9championsbss")
+    asyncio.run(main(args.battles, args.format, out if out.is_absolute() else ROOT / out))

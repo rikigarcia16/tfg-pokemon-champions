@@ -8,6 +8,21 @@ Reg M-D està vigent del 2-12-2026 al 3-3-2027 i és Reg M-C sense prohibicions 
 i 12 objectes més). El servidor local, amb la versió fixada, la continua jugant després.
 La prova de concepte es va fer a Reg M-C: vegeu *Reproduir la prova de concepte*.
 
+## Instal·lació des de zero
+
+El repositori no inclou el simulador, el client ni Node.js (són programari d'altres i
+pesen molt). A Windows, des de la carpeta del repositori:
+
+1. **Python**: `python -m venv .venv` i `.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+2. **Node.js 22**: descomprimir la versió portable `node-v22.11.0-win-x64.zip` de
+   https://nodejs.org a `tools\node-v22.11.0-win-x64\` (és el que fa servir `1_servidor.bat`).
+3. **Servidor**: `git clone https://github.com/smogon/pokemon-showdown showdown` i
+   `git -C showdown checkout 7aa073f`. El primer cop, `1_servidor.bat` el compila sol.
+4. **Client web** (només per jugar des del navegador): `git clone
+   https://github.com/smogon/pokemon-showdown-client client`, `git -C client checkout 702e90d`,
+   compilar-lo segons el seu README (`npm install` i `node build`) i generar la pàgina amb
+   `.venv\Scripts\python.exe tools\fer_jugar_html.py`.
+
 ## Demo ràpida (per ensenyar)
 
 1. Doble clic a `1_servidor.bat` i deixar la finestra oberta (el primer cop recompila).
@@ -42,8 +57,9 @@ escriu `results/regmd/resultats.md` i `.json` (una carpeta per regulació; `--ou
 tria una altra). Desa les repeticions a `replays/` i la traça de cada decisió a `traces/`.
 `results/resultats.json` és el resultat de la prova de concepte a M-C i no es toca.
 
-Resultats a M-D (6-12-2026, 100 combats per rival): 97% contra l'aleatori, 89% contra
-el de màxima potència i 73% contra el bot heurístic de poke-env, sense errors.
+Resultats a M-D (6-12-2026, versió final, 100 combats per rival): 96% contra l'aleatori,
+87% contra el de màxima potència i 75% contra el bot heurístic de poke-env, sense errors.
+En tres execucions el resultat ha estat estable (96–97%, 87–89% i 73–75%).
 
 ## Proves
 
@@ -66,17 +82,22 @@ Indexa i descarrega les repeticions públiques d'individuals (M-D, M-C i M-B) a
 
 | Ruta | Què hi ha |
 | --- | --- |
-| `showdown/` | Pokémon Showdown (commit `7aa073f`, 4-12-2026) amb el mod `champions` |
-| `tools/node-v22.11.0-win-x64/` | Node portable (no cal instal·lar res) |
+| `showdown/` | Pokémon Showdown (commit `7aa073f`, 4-12-2026) amb el mod `champions` (no es versiona) |
+| `client/` | Client web de Showdown compilat en local (no es versiona) |
+| `tools/node-v22.11.0-win-x64/` | Node portable que fan servir els scripts (no es versiona) |
+| `requirements.txt` | Versions exactes dels paquets de Python |
 | `tools/export_dex.js` | Exporta espècies, moviments i taula de tipus del mod Champions |
 | `tools/validate.js` | Valida un equip contra un format: `node tools/validate.js <format> <fitxer>` |
 | `agent/config.py` | Format que juga l'agent |
+| `agent/data/champions_dex.json` | Dades de Champions exportades del simulador (`tools/export_dex.js`) |
 | `agent/dex.py` | Dades de Champions i fórmula d'estadístiques (punts en lloc d'EV) |
 | `agent/estimator.py` | Estimador de dany sota informació parcial |
 | `agent/heuristic.py` | Agent: team preview, puntuació de moviments i canvis, formes, traça |
 | `agent/tournament.py` | Torneig reproduïble amb IC del 95% (Wilson) |
 | `agent/play_vs_human.py` | Demo contra un humà amb decisions narrades |
+| `agent/demo.py`, `agent/pilot.py` | Combat narrat contra el bot de poke-env i prova mínima amb jugadors aleatoris |
 | `agent/test_estimator.py` | Proves de l'estimador |
+| `results/` | Resultats dels torneigs (`resultats.json`: prova de concepte a M-C; `regmd/`: M-D) |
 | `aprenentatge/descarregar_replays.py` | Índex i descàrrega de repeticions públiques |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C) |
 | `memoria/` | Memòria del TFG, figures i Product Vision Board |
@@ -91,8 +112,10 @@ les versions etiquetades:
 
 ```
 git checkout v0.1-regmc
-git -C showdown checkout tfg-regmc
+git -C showdown checkout cbdc851
 ```
+
+(A l'ordinador de l'autor, `cbdc851` també té l'etiqueta local `tfg-regmc`.)
 
 ## Coses apreses
 
@@ -109,7 +132,9 @@ git -C showdown checkout tfg-regmc
 ## Limitacions conegudes (feina del TFG)
 
 - El rival s'estima amb un supòsit fix de punts i, si no se sap l'habilitat, amb una
-  probabilitat uniforme; no hi ha inferència amb dades d'ús.
+  probabilitat uniforme; no hi ha inferència amb dades d'ús. El supòsit de punts suma 128,
+  quan el màxim legal és 66: és el pitjor cas de cada estadística per separat, no un
+  repartiment possible.
 - Horitzó d'un torn; no hi ha cerca ni simulació.
 - A la previsualització, l'agent puntua la forma base: no tria mai els Pokémon amb
   megapedra i, per tant, no megaevoluciona.

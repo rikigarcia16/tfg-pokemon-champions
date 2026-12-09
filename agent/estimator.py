@@ -31,8 +31,10 @@ from poke_env.battle import Pokemon, Status, Weather
 
 from . import dex
 
-# Supòsit de punts d'estadística del rival (màxim 32 per estadística, 66 en total).
-# Pessimista en atac i velocitat: preferim sobreestimar l'amenaça.
+# Supòsit de punts d'estadística del rival. A Champions el màxim és 32 per estadística i 66
+# en total; aquest supòsit en suma 128, així que NO és un repartiment legal: és el pitjor cas
+# de cada estadística per separat (atac, atac especial i velocitat al màxim). Preferim
+# sobreestimar l'amenaça. El model del rival l'haurà de substituir per repartiments reals.
 SP_ASSUMED = {"hp": 16, "atk": 32, "def": 8, "spa": 32, "spd": 8, "spe": 32}
 SPEED_NATURE_ASSUMED = 1.1
 RANDOM_ROLL_MEAN = 0.925

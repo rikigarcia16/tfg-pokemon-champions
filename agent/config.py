@@ -5,9 +5,9 @@ Reg M-D està vigent del 2-12-2026 al 3-3-2027. És Reg M-C sense prohibicions: 
 
 FORMAT_REGMC permet jugar a M-C amb el Showdown actual, però NO reprodueix exactament els
 resultats de la prova de concepte: el mod de Champions ha canviat (precisions, Toxic Boost,
-habilitats de megues). Per reproduir-los cal tornar a les versions etiquetades:
+habilitats de megues). Per reproduir-los cal tornar a les versions d'aquell moment:
     git checkout v0.1-regmc                (aquest repositori)
-    git -C showdown checkout tfg-regmc     (servidor; es recompila sol en arrencar)
+    git -C showdown checkout cbdc851       (servidor; es recompila sol en arrencar)
 """
 
 FORMAT = "gen9championsbssregmd"

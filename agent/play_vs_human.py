@@ -1,9 +1,11 @@
 """Demo: l'agent espera reptes d'un humà al servidor local i mostra cada decisió en directe.
 
-1. Engegar el servidor:   node showdown/pokemon-showdown start --no-security 8000
+Normalment es llança amb 2_jugar_contra_agent.bat (amb 1_servidor.bat obert), que també
+serveix el client web. A mà:
+1. Engegar el servidor:   1_servidor.bat
 2. Engegar l'agent:       python -m agent.play_vs_human
-3. Obrir http://localhost:8000, triar un nom, i reptar "TFGAgent" al format
-   [Gen 9 Champions] BSS Reg M-D amb un equip legal (p. ex. teams/equip_b.txt).
+3. Obrir http://localhost:8080/jugar.html (client local), triar un nom i reptar "TFGAgent"
+   al format [Gen 9 Champions] BSS Reg M-D amb un equip legal (p. ex. teams/equip_b.txt).
 """
 
 from __future__ import annotations

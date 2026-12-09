@@ -1,0 +1,55 @@
+NOTES DE TREBALL · 9 DE DESEMBRE DE 2026
+========================================
+
+Comprovació completa de l'estat del TFG abans d'escriure al tutor.
+
+
+-----------------------------------------------------------------------
+1. QUÈ S'HA COMPROVAT I RESULTAT
+-----------------------------------------------------------------------
+
+  En directe (amb el servidor):
+    - 1_servidor.bat arrenca el servidor en 5 s (ja amb el Node al PATH).
+    - Demo (3_demo_consola.bat): victòria en 7 torns, amb narració.
+    - Jugar contra l'agent: un jugador simulat repta TFGAgent a M-D com ho faria
+      una persona (el mateix camí que 2_jugar_contra_agent.bat). L'agent accepta,
+      narra els 14 torns, guanya i es tanca sol.
+    - Torneig curt (20 combats per sentit, carpeta temporal): 98 / 90 / 72, 0 errors.
+    - Client web (jugar.html): connecta, accepta el nom i ofereix BSS Reg M-D.
+
+  En paral·lel (sense el servidor):
+    - Còpia neta de GitHub: els 23 tests passen, tots els mòduls s'importen, no hi ha
+      dades privades ni material d'altres, i el tag v0.1-regmc reprodueix M-C.
+    - Dades: +123 partides de M-D (622) i +4 de M-C (19.575, tancat).
+      Total d'individuals: 26.962. Integritat perfecta als tres formats.
+      M-D ha baixat a unes 45 partides/dia des del 6/12 (140 els primers dies),
+      amb rànquings baixos (màxim 1.363): el gruix de dades seran M-C i M-B.
+      ace_slowbro (131 partides de M-D a 10/h) és un bot sense "bot" al nom.
+    - Memòria: es regenera idèntica (35 pàgines) i les referències són correctes.
+
+
+-----------------------------------------------------------------------
+2. ERRORS TROBATS I CORREGITS
+-----------------------------------------------------------------------
+
+  - SUPÒSIT DE PUNTS DEL RIVAL: suma 128 punts, quan el màxim legal és 66. No és un
+    repartiment possible: és el pitjor cas de cada estadística per separat. No s'ha
+    canviat (canviaria tots els resultats), però ara s'explica a la memòria (6.3), al
+    README i al codi. És una de les coses que ha d'arreglar el MODEL DEL RIVAL.
+  - README: donava les xifres de M-D de l'execució 2 (97/89/73) en lloc de la final
+    (96/87/75); no explicava com instal·lar-ho des de zero; feia servir el tag
+    tfg-regmc, que només existeix en aquest ordinador. -> Secció "Instal·lació des de
+    zero", requirements.txt nou i "git -C showdown checkout cbdc851".
+  - Memòria: 17 formats -> 21 a la versió actual; 8.733 partides "sense bots"; dades
+    al 9-12 (26.962); l'annex A deia que el Node portable és al repositori (no hi és);
+    la Figura 5 no es citava; la secció 1.6 deia "annexos de posada en marxa" (n'hi ha 4).
+  - agent/play_vs_human.py: el docstring deia d'obrir localhost:8000; és 8080/jugar.html.
+
+
+-----------------------------------------------------------------------
+3. PENDENT (NO ÉS UN ERROR, ÉS FEINA DEL PLA)
+-----------------------------------------------------------------------
+
+  - L'agent no megaevoluciona (pas 7 del pla).
+  - Classificador PRO amb detecció de bots pel comportament (pas 2).
+  - Pseudonimització, parser, simulacions i decisió del model (passos 3-10).

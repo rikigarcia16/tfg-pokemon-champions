@@ -1,0 +1,11 @@
+# Entorn de Python del TFG (provat amb Python 3.15.0 a Windows 11).
+# Instal·lació:  python -m venv .venv  i  .venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# Agent, torneig, demos i descarregador de repeticions
+poke_env==0.16.1
+
+# Només per generar la memòria i les figures (memoria/font/)
+matplotlib==3.11.2
+pillow==13.0.0
+pypdf==7.0.0
+pypdfium2==5.15.1

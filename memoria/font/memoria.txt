@@ -7,13 +7,13 @@ ciutat: Tarragona
 any: 2027
 
 @RESUM_CA
-Pokémon Champions és un joc de combats per torns amb informació oculta: cap jugador coneix les estadístiques, els objectes ni els moviments exactes del rival. Aquest treball desenvolupa un agent que juga el format competitiu oficial d'individuals (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisió i servirà de rival de pràctica. La primera versió és heurística i fa servir un estimador de dany propi que suposa explícitament el que no se sap del rival. En 300 combats guanya el 96% contra un rival aleatori, el 87% contra un que tria el moviment més potent i el 75% contra l'agent heurístic de poke-env. També s'han descarregat les 26.835 repeticions públiques d'individuals, per entrenar models amb partides de jugadors experts.
+Pokémon Champions és un joc de combats per torns amb informació oculta: cap jugador coneix les estadístiques, els objectes ni els moviments exactes del rival. Aquest treball desenvolupa un agent que juga el format competitiu oficial d'individuals (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisió i servirà de rival de pràctica. La primera versió és heurística i fa servir un estimador de dany propi que suposa explícitament el que no se sap del rival. En 300 combats guanya el 96% contra un rival aleatori, el 87% contra un que tria el moviment més potent i el 75% contra l'agent heurístic de poke-env. També s'han descarregat les 26.962 repeticions públiques d'individuals, per entrenar models amb partides de jugadors experts.
 
 @RESUM_ES
-Pokémon Champions es un juego de combates por turnos con información oculta: ningún jugador conoce las estadísticas, los objetos ni los movimientos exactos del rival. Este trabajo desarrolla un agente que juega el formato competitivo oficial individual (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisión y servirá de rival de práctica. La primera versión es heurística y usa un estimador de daño propio que supone explícitamente lo que no se sabe del rival. En 300 combates gana el 96% contra un rival aleatorio, el 87% contra uno que elige el movimiento más potente y el 75% contra el agente heurístico de poke-env. También se han descargado las 26.835 repeticiones públicas del formato individual, para entrenar modelos con partidas de jugadores expertos.
+Pokémon Champions es un juego de combates por turnos con información oculta: ningún jugador conoce las estadísticas, los objetos ni los movimientos exactos del rival. Este trabajo desarrolla un agente que juega el formato competitivo oficial individual (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisión y servirá de rival de práctica. La primera versión es heurística y usa un estimador de daño propio que supone explícitamente lo que no se sabe del rival. En 300 combates gana el 96% contra un rival aleatorio, el 87% contra uno que elige el movimiento más potente y el 75% contra el agente heurístico de poke-env. También se han descargado las 26.962 repeticiones públicas del formato individual, para entrenar modelos con partidas de jugadores expertos.
 
 @RESUM_EN
-Pokémon Champions is a turn-based battle game with hidden information: no player knows the opponent's exact stats, items or moves. This project develops an agent that plays the official competitive singles format (BSS Reg M-D) on a local Pokémon Showdown server, explains every decision and will serve as a practice opponent. The first version is heuristic and uses its own damage estimator, which makes explicit assumptions about what is unknown about the opponent. Over 300 battles it wins 96% against a random player, 87% against a max-base-power player and 75% against poke-env's heuristic agent. All 26,835 public singles replays have also been downloaded to train models on games played by expert players.
+Pokémon Champions is a turn-based battle game with hidden information: no player knows the opponent's exact stats, items or moves. This project develops an agent that plays the official competitive singles format (BSS Reg M-D) on a local Pokémon Showdown server, explains every decision and will serve as a practice opponent. The first version is heuristic and uses its own damage estimator, which makes explicit assumptions about what is unknown about the opponent. Over 300 battles it wins 96% against a random player, 87% against a max-base-power player and 75% against poke-env's heuristic agent. All 26,962 public singles replays have also been downloaded to train models on games played by expert players.
 
 @COS
 # Introducció
@@ -22,7 +22,7 @@ Pokémon Champions és el videojoc de combats competitius de la franquícia Pok�
 
 El joc competitiu té dos formats principals. En el format d'individuals (Battle Stadium Singles, BSS) cada jugador porta sis Pokémon, en veu els sis del rival a la previsualització d'equips i en tria tres per al combat, que es juga un contra un. En el de dobles (Video Game Championships, VGC) se'n trien quatre i se'n tenen dos en combat alhora. Tots dos es juguen a nivell 50 i amb regulacions que canvien cada pocs mesos la llista de Pokémon i d'objectes permesos. Aquest treball fa servir la Reg M-D, vigent del 2 de desembre de 2026 al 3 de març de 2027; la prova de concepte es va fer amb l'anterior, la Reg M-C.
 
-Pokémon Showdown és un simulador de combats de codi obert, mantingut per la comunitat Smogon, que reprodueix fidelment les mecàniques dels jocs oficials i permet jugar-hi des del navegador. Des de 2026 inclou els formats de Champions (un mòdul anomenat champions amb 17 formats) i publica les repeticions de les partides que els jugadors decideixen desar. A més, és la plataforma de referència per a la recerca en agents de Pokémon: la biblioteca poke-env permet connectar-hi agents escrits en Python.
+Pokémon Showdown és un simulador de combats de codi obert, mantingut per la comunitat Smogon, que reprodueix fidelment les mecàniques dels jocs oficials i permet jugar-hi des del navegador. Des de 2026 inclou els formats de Champions (un mòdul anomenat champions, amb 21 formats a la versió que fa servir aquest treball) i publica les repeticions de les partides que els jugadors decideixen desar. A més, és la plataforma de referència per a la recerca en agents de Pokémon: la biblioteca poke-env permet connectar-hi agents escrits en Python.
 
 ## Problema
 Un combat de Pokémon és un problema de decisió seqüencial amb informació imperfecta i estocàstic. Cada jugador veu els Pokémon del rival, però no les seves estadístiques exactes (que depenen d'una distribució de punts que tria el rival), l'objecte que porten fins que s'activa, ni els moviments fins que es fan servir. A més, el dany té una component aleatòria, hi ha moviments que fallen i efectes secundaris amb probabilitat.
@@ -45,7 +45,7 @@ Els usuaris previstos són jugadors de Champions de nivell principiant i interme
 Pokémon Champions, Pokémon Showdown, intel·ligència artificial per a jocs, presa de decisions amb informació oculta, agent heurístic, aprenentatge per imitació, conjunt de dades de repeticions, poke-env.
 
 ## Estructura del document
-El capítol 2 descriu els objectius. El capítol 3 presenta la planificació i els riscos. Els capítols 4, 5 i 6 recullen els requisits, el disseny i la implementació. El capítol 7 explica l'avaluació feta fins ara i la prevista. Els capítols 8 a 11 tracten els costos, la legislació, les implicacions ètiques i la valoració. Al final hi ha la bibliografia i els annexos de posada en marxa. Les parts que encara no estan fetes s'indiquen com a previstes.
+El capítol 2 descriu els objectius. El capítol 3 presenta la planificació i els riscos. Els capítols 4, 5 i 6 recullen els requisits, el disseny i la implementació. El capítol 7 explica l'avaluació feta fins ara i la prevista. Els capítols 8 a 11 tracten els costos, la legislació, les implicacions ètiques i la valoració. Al final hi ha la bibliografia i quatre annexos: posada en marxa, estructura del repositori, exemple de traça i equips de prova. Les parts que encara no estan fetes s'indiquen com a previstes.
 
 # Objectius del TFG
 ## Visió del producte
@@ -203,7 +203,7 @@ Les repeticions es desen comprimides en blocs gzip complets de 200 en 200. Si el
 ## Disseny del conjunt de dades
 El conjunt de dades es construeix en tres fases (Figura 4): un índex de totes les repeticions públiques de cada format, la descàrrega del log de cada repetició i la classificació. La descàrrega comença per les partides amb rànquing més alt, de manera que si s'atura, les dades ja obtingudes són les més valuoses.
 [FIG fig_pipeline_dades.png | Procés de construcció del conjunt de dades | 15.5]
-Es descarreguen els tres formats d'individuals: BSS Reg M-D, que és el format del treball, i les regulacions anteriors M-C i M-B. Com que M-D només afegeix Pokémon i objectes a M-C, les partides de les regulacions anteriors continuen sent partides legals del mateix joc i amplien les dades, encara que amb un metajoc una mica diferent. Els formats de dobles (VGC de les regulacions M-B i M-C, incloent-hi les variants al millor de tres) només s'han indexat per comparar-ne el volum: el TFG se centra en individuals i no se'n descarreguen les partides.
+Es descarreguen els tres formats d'individuals: BSS Reg M-D, que és el format del treball, i les regulacions anteriors M-C i M-B. Com que M-D només afegeix Pokémon i objectes a M-C, les partides de les regulacions anteriors continuen sent partides legals del mateix joc i amplien les dades, encara que amb un metajoc una mica diferent. Els formats de dobles (VGC de les regulacions M-B i M-C, incloent-hi les variants al millor de tres) només s'han indexat per comparar-ne el volum: el TFG se centra en individuals i no se'n fan servir les partides (les unes 3.800 de VGC Reg M-C que es van baixar en una primera prova no formen part del conjunt de dades).
 
 ## Interfície d'usuari
 Actualment la interfície és el client web oficial de Showdown, servit en local, i la consola de l'agent, que mostra a cada torn les tres millors alternatives, la puntuació i el motiu. Per a la versió final (abril i maig de 2027) es preveu un backend que exposi l'agent i un frontend amb les explicacions pensades per al jugador, no per al desenvolupador.
@@ -235,7 +235,7 @@ Les estadístiques a nivell 50 es calculen amb la fórmula del mòdul, on B és 
 [EQ S = ⌊(B + P + 20) · N⌋        PS = B + P + 75 | 1]
 
 ## Estimador de dany
-La calculadora de dany de poke-env necessita les estadístiques exactes dels dos Pokémon, que en un combat real no es coneixen del rival. Per això s'ha implementat un estimador propi que suposa un repartiment de punts explícit per al rival: 16 a PS, 32 a atac, 32 a atac especial, 32 a velocitat i 8 a cada defensa, amb una naturalesa que augmenta la velocitat. El supòsit és pessimista a propòsit: és preferible sobreestimar l'amenaça del rival que subestimar-la.
+La calculadora de dany de poke-env necessita les estadístiques exactes dels dos Pokémon, que en un combat real no es coneixen del rival. Per això s'ha implementat un estimador propi que suposa un repartiment de punts explícit per al rival: 16 a PS, 32 a atac, 32 a atac especial, 32 a velocitat i 8 a cada defensa, amb una naturalesa que augmenta la velocitat. El supòsit és pessimista a propòsit: és preferible sobreestimar l'amenaça del rival que subestimar-la. Cal remarcar que suma 128 punts, gairebé el doble del màxim legal de 66, de manera que no és un repartiment possible: és el pitjor cas de cada estadística per separat. És una de les limitacions que ha de resoldre el model del rival, que substituirà aquest supòsit per repartiments reals apresos de les dades.
 
 El dany base segueix la fórmula dels jocs a nivell 50, on BP és la potència del moviment i A i D l'atac i la defensa efectius:
 [EQ D = ⌊⌊22 · BP · A / D⌋ / 50⌋ + 2 | 2]
@@ -303,7 +303,7 @@ La taxa de victòries s'acompanya d'un interval de confiança del 95% de Wilson 
 | Màxima potència | 89/100 | 89% | 81%–94%
 | Heurístic de poke-env | 64/100 | 64% | 54%–73%
 [FIG fig_resultats_torneig.png | Taxa de victòries de la prova de concepte (Reg M-C) amb l'interval de confiança del 95% | 14]
-A la Reg M-C l'agent supera els tres rivals amb significació estadística: el límit inferior de l'interval és superior al 50% en tots tres casos. Contra el rival més fort, però, la taxa va variar entre execucions: 76%, 75% i 64% en tres torneigs de 100 combats. La diferència entre el 64% i el 76% és més gran del que fa esperar l'interval d'una sola execució, i indica que cal una avaluació més rigorosa abans de comparar versions de l'agent (més combats, més equips i diverses execucions).
+A la Reg M-C l'agent supera els tres rivals amb significació estadística (Figura 5): el límit inferior de l'interval és superior al 50% en tots tres casos. Contra el rival més fort, però, la taxa va variar entre execucions: 76%, 75% i 64% en tres torneigs de 100 combats. La diferència entre el 64% i el 76% és més gran del que fa esperar l'interval d'una sola execució, i indica que cal una avaluació més rigorosa abans de comparar versions de l'agent (més combats, més equips i diverses execucions).
 
 Després del canvi a la Reg M-D es va repetir el torneig tres vegades: abans de les correccions de la revisió, amb les primeres correccions i amb la versió final de l'estimador (Taula 10).
 [TAULA Resultats del torneig a la Reg M-D (100 combats per rival i execució)]
@@ -321,18 +321,18 @@ Els resultats són estables entre execucions i no hi ha hagut cap error de l'age
 | Torneigs de 300 combats (un a M-C i tres a M-D) | RF2, RF6, RNF1, RNF2 | Correcte: 0 errors de l'agent
 | Megaevolució de l'agent | RF3 | Incorrecte: 0 de 2.602 decisions inclouen la mega
 | 23 proves automàtiques de l'estimador (agent/test_estimator.py) | RF3, RF4 | Correcte: comproven les ràtios exactes de cada regla nova
-| Índex de BSS Reg M-C, M-B i M-D | RF8 | Correcte: M-C tancat amb 19.571 repeticions (9-9 a 5-12-2026)
-| Descàrrega completa d'individuals | RF9 | Correcte: 26.835 repeticions; cada una hi és una sola vegada, amb log i del format correcte
+| Índex de BSS Reg M-C, M-B i M-D | RF8 | Correcte: M-C tancat amb 19.575 repeticions (9-9 a 7-12-2026)
+| Descàrrega completa d'individuals | RF9 | Correcte: 26.962 repeticions a 9-12-2026; cada una hi és una sola vegada, amb log i del format correcte
 | Reprendre la descàrrega després d'aturar-la | RF9, RNF5 | Correcte: continua des de done.txt
 
 Les proves automàtiques es van escriure després d'una revisió adversària del codi: per a cada regla de l'estimador es comprova la ràtio exacta que dona Showdown (per exemple, ×1,5 per a Choice Band, ×4 per a Facade amb Toxic Boost o ×0,5 per a un atac de Foc contra un Heatran d'habilitat desconeguda). Es poden executar sense el servidor.
 
 ## Estat del conjunt de dades
-L'índex conté 772.916 repeticions públiques: les dels sis formats de les regulacions M-B i M-C fins a l'1 de desembre de 2026 i les de BSS Reg M-D i M-C fins al 6 de desembre. La Figura 6 en mostra la distribució per rànquing i la proporció de partides amb algun bot.
+L'índex conté 773.043 repeticions públiques: les dels sis formats de les regulacions M-B i M-C fins a l'1 de desembre de 2026 i les dels tres formats d'individuals (BSS Reg M-D, M-C i M-B) fins al 9 de desembre. La Figura 6 en mostra la distribució per rànquing i la proporció de partides amb algun bot.
 [FIG fig_dataset_rankings.png | Repeticions públiques per format i rànquing | 15.5]
-Se n'extreuen tres conclusions. Primera, el format de dobles té molt més volum que el d'individuals: 227.475 partides a VGC Reg M-C davant de 18.645 a BSS Reg M-C en el mateix període, unes 2.700 al dia davant de 225. Segona, els bots són una part important de les dades: a VGC Reg M-B, 154.458 partides (el 48%) tenen algun jugador amb "bot" al nom, de manera que filtrar-los és imprescindible per parlar de partides PRO. Tercera, l'escala del rànquing depèn del format: a BSS cap partida supera els 1.600 punts i el màxim és d'uns 1.550, mentre que a VGC Reg M-C n'hi ha 8.733 per sobre. Per això el llindar de PRO es definirà per percentil dins de cada format.
+Se n'extreuen tres conclusions. Primera, el format de dobles té molt més volum que el d'individuals: 227.475 partides a VGC Reg M-C davant de 18.645 a BSS Reg M-C en el mateix període (fins a l'1 de desembre), unes 2.700 al dia davant de 225. Segona, els bots són una part important de les dades: a VGC Reg M-B, 154.458 partides (el 48%) tenen algun jugador amb "bot" al nom, de manera que filtrar-los és imprescindible per parlar de partides PRO. Tercera, l'escala del rànquing depèn del format: a BSS cap partida supera els 1.600 punts i el màxim és d'uns 1.550, mentre que a VGC Reg M-C n'hi ha 8.733 per sobre sense comptar les que tenen algun bot. Per això el llindar de PRO es definirà per percentil dins de cada format.
 
-S'han descarregat totes les repeticions d'individuals: 26.835 partides (499 de Reg M-D, 19.571 de Reg M-C i 6.765 de Reg M-B), que ocupen uns 16 MB comprimides, menys d'1 kB per partida. El conjunt de M-C ja és tancat, perquè la regulació ha acabat; el de M-D creix unes 140 partides al dia i s'actualitzarà abans d'entrenar. Tot i que dobles té unes dotze vegades més partides, el treball se centra en individuals, que és el format de l'agent.
+S'han descarregat totes les repeticions d'individuals: 26.962 partides a 9 de desembre (622 de Reg M-D, 19.575 de Reg M-C i 6.765 de Reg M-B), que ocupen uns 17 MB comprimides, menys d'1 kB per partida. El conjunt de M-C ja és tancat, perquè la regulació ha acabat. El de M-D va créixer unes 140 partides al dia els primers dies, però des del 6 de desembre en són unes 45 i amb rànquings baixos (màxim 1.363), perquè el ladder encara és jove: el gruix de les dades d'entrenament seran les partides de M-C i M-B, i les de M-D serviran sobretot per avaluar sobre el format vigent. Tot i que dobles té unes dotze vegades més partides, el treball se centra en individuals, que és el format de l'agent.
 
 La revisió de les dades va mostrar que la detecció de bots pel nom es queda curta. Tres comptes sense "bot" al nom juguen entre 21 i 28 partides per hora i apareixen en el 31% de les partides de M-C; a M-D, comptant-ne un altre del mateix tipus, la proporció de partides amb algun bot passa del 30% al 51%. Per tant, el classificador de partides PRO haurà de detectar els bots també pel comportament (partides per hora, rivals repetits), i les xifres "sense bots" de la Figura 6 són una cota superior.
 
@@ -420,16 +420,16 @@ Estat al 6 de desembre de 2026: s'han complert els objectius de la primera fase.
 
 # Annexos
 ## Annex A. Posada en marxa
-Requisits: Windows 10 o 11, Python 3 i Git. Node.js no cal instal·lar-lo, perquè el projecte en porta una versió portable.
+Requisits: Windows 10 o 11, Python 3 i Git. El repositori no inclou el simulador, el client web ni Node.js, que s'han de descarregar a part; el README del repositori en detalla els passos i els commits exactes.
 1. Clonar el repositori: git clone https://github.com/rikigarcia16/tfg-pokemon-champions
 2. Descarregar Pokémon Showdown a la carpeta showdown/ i el client a client/ (vegeu el README per als commits exactes).
-3. Crear l'entorn de Python i instal·lar poke-env 0.16.1 a .venv.
+3. Crear l'entorn de Python (.venv) i instal·lar-hi els paquets de requirements.txt (poke-env 0.16.1).
 4. Arrencar el servidor amb 1_servidor.bat i esperar el missatge "Worker 1 now listening on 0.0.0.0:8000".
 5. Executar 3_demo_consola.bat per veure un combat narrat, o 2_jugar_contra_agent.bat per jugar-hi des del navegador.
 6. Torneig: .venv\Scripts\python.exe -m agent.tournament --battles 50 (desa a results\regmd).
 7. Proves: .venv\Scripts\python.exe -m unittest agent.test_estimator -v
 8. Conjunt de dades: .venv\Scripts\python.exe aprenentatge\descarregar_replays.py all
-9. Per reproduir la prova de concepte a la Reg M-C: git checkout v0.1-regmc i git -C showdown checkout tfg-regmc.
+9. Per reproduir la prova de concepte a la Reg M-C: git checkout v0.1-regmc i git -C showdown checkout cbdc851.
 
 ## Annex B. Estructura del repositori
 [TAULA Estructura del repositori]

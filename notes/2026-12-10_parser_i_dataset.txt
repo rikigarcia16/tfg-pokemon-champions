@@ -1,0 +1,133 @@
+NOTES DE TREBALL · 10 DE DESEMBRE DE 2026
+=========================================
+
+Resposta del tutor al correu del canvi a M-D:
+  - Posar-se amb els models al més aviat possible (és el risc més gran).
+  - Començar amb aprenentatge automàtic "clàssic" (XGBoost) com a referència.
+  - Pregunta si importa saber si un rival és un bot ("són contrincants igualment").
+  - Referències: showdown-brain, FutureSightML, PokéChamp (ICML 2025), Lichess Accuracy.
+
+Pla que en surt: parser -> dataset per torns -> XGBoost de probabilitat de guanyar ->
+experiment dels bots -> "precisió" a l'estil de Lichess -> model dins l'agent.
+Avui: el parser i el dataset.
+
+
+-----------------------------------------------------------------------
+1. EL LECTOR DE REPETICIONS (aprenentatge/parser.py)
+-----------------------------------------------------------------------
+
+  Què fa: llegeix el log d'una repetició línia a línia i segueix l'ESTAT PÚBLIC del combat
+  (el que veu un espectador). Cada cop que comença un torn en fa una "foto".
+
+  Per què l'estat públic: és el que tindrà l'agent quan jugui i el que veu un jugador
+  quan revisa una partida. Si el model aprengués de coses ocultes (PS exactes del rival,
+  objectes no revelats) no es podria fer servir després.
+
+  Què hi ha a cada fila (una per torn):
+    - torn, clima, terreny, Trick Room / Gravity...
+    - per a cada jugador: Pokémon vius, revelats, suma de PS (els no revelats compten
+      sencers), si ja ha megaevolucionat, l'actiu (espècie, PS, estat), els modificadors
+      d'estadístiques, efectes volàtils (Substitute, Leech Seed, confusió, Taunt, Encore,
+      atrapat), condicions del camp (Stealth Rock, Spikes per capes, pantalles, Tailwind...),
+      i la banqueta revelada (espècie, PS, estat)
+    - L'ACCIÓ que fa cada jugador en aquell torn (move:x, switch:y, cant:z) i si megaevoluciona
+      -> servirà per a la "precisió" de Lichess i per si mai es vol imitar jugadors
+    - guanya_p1: qui acaba guanyant la partida (l'etiqueta)
+
+  Casos difícils resolts (cadascun té una prova a test_parser.py):
+    - Sobrenoms: el log diu "p1a: Lizard"; es lliga amb l'espècie de la vista prèvia.
+    - Megues: 'detailschange' canvia la forma; la vista prèvia diu la base.
+    - Canvis forçats: el canvi que es fa després de debilitar-se NO és l'acció del torn
+      (tot el que passa després d'"upkeep" no compta). Tampoc el d'Eject Button/Pack.
+    - Baton Pass: els modificadors i el Substitute passen al que entra.
+    - Il·lusió (Zoroark-Hisui, 302 partides): la línia 'replace' porta el nom real.
+      Si el disfressat no s'havia vist, se'l treu dels revelats; si s'havia vist,
+      se li tornen els PS que tenia (el mal era del Zoroark).
+    - PS amb lletra de color ("50/100g"): logs sense percentatge exacte.
+    - Objecte/habilitat del Pokémon que diu "[of]" (Rocky Helmet, Rough Skin), no del que rep.
+
+  Com acaba cada partida: normal, abandonament (forfeit), temps (timer), desconnexió,
+  empat, inacabada o no començada (es va acabar a la vista prèvia).
+
+  Comprovació de coherència: si una partida acaba "normal", al perdedor no li pot quedar
+  cap Pokémon viu segons l'estat seguit. Va servir per trobar errors:
+    - 1a passada: 136 incoherents -> el tractament de la Il·lusió estava malament
+    - 2a passada: 14 -> desconnexions amb un altre missatge ("offline too long")
+    - Final: 6 de 26.962 (0,02%), partides antigues de M-B amb equips de 4. Es marquen.
+
+
+-----------------------------------------------------------------------
+2. EL DATASET (aprenentatge/construir_dataset.py)
+-----------------------------------------------------------------------
+
+  Surt a aprenentatge/dades/dataset/ (NO es versiona) en Parquet:
+    partides.parquet  26.962 files    torns.parquet  ~265.000 files
+    conjunts.parquet  146.064 files (el que s'ha vist de cada Pokémon: per al model del rival)
+  El resum sense dades personals és a results/dataset/resum.md (sí que es versiona).
+
+  Decisions:
+    - PSEUDONIMITZACIÓ: el nom de cada jugador es canvia per un codi (HMAC-SHA256 amb una
+      clau aleatòria guardada només en local, dades/.clau_pseudonims). El mateix jugador
+      té sempre el mateix codi (cal per comptar partides per compte) però sense la clau
+      no es pot saber qui és. El xat dels logs no es guarda enlloc.
+    - PARTIDES APTES: 3 contra 3, amb guanyador, coherents i amb algun torn -> 26.546.
+      (M-B va tenir al principi partides de 4v4 i 6v6, i hi ha 211 no començades.)
+    - PARTICIÓ PER DATA, mai per torns barrejats (torns de la mateixa partida s'assemblen
+      i inflarien el resultat):
+        entrenament  M-B + M-C fins al 29-11   22.998 partides   225.763 torns
+        validació    M-C des del 29-11          2.931 partides    29.896 torns
+        prova        M-D (format vigent)          617 partides     5.795 torns
+    - BOTS: es marquen, no s'eliminen (resposta al tutor: com a rivals són vàlids, però
+      cal saber quants n'hi ha per decidir com entrenar). Dues marques:
+        bot_nom    el nom conté "bot" (43 comptes)
+        bot_ritme  el compte comença 12 partides públiques o més en una hora (99 comptes;
+                   80 no porten "bot" al nom). Una partida dura uns 7 minuts.
+      La distribució del pic per hora té un tall clar: la majoria de comptes no passen de
+      2-5; 22 comptes en comencen MÉS DE 30 en una hora (impossible per a una persona) i
+      acumulen el 30% de les participacions. Es guarda el pic de cada compte per poder
+      provar altres llindars.
+
+  RESULTAT IMPORTANT: el 85% de les partides de M-C tenen algun compte amb ritme de bot
+  (M-B 49%, M-D 47%). La pregunta del tutor té una resposta amb dades: els bots NO són
+  uns quants rivals més, són la majoria de les partides públiques. L'experiment amb i
+  sense bots és imprescindible.
+
+
+-----------------------------------------------------------------------
+3. COMPROVACIÓ DE SENTIT COMÚ (que les etiquetes estan bé)
+-----------------------------------------------------------------------
+
+  Regla trivial: "guanya qui té més Pokémon vius i més PS". AUC per fase:
+    torn 1      0,500   (tothom té tots els PS: no hi ha informació, com ha de ser)
+    torns 2-4   0,646
+    torns 5-8   0,743
+    torn 9+     0,767
+    tots        0,709
+
+  Conclusió: les etiquetes i l'estat són coherents. I una dada clau per a l'avaluació:
+  aquesta regla ja treu 0,709, gairebé el 0,72 de showdown-brain. L'XGBoost s'haurà de
+  comparar amb AQUESTA regla, no amb el 50%.
+
+
+-----------------------------------------------------------------------
+4. INCIDÈNCIA: WINDOWS BLOQUEJA PANDAS I SCIKIT-LEARN
+-----------------------------------------------------------------------
+
+  El Control intel·ligent d'aplicacions de Windows 11 bloqueja DLL sense signar de les
+  versions més noves (pandas 3.1.2, scikit-learn 1.10.0). No s'ha desactivat (és una
+  protecció de seguretat). Solució: versions anteriors que sí que es carreguen
+  (pandas 3.0.6, scikit-learn 1.9.1), fixades a requirements.txt.
+  xgboost 3.4.1, numpy, pyarrow i scipy funcionen sense problemes.
+
+
+-----------------------------------------------------------------------
+5. SEGÜENT PAS
+-----------------------------------------------------------------------
+
+  Model XGBoost de probabilitat de guanyar:
+    - Característiques a partir de les files (diferències de vius i PS, avantatge de tipus
+      entre els actius amb champions_dex.json, velocitat, modificadors, camp...).
+    - Simetria: cada torn també vist des de l'altre jugador (p1 <-> p2) per no aprendre
+      biaixos de costat.
+    - Mètriques: AUC, log-loss, Brier i calibratge, per fases de la partida, comparades
+      amb la regla trivial (0,709) i separant partides amb i sense bots.

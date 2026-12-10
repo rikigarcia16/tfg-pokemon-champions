@@ -64,10 +64,11 @@ En tres execucions el resultat ha estat estable (96–97%, 87–89% i 73–75%).
 ## Proves
 
 ```
-.venv\Scripts\python.exe -m unittest agent.test_estimator -v
+.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser -v
 ```
 
-Proves de l'estimador (objectes i habilitats de M-D, immunitats, megues). No cal el servidor.
+Proves de l'estimador (objectes i habilitats de M-D, immunitats, megues) i del lector de
+repeticions (estat per torn, accions, Il·lusió, finals de partida). No cal el servidor.
 
 ## Dades de partides públiques
 
@@ -77,6 +78,16 @@ Proves de l'estimador (objectes i habilitats de M-D, immunitats, megues). No cal
 
 Indexa i descarrega les repeticions públiques d'individuals (M-D, M-C i M-B) a
 `aprenentatge/dades/` (no es versiona: conté noms d'usuari). Es pot aturar i reprendre.
+
+```
+.venv\Scripts\python.exe -m aprenentatge.construir_dataset
+```
+
+Converteix les repeticions en el dataset d'entrenament (`aprenentatge/dades/dataset/`, uns
+15 s): una fila per torn amb l'estat públic, les accions i qui guanya; una per partida amb
+jugadors pseudonimitzats, rànquings, marques de bot i partició per data (entrenament M-B i
+M-C antic, validació M-C recent, prova M-D); i el que s'ha revelat de cada Pokémon. El resum
+sense dades personals és a [`results/dataset/resum.md`](results/dataset/resum.md).
 
 ## Estructura
 
@@ -99,6 +110,9 @@ Indexa i descarrega les repeticions públiques d'individuals (M-D, M-C i M-B) a
 | `agent/test_estimator.py` | Proves de l'estimador |
 | `results/` | Resultats dels torneigs (`resultats.json`: prova de concepte a M-C; `regmd/`: M-D) |
 | `aprenentatge/descarregar_replays.py` | Índex i descàrrega de repeticions públiques |
+| `aprenentatge/parser.py` | Lector de repeticions: estat públic per torn, accions, conjunts revelats |
+| `aprenentatge/construir_dataset.py` | Dataset en Parquet: pseudonimització, bots i partició per data |
+| `aprenentatge/test_parser.py` | Proves del lector |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C) |
 | `memoria/` | Memòria del TFG, figures i Product Vision Board |
 | `notes/` | Notes de treball de cada pas |
@@ -128,6 +142,11 @@ git -C showdown checkout cbdc851
   a M-D. Heavy-Duty Boots no existeix a Champions.
 - poke-env no actualitza l'espècie quan el rival megaevoluciona i té habilitats de megues
   que no són les de Champions: l'agent segueix la forma amb els missatges del protocol.
+- Windows 11 amb el Control intel·ligent d'aplicacions bloqueja DLL sense signar de les
+  versions més noves d'alguns paquets (pandas 3.1, scikit-learn 1.10): per això
+  `requirements.txt` fixa versions anteriors que sí que es carreguen.
+- Als logs públics, el 85% de les partides de M-C tenen algun compte que comença 12 partides
+  o més en una hora (ritme de bot); 22 comptes en comencen més de 30.
 
 ## Limitacions conegudes (feina del TFG)
 

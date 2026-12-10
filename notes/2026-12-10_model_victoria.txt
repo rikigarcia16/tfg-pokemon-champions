@@ -1,0 +1,138 @@
+NOTES DE TREBALL · 10 DE DESEMBRE DE 2026 (tarda)
+=================================================
+
+Primer model: probabilitat de guanyar a cada torn, amb XGBoost, com va proposar el tutor.
+Resultats complets: results/model_victoria/resultats.md (+ resultats.json i 2 figures).
+
+
+-----------------------------------------------------------------------
+1. CARACTERÍSTIQUES (aprenentatge/caracteristiques.py)
+-----------------------------------------------------------------------
+
+  De cada fila de torns.parquet se'n treuen 114 números, vistos des d'un jugador ("jo")
+  contra l'altre ("riv"):
+    - vius, suma de PS, revelats, si ja ha megaevolucionat, PS i estat de l'actiu,
+      modificadors, efectes volàtils, Stealth Rock/Spikes/pantalles/Tailwind, banqueta
+    - de champions_dex.json: estadístiques base de l'actiu, capacitat ofensiva
+      (atac o atac especial amb modificadors), VELOCITAT EFECTIVA (base x modificador
+      x 0,5 si està paralitzat x 2 amb Tailwind) i qui mou primer (girat amb Trick Room)
+    - AVANTATGE DE TIPUS: el millor multiplicador d'un atac del mateix tipus (STAB) de
+      cada actiu contra l'altre (no sabem els moviments; els tipus, sí)
+    - diferències (jo - rival), torn, clima, terreny, Trick Room...
+
+  SIMETRIA: cada torn es mira des dels dos jugadors. Per entrenar es fan servir les dues
+  vistes (amb l'etiqueta girada) i per predir es fa la mitjana:
+      P(guanya p1) = ( model(vista p1) + 1 - model(vista p2) ) / 2
+  Així P(p1) + P(p2) = 1 sempre i el model no pot aprendre que "ser p1" dona avantatge.
+
+  El rànquing NO hi és: l'agent no el sap quan juga. Es prova a part.
+
+
+-----------------------------------------------------------------------
+2. COM S'HA AVALUAT (aprenentatge/entrenar_victoria.py)
+-----------------------------------------------------------------------
+
+  - Entrenament: M-B i M-C fins al 29-11 (22.998 partides, 225.763 torns)
+  - Validació: M-C del 29-11 endavant (2.931 partides). Només per triar la profunditat
+    dels arbres (4, 6 o 8) i quan parar d'afegir-ne (aturada anticipada).
+  - Prova: M-D (617 partides). No es mira fins al final. És el format vigent i el model
+    no n'ha vist mai cap partida: mesura si generalitza a una regulació nova.
+
+  Mètriques:
+    AUC       si ordena bé (més probabilitat a qui acaba guanyant). 0,5 = moneda.
+    log-loss  penalitza estar molt segur i equivocar-se. Més baix és millor (0,693 = 50%).
+    Brier     error quadràtic de la probabilitat.
+    ECE       calibratge: si diu 70%, guanya el 70% de les vegades? (0 = perfecte)
+
+  Intervals de confiança del 95% per BOOTSTRAP DE PARTIDES: es tornen a mostrejar
+  partides senceres 1.000 vegades (els torns d'una mateixa partida no són independents;
+  mostrejar torns donaria intervals massa estrets).
+
+  Referències amb què es compara:
+    - sempre 50%
+    - la "regla": regressió logística només amb diferència de vius i de PS
+    - regressió logística amb les 114 característiques
+
+
+-----------------------------------------------------------------------
+3. RESULTATS A PROVA (M-D)
+-----------------------------------------------------------------------
+
+                         AUC (IC 95%)          log-loss   ECE
+    Sempre 50%           0,500                 0,693
+    Regla vius i PS      0,733 (0,699-0,763)   0,600      0,043
+    Logística (totes)    0,760 (0,731-0,787)   0,575      0,046
+    XGBoost              0,786 (0,759-0,811)   0,547      0,037
+
+  XGBoost - regla: AUC +0,028 a +0,078 i log-loss -0,071 a -0,033 (IC 95%). La millora és
+  significativa: l'interval no toca el zero.
+  Profunditat triada: 8 (800 arbres).
+
+  Per moment de la partida (AUC de l'XGBoost): torn 1: 0,567 · torns 2-4: 0,710 ·
+  5-8: 0,823 · 9+: 0,869. Al torn 1 la regla dona 0,500 (tothom té tots els PS); el model
+  ja treu alguna cosa de l'enfrontament de tipus i de les estadístiques dels que surten.
+
+  Calibratge: les probabilitats es poden llegir tal qual (figura calibracio.png). Això és
+  el que cal per a la "precisió" a l'estil de Lichess: restar probabilitats només té sentit
+  si estan ben calibrades.
+
+  Comparació amb showdown-brain (0,72 amb LightGBM): som per sobre, però és un altre format
+  (random battles) i amb una altra partició; no és una comparació directa.
+
+  Característiques que més pesen: diferència de PS (22%), diferència de vius (9%), i després
+  capacitat ofensiva, estadístiques base i velocitat dels actius.
+
+
+-----------------------------------------------------------------------
+4. EXPERIMENT DELS BOTS (la pregunta del tutor)
+-----------------------------------------------------------------------
+
+  Quatre XGBoost iguals entrenats amb dades diferents, avaluats a prova sencera, a les
+  328 partides de prova sense bots i a les 289 amb bots:
+
+                                 partides   prova   sense bots   amb bots
+    tot                          22.998     0,786   0,781        0,792
+    sense bots                    5.949     0,775   0,776        0,773
+    mostra de tot, mateixa mida   5.949     0,767   0,761        0,773
+    límit de 50 per compte        8.087     0,778   0,767        0,790
+
+  Lectura:
+    - El que més importa és la QUANTITAT: entrenar amb tot és el millor a tot arreu,
+      també a les partides sense bots.
+    - Amb la mateixa quantitat, les partides sense bots donen un model una mica millor
+      per predir partides de persones (0,776 contra 0,761), però la diferència és petita
+      i amb 328 partides de prova cap en aquest soroll (una sola llavor). Indicatiu.
+    - Per tant, per a AQUEST model el tutor té raó: els bots com a rivals no fan nosa i
+      no cal treure'ls. Continuen marcats perquè sí que importaran quan s'aprengui QUÈ
+      fan els bons jugadors (aquí només es prediu qui guanya).
+
+
+-----------------------------------------------------------------------
+5. EXPERIMENT DEL RÀNQUING
+-----------------------------------------------------------------------
+
+  Afegir la diferència d'Elo: AUC 0,787 -> 0,798. Al torn 1, només amb l'Elo i l'estat
+  inicial: 0,649. Saber qui és millor jugador ajuda, sobretot al principi, però l'estat
+  de la partida aviat pesa molt més. L'agent no el farà servir (no el sap quan juga).
+
+
+-----------------------------------------------------------------------
+6. DECISIONS I INCIDÈNCIES
+-----------------------------------------------------------------------
+
+  - El model (11 MB) no es versiona: es regenera en uns 3 minuts amb
+      python -m aprenentatge.entrenar_victoria
+    Si es versionés, cada reentrenament afegiria 11 MB a la història de git.
+  - Proves noves: aprenentatge/test_caracteristiques.py (simetria, velocitat amb
+    modificadors/paràlisi/Tailwind/Trick Room, avantatge de tipus, formes cosmètiques).
+    En total, 47 proves passen.
+
+
+-----------------------------------------------------------------------
+7. SEGÜENT PAS
+-----------------------------------------------------------------------
+
+  "Precisió" a l'estil de Lichess amb aquest model:
+    - per a cada torn d'una partida, quanta probabilitat de guanyar perd cada jugador
+    - validació: els jugadors amb més rànquing haurien de tenir més precisió
+  I, en paral·lel, posar el model dins l'agent i comparar-lo amb l'heurístic en un torneig.

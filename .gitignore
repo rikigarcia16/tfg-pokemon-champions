@@ -19,3 +19,6 @@ memoria/previsualitzacio/
 __pycache__/
 *.pyc
 memoria/font/construir.log
+
+# Models entrenats (es regeneren amb python -m aprenentatge.entrenar_victoria)
+aprenentatge/models/

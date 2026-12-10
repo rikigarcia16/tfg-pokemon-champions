@@ -64,11 +64,12 @@ En tres execucions el resultat ha estat estable (96–97%, 87–89% i 73–75%).
 ## Proves
 
 ```
-.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser -v
+.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques -v
 ```
 
 Proves de l'estimador (objectes i habilitats de M-D, immunitats, megues) i del lector de
-repeticions (estat per torn, accions, Il·lusió, finals de partida). No cal el servidor.
+repeticions (estat per torn, accions, Il·lusió, finals de partida) i de les característiques
+del model (simetria, velocitat efectiva, avantatge de tipus). No cal el servidor.
 
 ## Dades de partides públiques
 
@@ -88,6 +89,23 @@ Converteix les repeticions en el dataset d'entrenament (`aprenentatge/dades/data
 jugadors pseudonimitzats, rànquings, marques de bot i partició per data (entrenament M-B i
 M-C antic, validació M-C recent, prova M-D); i el que s'ha revelat de cada Pokémon. El resum
 sense dades personals és a [`results/dataset/resum.md`](results/dataset/resum.md).
+
+## Model de probabilitat de guanyar
+
+```
+.venv\Scripts\python.exe -m aprenentatge.entrenar_victoria
+```
+
+Entrena un XGBoost que estima, a cada torn, la probabilitat que guanyi cada jugador, i el
+compara amb tres referències (sempre 50%, una regla de vius i PS, i regressió logística).
+Avalua a M-D amb intervals de confiança per bootstrap de partides i fa dos experiments:
+entrenar amb bots i sense, i afegir-hi el rànquing. Uns 5 minuts amb el processador.
+Resultats a [`results/model_victoria/resultats.md`](results/model_victoria/resultats.md);
+el model, a `aprenentatge/models/victoria_xgb.json` (no es versiona: ocupa 11 MB i es
+regenera amb l'ordre de dalt).
+
+Resultat a M-D (617 partides de prova): AUC 0,786 (IC 95% 0,759–0,811) i log-loss 0,547,
+davant de 0,733 i 0,600 de la regla de vius i PS. Ben calibrat (ECE 0,037).
 
 ## Estructura
 
@@ -113,6 +131,10 @@ sense dades personals és a [`results/dataset/resum.md`](results/dataset/resum.m
 | `aprenentatge/parser.py` | Lector de repeticions: estat públic per torn, accions, conjunts revelats |
 | `aprenentatge/construir_dataset.py` | Dataset en Parquet: pseudonimització, bots i partició per data |
 | `aprenentatge/test_parser.py` | Proves del lector |
+| `aprenentatge/caracteristiques.py` | Característiques d'un torn vistes des de cada jugador (simètriques) |
+| `aprenentatge/entrenar_victoria.py` | Entrenament i avaluació del model de probabilitat de guanyar |
+| `aprenentatge/test_caracteristiques.py` | Proves de les característiques |
+| `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C) |
 | `memoria/` | Memòria del TFG, figures i Product Vision Board |
 | `notes/` | Notes de treball de cada pas |

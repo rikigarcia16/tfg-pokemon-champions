@@ -1,0 +1,268 @@
+{
+  "generat": "2026-12-16 17:30",
+  "particions": [
+    "validacio",
+    "prova"
+  ],
+  "partides": 3504,
+  "jugadors_partida": 7008,
+  "precisio_mitjana": 72.83,
+  "precisio_sense_sort_mitjana": 74.32,
+  "fraccio_torns_mala_sort": 0.0346,
+  "spearman_rating": {
+    "tots": {
+      "precisio": {
+        "rho": 0.0945,
+        "p": 4.630524879515086e-15,
+        "n": 6848
+      },
+      "precisio_sense_sort": {
+        "rho": 0.1004,
+        "p": 8.229245285406961e-17,
+        "n": 6842
+      },
+      "errades_greus": {
+        "rho": -0.0359,
+        "p": 0.0029308597349645975,
+        "n": 6848
+      }
+    },
+    "guanyadors": {
+      "precisio": {
+        "rho": 0.0227,
+        "p": 0.183409085635662,
+        "n": 3424
+      },
+      "precisio_sense_sort": {
+        "rho": 0.0249,
+        "p": 0.14472875407930785,
+        "n": 3419
+      },
+      "errades_greus": {
+        "rho": -0.0354,
+        "p": 0.03816512936585549,
+        "n": 3424
+      }
+    },
+    "perdedors": {
+      "precisio": {
+        "rho": -0.093,
+        "p": 5.025378100345511e-08,
+        "n": 3424
+      },
+      "precisio_sense_sort": {
+        "rho": -0.0599,
+        "p": 0.0004543480515341285,
+        "n": 3423
+      },
+      "errades_greus": {
+        "rho": 0.0613,
+        "p": 0.0003327841203725059,
+        "n": 3424
+      }
+    },
+    "persones": {
+      "precisio": {
+        "rho": 0.1038,
+        "p": 5.6951711684051674e-05,
+        "n": 1499
+      },
+      "precisio_sense_sort": {
+        "rho": 0.1073,
+        "p": 3.1763146753315426e-05,
+        "n": 1498
+      },
+      "errades_greus": {
+        "rho": -0.0144,
+        "p": 0.5765893634813556,
+        "n": 1499
+      }
+    },
+    "persones_guanyadors": {
+      "precisio": {
+        "rho": 0.0568,
+        "p": 0.13405252812167617,
+        "n": 697
+      },
+      "precisio_sense_sort": {
+        "rho": 0.0684,
+        "p": 0.0710179529037569,
+        "n": 697
+      },
+      "errades_greus": {
+        "rho": -0.0097,
+        "p": 0.7977319532749835,
+        "n": 697
+      }
+    },
+    "persones_perdedors": {
+      "precisio": {
+        "rho": -0.0641,
+        "p": 0.06951628701666132,
+        "n": 802
+      },
+      "precisio_sense_sort": {
+        "rho": -0.0619,
+        "p": 0.08011414490994083,
+        "n": 801
+      },
+      "errades_greus": {
+        "rho": 0.0684,
+        "p": 0.05269476686238145,
+        "n": 802
+      }
+    }
+  },
+  "regressio": {
+    "tots_precisio": {
+      "n": 6848,
+      "constant": [
+        60.382,
+        0.337
+      ],
+      "per_100_rating_propi": [
+        -0.252,
+        0.208
+      ],
+      "per_100_rating_rival": [
+        -0.004,
+        0.208
+      ],
+      "guanyar": [
+        24.838,
+        0.483
+      ]
+    },
+    "tots_precisio_sense_sort": {
+      "n": 6842,
+      "constant": [
+        62.459,
+        0.354
+      ],
+      "per_100_rating_propi": [
+        -0.142,
+        0.219
+      ],
+      "per_100_rating_rival": [
+        -0.031,
+        0.219
+      ],
+      "guanyar": [
+        23.682,
+        0.508
+      ]
+    },
+    "persones_precisio": {
+      "n": 1499,
+      "constant": [
+        60.674,
+        0.97
+      ],
+      "per_100_rating_propi": [
+        -0.037,
+        0.562
+      ],
+      "per_100_rating_rival": [
+        0.145,
+        0.551
+      ],
+      "guanyar": [
+        23.368,
+        1.159
+      ]
+    },
+    "persones_precisio_sense_sort": {
+      "n": 1498,
+      "constant": [
+        62.424,
+        1.008
+      ],
+      "per_100_rating_propi": [
+        0.02,
+        0.585
+      ],
+      "per_100_rating_rival": [
+        0.122,
+        0.572
+      ],
+      "guanyar": [
+        22.607,
+        1.203
+      ]
+    }
+  },
+  "per_franja_rating": [
+    {
+      "franja": "<1100",
+      "n": 1005,
+      "precisio": 70.661,
+      "precisio_sense_sort": 71.902,
+      "errades_greus": 0.356,
+      "guanya": 0.38
+    },
+    {
+      "franja": "1100-1199",
+      "n": 1488,
+      "precisio": 71.254,
+      "precisio_sense_sort": 72.801,
+      "errades_greus": 0.423,
+      "guanya": 0.431
+    },
+    {
+      "franja": "1200-1299",
+      "n": 1767,
+      "precisio": 73.235,
+      "precisio_sense_sort": 74.75,
+      "errades_greus": 0.345,
+      "guanya": 0.52
+    },
+    {
+      "franja": "1300-1399",
+      "n": 1963,
+      "precisio": 73.99,
+      "precisio_sense_sort": 75.583,
+      "errades_greus": 0.349,
+      "guanya": 0.562
+    },
+    {
+      "franja": "≥1400",
+      "n": 625,
+      "precisio": 75.13,
+      "precisio_sense_sort": 76.459,
+      "errades_greus": 0.323,
+      "guanya": 0.603
+    }
+  ],
+  "guanyador_vs_perdedor": [
+    {
+      "guanya": false,
+      "n": 3504,
+      "precisio": 60.44,
+      "precisio_sense_sort": 62.49,
+      "errades_greus": 0.59
+    },
+    {
+      "guanya": true,
+      "n": 3504,
+      "precisio": 85.21,
+      "precisio_sense_sort": 86.15,
+      "errades_greus": 0.14
+    }
+  ],
+  "bot_vs_persona": [
+    {
+      "bot": false,
+      "n": 1577,
+      "precisio": 71.53,
+      "precisio_sense_sort": 72.96,
+      "errades_greus": 0.37
+    },
+    {
+      "bot": true,
+      "n": 5431,
+      "precisio": 73.2,
+      "precisio_sense_sort": 74.71,
+      "errades_greus": 0.36
+    }
+  ]
+}

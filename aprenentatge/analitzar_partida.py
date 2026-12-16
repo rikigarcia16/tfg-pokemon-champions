@@ -1,0 +1,138 @@
+"""Explica com ha anat una partida torn a torn: probabilitat de guanyar, moments clau i sort.
+
+    python -m aprenentatge.analitzar_partida gen9championsbssregmd-2723734843
+    python -m aprenentatge.analitzar_partida https://replay.pokemonshowdown.com/gen9championsbssregmd-2723734843
+    python -m aprenentatge.analitzar_partida partida.json        (o un .log amb el text del log)
+    python -m aprenentatge.analitzar_partida <id> --json         (sortida en JSON)
+
+Busca la repetició a les dades descarregades i, si no hi és, la demana a
+replay.pokemonshowdown.com (només repeticions públiques).
+
+Important: el canvi de probabilitat d'un torn inclou la decisió del jugador, la del rival i
+l'atzar (results/precisio/resultats.md). Per això aquí es parla de "moments clau" i no
+d'"errors": diu ON s'ha guanyat o perdut la partida, no QUI s'ha equivocat.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+import pandas as pd
+
+from aprenentatge.parser import parse_log
+from aprenentatge.precisio import analyse_game, load_model, win_p1
+
+ROOT = Path(__file__).resolve().parent.parent
+REPLAYS = ROOT / "aprenentatge" / "dades" / "replays"
+REPLAY_URL = "https://replay.pokemonshowdown.com/{}.json"
+
+
+def find_replay(arg: str) -> dict:
+    path = Path(arg)
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        if path.suffix == ".json":
+            return json.loads(text)
+        return {"id": path.stem, "log": text}
+    m = re.search(r"([a-z0-9]+-\d+)(?:-[a-z0-9]+pw)?/?$", arg.strip())
+    if not m:
+        raise SystemExit(f"No entenc '{arg}': cal un identificador, un enllaç o un fitxer")
+    rid = m.group(1)
+    fmt = rid.rsplit("-", 1)[0]
+    local = REPLAYS / f"{fmt}.jsonl.gz"
+    if local.exists():
+        with gzip.open(local, "rt", encoding="utf-8") as fh:
+            for line in fh:
+                if f'"{rid}"' in line[:80]:
+                    return json.loads(line)
+    req = urllib.request.Request(REPLAY_URL.format(rid), headers={"User-Agent": "tfg-replay-analyser"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def analyse(rec: dict, model=None) -> dict:
+    b = parse_log(rec["log"])
+    if not b.rows:
+        raise SystemExit("La partida no té cap torn (es va acabar a la vista prèvia)")
+    rows = pd.DataFrame(b.rows)
+    for side in ("p1", "p2"):
+        for k in ("crits", "fallades", "bloquejat"):
+            col = f"{side}_sort_{k}"
+            if col not in rows:
+                rows[col] = 0
+    model = model or load_model()
+    win = win_p1(rows, model)
+    res = analyse_game(rows, win, b.winner, b.ending)
+    res["partida"] = {"id": rec.get("id", ""), "format": rec.get("format", ""),
+                      "p1": b.sides["p1"].name, "p2": b.sides["p2"].name,
+                      "rating_p1": b.sides["p1"].rating, "rating_p2": b.sides["p2"].rating,
+                      "guanyador": b.winner, "finalitzacio": b.ending}
+    return res
+
+
+def _action(a: str) -> str:
+    if not a:
+        return "—"
+    kind, _, what = a.partition(":")
+    return {"move": what, "switch": "→ " + what, "cant": "(no pot: " + what + ")"}.get(kind, a)
+
+
+def show(res: dict) -> None:
+    g = res["partida"]
+    names = {"p1": g["p1"] or "p1", "p2": g["p2"] or "p2"}
+    end = {"normal": "", "forfeit": " (abandona el rival)", "timer": " (per temps)",
+           "disconnect": " (desconnexió)"}.get(g["finalitzacio"], f" ({g['finalitzacio']})")
+    print(f"\n{g['format']}  {g['id']}")
+    print(f"p1 {names['p1']} ({g['rating_p1'] or '?'})  contra  p2 {names['p2']} ({g['rating_p2'] or '?'})")
+    print(f"Guanya: {names.get(g['guanyador'], 'ningú')}{end}\n")
+    print(f"{'Torn':>4}  {'Win% p1':>7}  {'canvi':>6}  {'acció p1':<20} {'acció p2':<20} notes")
+    for t in res["torns"]:
+        delta = t["win_p1_despres"] - t["win_p1"]
+        notes = []
+        for side in ("p1", "p2"):
+            if t[side]["mala_sort"]:
+                notes.append(f"mala sort de {names[side]}")
+        bar = "#" * int(round(t["win_p1"] / 10))
+        print(f"{t['torn']:>4}  {t['win_p1']:>6.1f}%  {delta:>+6.1f}  {_action(t['p1']['accio']):<20} "
+              f"{_action(t['p2']['accio']):<20} {', '.join(notes)}  {bar}")
+
+    print("\nMoments clau (els torns que més han canviat la partida):")
+    key = sorted(res["torns"], key=lambda t: -abs(t["win_p1_despres"] - t["win_p1"]))[:3]
+    for t in sorted(key, key=lambda t: t["torn"]):
+        d = t["win_p1_despres"] - t["win_p1"]
+        who = "p1" if d > 0 else "p2"
+        luck = " Hi ha hagut atzar en contra de l'altre jugador." if t["p2" if who == "p1" else "p1"]["mala_sort"] else ""
+        print(f"  Torn {t['torn']}: {names[who]} passa del {t['win_p1'] if who == 'p1' else 100 - t['win_p1']:.0f}% "
+              f"al {t['win_p1_despres'] if who == 'p1' else 100 - t['win_p1_despres']:.0f}% "
+              f"({_action(t['p1']['accio'])} / {_action(t['p2']['accio'])}).{luck}")
+
+    print("\nResum per jugador (precisió a l'estil de Lichess; mesura sobretot el resultat):")
+    for side in ("p1", "p2"):
+        s = res["resum"][side]
+        acc = "—" if s["precisio"] is None else f"{s['precisio']:.0f}"
+        acc_ns = "—" if s["precisio_sense_sort"] is None else f"{s['precisio_sense_sort']:.0f}"
+        print(f"  {names[side]}: precisió {acc} (sense torns de mala sort {acc_ns}), "
+              f"{s['torns_mala_sort']} torns amb mala sort, pèrdua mitjana {s['perdua_mitjana']:.1f} punts per torn")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Analitza una partida torn a torn")
+    ap.add_argument("partida", help="identificador, enllaç de replay.pokemonshowdown.com o fitxer")
+    ap.add_argument("--json", action="store_true", help="escriu el resultat en JSON")
+    args = ap.parse_args()
+    res = analyse(find_replay(args.partida))
+    if args.json:
+        print(json.dumps(res, indent=1, ensure_ascii=False))
+    else:
+        show(res)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()

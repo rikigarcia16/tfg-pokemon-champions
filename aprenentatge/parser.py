@@ -27,6 +27,10 @@ SIDE_CONDITIONS = ("stealthrock", "spikes", "toxicspikes", "stickyweb",
 TERRAINS = ("electricterrain", "grassyterrain", "mistyterrain", "psychicterrain")
 PSEUDO_WEATHER = ("trickroom", "gravity", "magicroom", "wonderroom")
 SLOTS = 3          # BSS: se'n trien 3 dels 6
+# Esdeveniments d'atzar d'un torn, per jugador: crítics que fa, atacs que falla i torns que
+# perd per atzar (paràlisi total, retrocés, congelació, enamorament, es pega per confusió).
+LUCK = ("crits", "fallades", "bloquejat")
+LUCK_CANT = ("par", "flinch", "frz", "attract")
 PREVIEW = 6
 
 
@@ -91,6 +95,7 @@ class Side:
     action: str = ""                                    # acció del torn en curs
     mega_now: bool = False
     forced_out: bool = False                            # Eject Button / Eject Pack
+    luck: dict = field(default_factory=lambda: dict.fromkeys(LUCK, 0))
     last_move: str = ""
     active_new: bool = False                            # l'actiu s'ha revelat en aquesta entrada
     entry_state: tuple = (1.0, "")                       # PS i estat en entrar (per a la Il·lusió)
@@ -213,11 +218,14 @@ class Battle:
             for key, s in self.sides.items():
                 row[f"{key}_accio"] = s.action
                 row[f"{key}_mega"] = int(s.mega_now)
+                for k, v in s.luck.items():
+                    row[f"{key}_sort_{k}"] = v
         self.upkeep = False
         for s in self.sides.values():
             s.action = ""
             s.mega_now = False
             s.forced_out = False
+            s.luck = dict.fromkeys(LUCK, 0)
 
     def _set_action(self, side: Side, action: str) -> None:
         if not side.action and self.turn > 0 and not self.upkeep and not side.forced_out:
@@ -385,10 +393,26 @@ class Battle:
         side, _ = self._side_mon(a[0])
         reason = _effect_id(a[1]) if len(a) > 1 else ""
         self._set_action(side, "cant:" + reason)
+        if reason in LUCK_CANT:
+            side.luck["bloquejat"] += 1
+
+    # --- atzar
+    def _other(self, side: Side) -> Side:
+        return self.sides["p2"] if side is self.sides["p1"] else self.sides["p1"]
+
+    def _h_crit(self, a, minor):
+        target, _ = self._side_mon(a[0])
+        self._other(target).luck["crits"] += 1       # el crític el fa el rival de qui el rep
+
+    def _h_miss(self, a, minor):
+        attacker, _ = self._side_mon(a[0])
+        attacker.luck["fallades"] += 1
 
     # --- PS i estats
     def _hp_change(self, a, minor):
         side, mon = self._side_mon(a[0])
+        if "[from] confusion" in a:
+            side.luck["bloquejat"] += 1                # es pega a si mateix
         if mon is None:
             return
         mon.hp, st = _parse_hp(a[1])

@@ -64,12 +64,12 @@ En tres execucions el resultat ha estat estable (96–97%, 87–89% i 73–75%).
 ## Proves
 
 ```
-.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques -v
+.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio -v
 ```
 
 Proves de l'estimador (objectes i habilitats de M-D, immunitats, megues) i del lector de
 repeticions (estat per torn, accions, Il·lusió, finals de partida) i de les característiques
-del model (simetria, velocitat efectiva, avantatge de tipus). No cal el servidor.
+del model (simetria, velocitat efectiva, avantatge de tipus) i de la precisió. No cal el servidor.
 
 ## Dades de partides públiques
 
@@ -107,6 +107,21 @@ regenera amb l'ordre de dalt).
 Resultat a M-D (617 partides de prova): AUC 0,786 (IC 95% 0,759–0,811) i log-loss 0,547,
 davant de 0,733 i 0,600 de la regla de vius i PS. Ben calibrat (ECE 0,037).
 
+## Analitzar una partida i precisió a l'estil de Lichess
+
+```
+.venv\Scripts\python.exe -m aprenentatge.analitzar_partida gen9championsbssregmd-2723734843
+.venv\Scripts\python.exe -m aprenentatge.precisio
+```
+
+El primer explica una partida torn a torn (també accepta un enllaç de
+replay.pokemonshowdown.com): probabilitat de guanyar, moments clau i torns de mala sort.
+El segon calcula la precisió de Lichess (fórmules del seu codi font) a totes les partides
+que el model no ha vist i la valida amb el rànquing. Resultat: copiada tal qual, **mesura
+qui guanya, no com de bé es juga** (amb el resultat i el rival fixats, el rànquing propi no
+hi té efecte), perquè a Pokémon el canvi d'un torn barreja les dues decisions i l'atzar.
+Detalls a [`results/precisio/resultats.md`](results/precisio/resultats.md).
+
 ## Estructura
 
 | Ruta | Què hi ha |
@@ -134,6 +149,9 @@ davant de 0,733 i 0,600 de la regla de vius i PS. Ben calibrat (ECE 0,037).
 | `aprenentatge/caracteristiques.py` | Característiques d'un torn vistes des de cada jugador (simètriques) |
 | `aprenentatge/entrenar_victoria.py` | Entrenament i avaluació del model de probabilitat de guanyar |
 | `aprenentatge/test_caracteristiques.py` | Proves de les característiques |
+| `aprenentatge/precisio.py` | Precisió a l'estil de Lichess i la seva validació |
+| `aprenentatge/analitzar_partida.py` | Explica una partida torn a torn |
+| `aprenentatge/test_precisio.py` | Proves de la precisió |
 | `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C) |
 | `memoria/` | Memòria del TFG, figures i Product Vision Board |

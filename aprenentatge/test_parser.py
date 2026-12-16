@@ -337,5 +337,35 @@ class Endings(unittest.TestCase):
         self.assertEqual(b.winner, "p2")
 
 
+class Luck(unittest.TestCase):
+    def test_luck_events_go_to_the_right_player_and_turn(self):
+        b = parse_log(log("""
+|switch|p1a: Charizard|Charizard, L50, F|100/100
+|switch|p2a: Metagross|Metagross, L50|100/100
+|turn|1
+|move|p1a: Charizard|Flare Blitz|p2a: Metagross
+|-crit|p2a: Metagross
+|-damage|p2a: Metagross|10/100
+|move|p2a: Metagross|Stone Edge|p1a: Charizard|[miss]
+|-miss|p2a: Metagross|p1a: Charizard
+|upkeep
+|turn|2
+|cant|p2a: Metagross|par
+|-activate|p1a: Charizard|confusion
+|-damage|p1a: Charizard|80/100|[from] confusion
+|upkeep
+|turn|3
+|cant|p1a: Charizard|slp
+|upkeep
+|turn|4
+"""))
+        r = {row["torn"]: row for row in b.rows}
+        self.assertEqual((r[1]["p1_sort_crits"], r[1]["p2_sort_fallades"]), (1, 1))
+        self.assertEqual((r[1]["p2_sort_crits"], r[1]["p1_sort_fallades"]), (0, 0))
+        self.assertEqual((r[2]["p2_sort_bloquejat"], r[2]["p1_sort_bloquejat"]), (1, 1))
+        self.assertEqual(r[3]["p1_sort_bloquejat"], 0)        # dormir no és atzar del torn
+        self.assertEqual(r[2]["p2_accio"], "cant:par")
+
+
 if __name__ == "__main__":
     unittest.main()

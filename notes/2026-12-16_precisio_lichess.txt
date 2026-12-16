@@ -1,0 +1,111 @@
+NOTES DE TREBALL · 16 DE DESEMBRE DE 2026
+=========================================
+
+Precisió de les decisions a l'estil de Lichess, amb el model de probabilitat de guanyar.
+Resultats: results/precisio/resultats.md (+ resultats.json i precisio_per_rating.png).
+
+
+-----------------------------------------------------------------------
+1. QUÈ FA LICHESS I QUÈ HEM COPIAT
+-----------------------------------------------------------------------
+
+  Lichess no diu si una jugada és bona: mesura quanta probabilitat de guanyar (Win%)
+  PERDS amb cada jugada. Fórmules comprovades al seu codi font
+  (lila/modules/analyse/src/main/AccuracyPercent.scala):
+    precisió = 103,1668 · e^(−0,04354 · (Win% abans − Win% després)) − 3,1669 + 1
+               (100 si no baixa; entre 0 i 100; el +1 és una "bonificació d'incertesa"
+               que la pàgina web no explica però el codi sí que porta)
+    partida  = mitjana de (a) mitjana ponderada per volatilitat i (b) mitjana harmònica
+               finestres de (punts − 1)/10 entre 2 i 8; pes = desviació típica entre 0,5 i 12
+  La nostra Win% surt del model XGBoost (que està ben calibrat: ECE 0,037).
+
+  Coses que NO s'han pogut llegir del codi de Lichess i són tries nostres:
+    - els llindars d'imprecisió / error / errada greu: aquí 10 / 20 / 30 punts de Win%
+    - a la mitjana harmònica, un 0 compta com a 1; desviació típica poblacional
+
+
+-----------------------------------------------------------------------
+2. ADAPTACIONS A POKÉMON
+-----------------------------------------------------------------------
+
+  - Els dos jugadors decideixen alhora: cada torn dona una precisió a cadascú.
+  - El final: si la partida acaba normal, després de l'últim torn la Win% és 100 o 0.
+    Si acaba per abandonament o temps, l'últim tram no compta.
+  - L'ATZAR. Nou al lector de repeticions (parser.py, amb una prova): per a cada torn i
+    jugador es compten els crítics que fa, els atacs que falla i els torns que perd per
+    atzar (paràlisi total, retrocés, congelació, enamorament, pegar-se per confusió).
+    Dormir NO compta (se sap que està adormit). Si un jugador perd Win% en un torn en què
+    ha tingut mala sort, el torn es marca i es calcula també la precisió sense aquests torns.
+    Només passa al 3,5% dels torns.
+
+
+-----------------------------------------------------------------------
+3. VALIDACIÓ: MESURA COM DE BÉ ES JUGA?
+-----------------------------------------------------------------------
+
+  Prova: si la precisió mesura la qualitat del joc, els jugadors amb més rànquing n'han de
+  tenir més. Només amb partides que el model no ha vist (validació + prova: 3.504 partides,
+  7.008 jugadors-partida; si no, el model "sabria" qui guanya).
+
+  Resultat a primera vista, BÉ: la precisió puja amb el rànquing.
+      <1100: 70,7 · 1100-1199: 71,3 · 1200-1299: 73,2 · 1300-1399: 74,0 · ≥1400: 75,1
+
+  Però COMPTE: els de més rànquing també guanyen més (38% -> 60%), i el guanyador
+  sempre té més precisió (85 contra 60). Cal separar les dues coses:
+    - Spearman dins dels guanyadors: +0,02 (no significatiu)
+    - Spearman dins dels perdedors: −0,09 (al revés!)
+    - Regressió  precisió ~ rànquing propi + rànquing del rival + ha guanyat:
+        +100 de rànquing propi: −0,25 ± 0,21 punts (tots); −0,04 ± 0,56 (persones)
+        guanyar: +24,8 punts
+    - Treure els torns de mala sort no hi canvia res.
+
+  CONCLUSIÓ: la precisió de Lichess copiada tal qual mesura QUI GUANYA, no COM DE BÉ ES
+  JUGA. És un resultat negatiu, però clau per a la memòria. El motiu:
+    - A escacs, cada jugada és d'un sol jugador i no hi ha atzar: tot el canvi de Win% és
+      culpa de qui mou.
+    - A Pokémon, el canvi de Win% d'un torn barreja tres coses: la meva decisió, la del
+      rival (alhora) i l'atzar (danys, efectes secundaris...). No es pot repartir.
+  Per puntuar una decisió s'ha de comparar l'acció triada amb les ALTERNATIVES en el
+  mateix estat: "si haguessis fet X, la teva Win% esperada seria Y". Aquest càlcul
+  (valor esperat de cada opció) és exactament el que necessita l'agent per jugar amb el
+  model. Per tant els dos passos que quedaven s'ajunten en un.
+
+  El que SÍ funciona i ja és útil: la Win% torn a torn per explicar com ha anat una
+  partida (on es guanya o es perd) i els torns de sort.
+
+
+-----------------------------------------------------------------------
+4. L'EINA: aprenentatge/analitzar_partida.py
+-----------------------------------------------------------------------
+
+    python -m aprenentatge.analitzar_partida gen9championsbssregmd-2723734843
+    (també un enllaç de replay.pokemonshowdown.com, un fitxer .json/.log, o --json)
+
+  Mostra cada torn amb la Win% de p1, el canvi, les accions dels dos i la mala sort; els 3
+  moments clau i un resum per jugador. Parla de "moments clau" i no d'"errors" per la
+  conclusió del punt 3. Si la partida no és a les dades, la demana a Showdown.
+
+  Exemple (clcironic contra ace_slowbro, un bot): el Toxapex aguanta l'Archaludon, que
+  continua tirant Thunderbolt contra Baneful Bunker; la Win% de clcironic puja del 35% al
+  90% entre els torns 3 i 12 i acaba guanyant.
+
+
+-----------------------------------------------------------------------
+5. PROVES
+-----------------------------------------------------------------------
+
+  aprenentatge/test_precisio.py (11 proves: fórmules de Lichess, finestres, mitjanes,
+  final normal/abandonament, mala sort). Amb les altres: 59 proves, totes passen.
+
+
+-----------------------------------------------------------------------
+6. SEGÜENT PAS
+-----------------------------------------------------------------------
+
+  Valor esperat de cada opció: per a cada acció possible en un torn (moviments i canvis),
+  estimar la Win% que en resultaria (amb l'estimador de dany de l'agent per preveure
+  l'estat del torn següent i el model per puntuar-lo, fent la mitjana sobre el que pot fer
+  el rival). Serveix per a dues coses:
+    1. l'AGENT tria l'opció amb més valor (torneig contra l'agent heurístic actual)
+    2. la PRECISIÓ de veritat: comparar l'acció triada amb la millor (i tornar a fer la
+       validació amb el rànquing: aquesta vegada hauria de funcionar)

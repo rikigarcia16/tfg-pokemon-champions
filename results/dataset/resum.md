@@ -1,6 +1,6 @@
 # Resum del dataset de torns
 
-Generat 2026-12-10 12:44 amb `python -m aprenentatge.construir_dataset`. No conté noms de jugadors ni identificadors de partides.
+Generat 2026-12-16 17:22 amb `python -m aprenentatge.construir_dataset`. No conté noms de jugadors ni identificadors de partides.
 
 | | Valor |
 |---|---|

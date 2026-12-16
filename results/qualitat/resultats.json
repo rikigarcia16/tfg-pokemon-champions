@@ -1,0 +1,242 @@
+{
+  "generat": "2026-12-16 19:38",
+  "partides": 3501,
+  "decisions": 59039,
+  "partides_amb_error": 0,
+  "jugadors_partida": 6719,
+  "opcions_mitjanes": 3.76,
+  "fraccio_millor_opcio": 0.5883,
+  "perdua_mitjana": 2.952,
+  "spearman": {
+    "tots": {
+      "precisio": {
+        "rho": 0.0631,
+        "p": 3.058805767999739e-07,
+        "n": 6582
+      },
+      "perdua_mitjana": {
+        "rho": -0.0669,
+        "p": 5.542303418908492e-08,
+        "n": 6582
+      },
+      "encerts": {
+        "rho": 0.1209,
+        "p": 7.614837352332873e-23,
+        "n": 6582
+      }
+    },
+    "guanyadors": {
+      "precisio": {
+        "rho": 0.0467,
+        "p": 0.006861559975568244,
+        "n": 3344
+      },
+      "perdua_mitjana": {
+        "rho": -0.0486,
+        "p": 0.004972707779736196,
+        "n": 3344
+      },
+      "encerts": {
+        "rho": 0.0808,
+        "p": 2.8897161779165123e-06,
+        "n": 3344
+      }
+    },
+    "perdedors": {
+      "precisio": {
+        "rho": 0.0744,
+        "p": 2.2318563051306475e-05,
+        "n": 3238
+      },
+      "perdua_mitjana": {
+        "rho": -0.0791,
+        "p": 6.650971597504621e-06,
+        "n": 3238
+      },
+      "encerts": {
+        "rho": 0.1317,
+        "p": 5.3752535092712957e-14,
+        "n": 3238
+      }
+    },
+    "persones": {
+      "precisio": {
+        "rho": 0.0431,
+        "p": 0.10803683785830011,
+        "n": 1391
+      },
+      "perdua_mitjana": {
+        "rho": -0.0491,
+        "p": 0.06732121106561453,
+        "n": 1391
+      },
+      "encerts": {
+        "rho": 0.1361,
+        "p": 3.489585532492851e-07,
+        "n": 1391
+      }
+    }
+  },
+  "regressio": {
+    "tots_precisio": {
+      "n": 6582,
+      "per_100_rating_propi": [
+        0.452,
+        0.219
+      ],
+      "per_100_rating_rival": [
+        0.275,
+        0.218
+      ],
+      "guanyar": [
+        0.339,
+        0.508
+      ]
+    },
+    "tots_encerts": {
+      "n": 6582,
+      "per_100_rating_propi": [
+        0.015,
+        0.004
+      ],
+      "per_100_rating_rival": [
+        0.008,
+        0.004
+      ],
+      "guanyar": [
+        0.048,
+        0.01
+      ]
+    },
+    "tots_perdua_mitjana": {
+      "n": 6582,
+      "per_100_rating_propi": [
+        -0.124,
+        0.057
+      ],
+      "per_100_rating_rival": [
+        -0.081,
+        0.056
+      ],
+      "guanyar": [
+        -0.125,
+        0.131
+      ]
+    },
+    "persones_precisio": {
+      "n": 1391,
+      "per_100_rating_propi": [
+        0.373,
+        0.597
+      ],
+      "per_100_rating_rival": [
+        -0.046,
+        0.583
+      ],
+      "guanyar": [
+        0.118,
+        1.219
+      ]
+    },
+    "persones_encerts": {
+      "n": 1391,
+      "per_100_rating_propi": [
+        0.026,
+        0.011
+      ],
+      "per_100_rating_rival": [
+        -0.007,
+        0.011
+      ],
+      "guanyar": [
+        0.065,
+        0.023
+      ]
+    },
+    "persones_perdua_mitjana": {
+      "n": 1391,
+      "per_100_rating_propi": [
+        -0.102,
+        0.158
+      ],
+      "per_100_rating_rival": [
+        -0.011,
+        0.155
+      ],
+      "guanyar": [
+        -0.111,
+        0.323
+      ]
+    }
+  },
+  "per_franja": [
+    {
+      "franja": "<1100",
+      "n": 922,
+      "precisio": 87.934,
+      "perdua": 3.027,
+      "encerts": 0.566,
+      "guanya": 0.394
+    },
+    {
+      "franja": "1100-1199",
+      "n": 1430,
+      "precisio": 88.231,
+      "perdua": 2.901,
+      "encerts": 0.593,
+      "guanya": 0.44
+    },
+    {
+      "franja": "1200-1299",
+      "n": 1712,
+      "precisio": 89.441,
+      "perdua": 2.609,
+      "encerts": 0.627,
+      "guanya": 0.525
+    },
+    {
+      "franja": "1300-1399",
+      "n": 1908,
+      "precisio": 89.984,
+      "perdua": 2.439,
+      "encerts": 0.643,
+      "guanya": 0.568
+    },
+    {
+      "franja": "≥1400",
+      "n": 610,
+      "precisio": 89.192,
+      "perdua": 2.628,
+      "encerts": 0.627,
+      "guanya": 0.608
+    }
+  ],
+  "guanyador_vs_perdedor": [
+    {
+      "guanya": false,
+      "precisio": 88.864,
+      "perdua_mitjana": 2.763,
+      "encerts": 0.59
+    },
+    {
+      "guanya": true,
+      "precisio": 89.254,
+      "perdua_mitjana": 2.627,
+      "encerts": 0.64
+    }
+  ],
+  "bot_vs_persona": [
+    {
+      "bot": false,
+      "precisio": 86.595,
+      "perdua_mitjana": 3.37,
+      "encerts": 0.55
+    },
+    {
+      "bot": true,
+      "precisio": 89.746,
+      "perdua_mitjana": 2.507,
+      "encerts": 0.633
+    }
+  ]
+}

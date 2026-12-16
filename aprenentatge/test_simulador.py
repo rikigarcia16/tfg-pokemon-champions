@@ -1,0 +1,230 @@
+"""Proves del simulador d'un torn. Executar:  python -m unittest aprenentatge.test_simulador -v
+
+Els estats es construeixen a mà amb les classes del lector (no cal cap repetició). Les proves
+que fan servir el model de probabilitat de guanyar se salten si no s'ha entrenat
+(python -m aprenentatge.entrenar_victoria).
+"""
+
+import unittest
+
+import numpy as np
+
+from aprenentatge.parser import Battle, Mon
+from aprenentatge.simulador import (Action, clone, legal_actions, mega_form, option_values, resolve,
+                                    solve_zero_sum)
+
+
+def state(p1, p2, **extra):
+    """p1, p2: llistes de (espècie, moviments). El primer de cada llista és l'actiu."""
+    b = Battle()
+    b.turn = 3
+    for key, team in (("p1", p1), ("p2", p2)):
+        side = b.sides[key]
+        side.teamsize = len(team)
+        side.preview = [sp for sp, _ in team]
+        for sp, moves in team:
+            side.mons.append(Mon(species=sp, preview_species=sp, moves=list(moves)))
+        side.active = side.mons[0]
+    for k, v in extra.items():
+        setattr(b, k, v)
+    return b
+
+
+def expected(branches, fn):
+    return sum(p * fn(st) for p, st in branches)
+
+
+def move(m):
+    return Action("move", m)
+
+
+def switch(b, key, i):
+    return Action("switch", "", target=b.sides[key].mons[i])
+
+
+class Resolve(unittest.TestCase):
+    def test_probabilities_sum_to_one(self):
+        b = state([("Garchomp", ["earthquake", "focusblast"])], [("Gengar", ["thunderwave"])])
+        b.sides["p1"].active.status = "par"
+        br = resolve(b, move("focusblast"), move("thunderwave"))
+        self.assertAlmostEqual(sum(p for p, _ in br), 1.0)
+        self.assertGreater(len(br), 2)          # paràlisi i precisió fan branques
+
+    def test_original_state_untouched(self):
+        b = state([("Garchomp", ["earthquake"])], [("Rotom-Wash", ["thunderwave"])])
+        resolve(b, move("earthquake"), move("thunderwave"))
+        self.assertEqual(b.sides["p2"].active.hp, 1.0)
+        self.assertEqual(b.sides["p1"].active.status, "")
+
+    def test_immunity_and_status(self):
+        b = state([("Garchomp", ["earthquake"])], [("Rotom-Wash", ["thunderwave"])])
+        br = resolve(b, move("earthquake"), move("thunderwave"))
+        # Thunder Wave no afecta un tipus Terra, i Rotom-Wash té Levitate
+        self.assertEqual(expected(br, lambda s: s.sides["p1"].active.status == "par"), 0)
+        self.assertEqual(expected(br, lambda s: s.sides["p2"].active.hp), 1.0)
+        b = state([("Kangaskhan", ["earthquake"])], [("Gengar", ["thunderwave"])])
+        br = resolve(b, move("earthquake"), move("thunderwave"))
+        self.assertAlmostEqual(expected(br, lambda s: s.sides["p1"].active.status == "par"), 0.9)
+        self.assertLess(expected(br, lambda s: s.sides["p2"].active.hp), 0.8)
+
+    def test_protect_blocks(self):
+        b = state([("Garchomp", ["earthquake"])], [("Kangaskhan", ["protect"])])
+        br = resolve(b, move("earthquake"), move("protect"))
+        self.assertEqual(expected(br, lambda s: s.sides["p2"].active.hp), 1.0)
+
+    def test_consecutive_protect(self):
+        b = state([("Garchomp", ["earthquake"])], [("Kangaskhan", ["protect"])])
+        b.sides["p2"].last_move = "protect"
+        br = resolve(b, move("earthquake"), move("protect"))
+        self.assertAlmostEqual(sum(p for p, _ in br), 1.0)
+        self.assertAlmostEqual(expected(br, lambda s: s.sides["p2"].active.hp == 1.0), 1 / 3)
+
+    def test_switch_takes_the_hit_and_hazards(self):
+        b = state([("Garchomp", ["earthquake"])], [("Gengar", ["thunderwave"]), ("Charizard", [])])
+        b.sides["p2"].conditions["stealthrock"] = 1
+        br = resolve(b, move("earthquake"), switch(b, "p2", 1))
+        s = br[0][1]
+        self.assertEqual(s.sides["p2"].active.species, "Charizard")
+        self.assertAlmostEqual(s.sides["p2"].active.hp, 0.5)   # Stealth Rock ×4; Earthquake no l'afecta
+        self.assertEqual(s.sides["p2"].mons[0].hp, 1.0)
+
+    def test_boosts_and_heal(self):
+        b = state([("Garchomp", ["swordsdance"])], [("Gengar", ["thunderwave"])])
+        br = resolve(b, move("swordsdance"), move("thunderwave"))
+        self.assertTrue(all(s.sides["p1"].boosts["atk"] == 2 for _, s in br))
+        b.sides["p1"].active.hp = 0.3
+        b.sides["p1"].active.moves = ["recover"]
+        br = resolve(b, move("recover"), move("thunderwave"))
+        self.assertAlmostEqual(br[0][1].sides["p1"].active.hp, 0.8)
+
+    def test_priority_moves_first(self):
+        # Garchomp a 1 PS: si Kangaskhan mou primer (Extreme Speed), Garchomp no ataca
+        b = state([("Garchomp", ["earthquake"]), ("Charizard", [])], [("Kangaskhan", ["extremespeed"])])
+        b.sides["p1"].active.hp = 0.01
+        br = resolve(b, move("earthquake"), move("extremespeed"))
+        self.assertTrue(all(s.sides["p2"].active.hp == 1.0 for _, s in br))
+        self.assertTrue(all(s.sides["p1"].active.species == "Charizard" for _, s in br))
+
+    def test_unrevealed_replacement_from_preview(self):
+        b = state([("Garchomp", ["earthquake"])], [("Gengar", ["thunderwave"])])
+        b.sides["p2"].teamsize = 2
+        b.sides["p2"].preview = ["Gengar", "Kangaskhan"]
+        b.sides["p2"].active.hp = 0.01
+        br = resolve(b, move("earthquake"), move("thunderwave"))
+        self.assertTrue(all(s.sides["p2"].active.species == "Kangaskhan" for _, s in br))
+
+    def test_clone_is_independent(self):
+        b = state([("Garchomp", ["earthquake"])], [("Gengar", [])])
+        c = clone(b)
+        c.sides["p1"].active.hp = 0.2
+        c.sides["p1"].active.moves.append("x")
+        c.sides["p1"].boosts["atk"] = 3
+        self.assertEqual(b.sides["p1"].active.hp, 1.0)
+        self.assertEqual(b.sides["p1"].active.moves, ["earthquake"])
+        self.assertEqual(b.sides["p1"].boosts["atk"], 0)
+        self.assertIs(c.sides["p1"].active, c.sides["p1"].mons[0])
+
+
+class Actions(unittest.TestCase):
+    def test_legal_actions_and_mega(self):
+        b = state([("Garchomp", ["earthquake", "swordsdance"]), ("Gengar", [])], [("Kangaskhan", [])])
+        acts = legal_actions(b, "p1")
+        self.assertEqual([a.label for a in acts], ["earthquake", "swordsdance", "canvi a Gengar"])
+        b.sides["p1"].active.item = "Garchompite"
+        self.assertEqual(mega_form(b.sides["p1"].active, "Garchompite"), "Garchomp-Mega")
+        self.assertIn("earthquake + mega", [a.label for a in legal_actions(b, "p1")])
+        b.sides["p1"].mega_used = True
+        self.assertNotIn("earthquake + mega", [a.label for a in legal_actions(b, "p1")])
+
+    def test_hypothetical_stab_for_opponent(self):
+        b = state([("Garchomp", ["earthquake"])], [("Gengar", ["thunderwave"])])
+        labels = [a.label for a in legal_actions(b, "p2", hypothetical_stab=True)]
+        self.assertIn("atac Ghost (suposat)", labels)
+        self.assertIn("atac Poison (suposat)", labels)
+
+    def test_matches_dataset_actions(self):
+        b = state([("Garchomp", ["earthquake"]), ("Charizard", [])], [("Gengar", [])])
+        self.assertTrue(move("earthquake").matches("move:earthquake"))
+        self.assertFalse(move("earthquake").matches("move:earthquake", mega=1))
+        self.assertTrue(switch(b, "p1", 1).matches("switch:charizard"))
+
+
+class ZeroSum(unittest.TestCase):
+    def test_matching_pennies(self):
+        p, v = solve_zero_sum(np.array([[100.0, 0.0], [0.0, 100.0]]))
+        np.testing.assert_allclose(p, [0.5, 0.5], atol=1e-6)
+        self.assertAlmostEqual(v, 50.0, places=4)
+
+    def test_dominant_action(self):
+        p, v = solve_zero_sum(np.array([[70.0, 60.0], [40.0, 50.0]]))
+        np.testing.assert_allclose(p, [1.0, 0.0], atol=1e-6)
+        self.assertAlmostEqual(v, 60.0, places=4)
+
+
+class Values(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from aprenentatge.precisio import load_model
+            cls.model = load_model()
+        except Exception:  # noqa: BLE001
+            raise unittest.SkipTest("cal entrenar el model: python -m aprenentatge.entrenar_victoria")
+
+    def test_values_are_probabilities_and_sensible(self):
+        # Garchomp contra Gengar a 20% (3 contra 3, com totes les dades): atacar val més que Swords Dance
+        b = state([("Garchomp", ["earthquake", "swordsdance"]), ("Kangaskhan", []), ("Rotom-Wash", [])],
+                  [("Gengar", ["shadowball"]), ("Charizard", []), ("Tyranitar", [])])
+        b.sides["p2"].active.hp = 0.2
+        ev = option_values(b, "p1", self.model)
+        self.assertTrue(((ev.values >= 0) & (ev.values <= 100)).all())
+        self.assertAlmostEqual(ev.opponent_mix.sum(), 1.0)
+        labels = [a.label for a in ev.actions]
+        self.assertGreater(ev.values[labels.index("earthquake")], ev.values[labels.index("swordsdance")])
+
+    def test_symmetric_sides(self):
+        b = state([("Garchomp", ["earthquake"]), ("Kangaskhan", []), ("Rotom-Wash", [])],
+                  [("Gengar", ["shadowball"]), ("Charizard", []), ("Tyranitar", [])])
+        # Sense l'atac STAB suposat del rival, els dos veuen el mateix joc: v1 + v2 = 100
+        v1 = option_values(b, "p1", self.model, hypothetical_stab=False).game_value
+        v2 = option_values(b, "p2", self.model, hypothetical_stab=False).game_value
+        self.assertAlmostEqual(v1 + v2, 100, delta=0.01)
+        # Amb l'atac suposat, cadascú és més pessimista (el rival té una opció més)
+        self.assertLessEqual(option_values(b, "p1", self.model).game_value, v1 + 1e-6)
+        self.assertLessEqual(option_values(b, "p2", self.model).game_value, v2 + 1e-6)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class FromReplay(unittest.TestCase):
+    """L'estat de cada torn d'una repetició i el judici de les decisions (qualitat.py)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from aprenentatge.test_parser import Basic
+        cls.log = Basic.LOG
+
+    def test_turn_states_know_own_moves(self):
+        from aprenentatge.qualitat import turn_states
+        final, snaps = turn_states(self.log)
+        self.assertEqual(len(snaps), len(final.rows))
+        # Al torn 1 el jugador ja sap que Charizard porta Flare Blitz (el fa servir al torn 2)
+        self.assertIn("flareblitz", snaps[0].sides["p1"].active.moves)
+        # i el Metagross del torn 1 sap que es megaevolucionarà
+        self.assertEqual(mega_form(snaps[0].sides["p2"].active), "Metagross-Mega")
+        self.assertEqual(snaps[0].sides["p2"].active.hp, 1.0)    # còpia, no l'estat final
+
+    def test_evaluate_game(self):
+        try:
+            from aprenentatge.precisio import load_model
+            model = load_model()
+        except Exception:  # noqa: BLE001
+            self.skipTest("cal entrenar el model")
+        from aprenentatge.qualitat import evaluate_game
+        d = evaluate_game("prova", self.log, model)
+        self.assertTrue(d)
+        for x in d:
+            self.assertGreaterEqual(x["valor_millor"], x["valor_triada"])
+            self.assertTrue(0 <= x["precisio"] <= 100)
+        self.assertIn("swordsdance", {x["triada"] for x in d if x["torn"] == 1 and x["costat"] == "p1"})

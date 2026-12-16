@@ -1,0 +1,136 @@
+{
+ "format": "gen9championsbssregmd",
+ "agent": "valor",
+ "detall": [
+  {
+   "rival": "Aleatori",
+   "equip_agent": "equip_a",
+   "equip_rival": "equip_b",
+   "combats": 50,
+   "victories": 50,
+   "errors_agent": 0,
+   "segons": 84.5,
+   "decisions_model": 481,
+   "decisions_heuristic": 0
+  },
+  {
+   "rival": "Aleatori",
+   "equip_agent": "equip_b",
+   "equip_rival": "equip_a",
+   "combats": 50,
+   "victories": 49,
+   "errors_agent": 0,
+   "segons": 74.3,
+   "decisions_model": 434,
+   "decisions_heuristic": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "equip_a",
+   "equip_rival": "equip_b",
+   "combats": 50,
+   "victories": 41,
+   "errors_agent": 0,
+   "segons": 79.3,
+   "decisions_model": 432,
+   "decisions_heuristic": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "equip_b",
+   "equip_rival": "equip_a",
+   "combats": 50,
+   "victories": 47,
+   "errors_agent": 0,
+   "segons": 69.2,
+   "decisions_model": 369,
+   "decisions_heuristic": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "equip_a",
+   "equip_rival": "equip_b",
+   "combats": 50,
+   "victories": 40,
+   "errors_agent": 0,
+   "segons": 82.0,
+   "decisions_model": 439,
+   "decisions_heuristic": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "equip_b",
+   "equip_rival": "equip_a",
+   "combats": 50,
+   "victories": 34,
+   "errors_agent": 0,
+   "segons": 83.2,
+   "decisions_model": 456,
+   "decisions_heuristic": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "equip_a",
+   "equip_rival": "equip_b",
+   "combats": 50,
+   "victories": 21,
+   "errors_agent": 0,
+   "segons": 73.5,
+   "decisions_model": 398,
+   "decisions_heuristic": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "equip_b",
+   "equip_rival": "equip_a",
+   "combats": 50,
+   "victories": 36,
+   "errors_agent": 0,
+   "segons": 87.2,
+   "decisions_model": 460,
+   "decisions_heuristic": 0
+  }
+ ],
+ "resum": [
+  {
+   "rival": "Aleatori",
+   "victories": 99,
+   "combats": 100,
+   "taxa": 0.99,
+   "ic95": [
+    0.9455124752390653,
+    0.9982326134344526
+   ]
+  },
+  {
+   "rival": "MaxPotencia",
+   "victories": 88,
+   "combats": 100,
+   "taxa": 0.88,
+   "ic95": [
+    0.8018773199709163,
+    0.9300066263473222
+   ]
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "victories": 74,
+   "combats": 100,
+   "taxa": 0.74,
+   "ic95": [
+    0.6462882736813838,
+    0.8159542187301354
+   ]
+  },
+  {
+   "rival": "AgentHeuristic",
+   "victories": 57,
+   "combats": 100,
+   "taxa": 0.57,
+   "ic95": [
+    0.4721521169586435,
+    0.6626686099947162
+   ]
+  }
+ ]
+}

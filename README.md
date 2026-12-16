@@ -50,12 +50,15 @@ pel servidor d'inicis de sessió oficial.
 
 ```
 .venv\Scripts\python.exe -m agent.tournament --battles 50
+.venv\Scripts\python.exe -m agent.tournament --agent valor --battles 50
 ```
 
 Juga 50 combats per sentit (equips intercanviats) contra tres rivals de poke-env i
 escriu `results/regmd/resultats.md` i `.json` (una carpeta per regulació; `--out` en
 tria una altra). Desa les repeticions a `replays/` i la traça de cada decisió a `traces/`.
 `results/resultats.json` és el resultat de la prova de concepte a M-C i no es toca.
+Amb `--agent valor` juga l'agent que fa servir el model (vegeu més avall), desa a
+`results/regmd_valor/` i hi afegeix un quart rival: l'agent heurístic.
 
 Resultats a M-D (6-12-2026, versió final, 100 combats per rival): 96% contra l'aleatori,
 87% contra el de màxima potència i 75% contra el bot heurístic de poke-env, sense errors.
@@ -64,12 +67,13 @@ En tres execucions el resultat ha estat estable (96–97%, 87–89% i 73–75%).
 ## Proves
 
 ```
-.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio -v
+.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador -v
 ```
 
-Proves de l'estimador (objectes i habilitats de M-D, immunitats, megues) i del lector de
-repeticions (estat per torn, accions, Il·lusió, finals de partida) i de les característiques
-del model (simetria, velocitat efectiva, avantatge de tipus) i de la precisió. No cal el servidor.
+78 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues), el lector de
+repeticions (estat per torn, accions, Il·lusió, finals de partida), les característiques
+del model (simetria, velocitat efectiva, avantatge de tipus), la precisió i el simulador
+d'un torn (ordre, precisió, Protect, trampes, megues, joc de suma zero). No cal el servidor.
 
 ## Dades de partides públiques
 
@@ -104,8 +108,10 @@ Resultats a [`results/model_victoria/resultats.md`](results/model_victoria/resul
 el model, a `aprenentatge/models/victoria_xgb.json` (no es versiona: ocupa 11 MB i es
 regenera amb l'ordre de dalt).
 
-Resultat a M-D (617 partides de prova): AUC 0,786 (IC 95% 0,759–0,811) i log-loss 0,547,
-davant de 0,733 i 0,600 de la regla de vius i PS. Ben calibrat (ECE 0,037).
+Resultat a M-D (617 partides de prova): AUC 0,787 (IC 95% 0,759–0,811) i log-loss 0,548,
+davant de 0,733 i 0,600 de la regla de vius i PS. Ben calibrat (ECE 0,040). El model té
+restriccions monòtones (més vida o més Pokémon propis mai no baixen la Win%): la precisió
+és la mateixa que sense, i és el que cal perquè el simulador compari bé dues opcions.
 
 ## Analitzar una partida i precisió a l'estil de Lichess
 
@@ -115,12 +121,44 @@ davant de 0,733 i 0,600 de la regla de vius i PS. Ben calibrat (ECE 0,037).
 ```
 
 El primer explica una partida torn a torn (també accepta un enllaç de
-replay.pokemonshowdown.com): probabilitat de guanyar, moments clau i torns de mala sort.
+replay.pokemonshowdown.com): probabilitat de guanyar, moments clau, torns de mala sort i
+les decisions més costoses de cada jugador comparades amb la millor alternativa.
 El segon calcula la precisió de Lichess (fórmules del seu codi font) a totes les partides
 que el model no ha vist i la valida amb el rànquing. Resultat: copiada tal qual, **mesura
 qui guanya, no com de bé es juga** (amb el resultat i el rival fixats, el rànquing propi no
 hi té efecte), perquè a Pokémon el canvi d'un torn barreja les dues decisions i l'atzar.
-Detalls a [`results/precisio/resultats.md`](results/precisio/resultats.md).
+Detalls a [`results/precisio/resultats.md`](results/precisio/resultats.md). La versió que
+compara cada decisió amb les alternatives és a la secció següent.
+
+## Valor de cada opció: precisió real i agent amb el model
+
+```
+.venv\Scripts\python.exe -m aprenentatge.qualitat
+```
+
+El simulador d'un torn (`aprenentatge/simulador.py`) fa servir l'estat del lector de
+repeticions i l'estimador de dany de l'agent: per a cada parell "la meva opció × la del
+rival" calcula l'estat del torn següent i el puntua amb el model. La matriu es resol com
+un joc de suma zero, i el valor de cada opció és la seva Win% esperada contra el que
+s'espera del rival. `aprenentatge.qualitat` ho fa a cada decisió de les partides no vistes
+(unes 25 min amb 14 processos) i torna a validar la precisió amb el rànquing:
+[`results/qualitat/resultats.md`](results/qualitat/resultats.md).
+
+Resultat (3.501 partides, 59.039 decisions): ara **la mètrica mesura com es juga i no qui
+guanya**. Amb el resultat i el rival fixats, cada 100 punts de rànquing propi fan triar
+l'opció millor un 1,5% més sovint (± 0,4; entre persones, +2,6% ± 1,1), i guanyar la
+partida només hi suma 0,3 punts de precisió (amb la versió de Lichess en sumava 25).
+
+L'agent `agent/valor.py` fa servir el mateix simulador en directe. Reconstrueix l'estat amb el
+lector de repeticions alimentat amb els missatges del servidor i hi afegeix el que sap del
+seu equip. Fa el que diuen les regles de l'agent heurístic, llevat que el model hi vegi una
+opció que valgui 15 punts de Win% més.
+
+Resultat a M-D (16-12-2026, 100 combats per rival, sense errors): 99% contra l'aleatori,
+88% contra el de màxima potència, 74% contra el bot heurístic de poke-env i **57% contra
+l'agent heurístic** (IC 95% 47–66%; heurístic contra heurístic amb els mateixos equips:
+54%). És a dir, de moment juga com l'agent heurístic, no millor. Fer cas del model a totes
+les decisions el feia massa prudent: el 38% contra l'agent heurístic.
 
 ## Estructura
 
@@ -137,6 +175,7 @@ Detalls a [`results/precisio/resultats.md`](results/precisio/resultats.md).
 | `agent/dex.py` | Dades de Champions i fórmula d'estadístiques (punts en lloc d'EV) |
 | `agent/estimator.py` | Estimador de dany sota informació parcial |
 | `agent/heuristic.py` | Agent: team preview, puntuació de moviments i canvis, formes, traça |
+| `agent/valor.py` | Agent que fa servir el model: segueix l'estat amb el lector i tria amb el simulador |
 | `agent/tournament.py` | Torneig reproduïble amb IC del 95% (Wilson) |
 | `agent/play_vs_human.py` | Demo contra un humà amb decisions narrades |
 | `agent/demo.py`, `agent/pilot.py` | Combat narrat contra el bot de poke-env i prova mínima amb jugadors aleatoris |
@@ -152,6 +191,9 @@ Detalls a [`results/precisio/resultats.md`](results/precisio/resultats.md).
 | `aprenentatge/precisio.py` | Precisió a l'estil de Lichess i la seva validació |
 | `aprenentatge/analitzar_partida.py` | Explica una partida torn a torn |
 | `aprenentatge/test_precisio.py` | Proves de la precisió |
+| `aprenentatge/simulador.py` | Simulador d'un torn i valor de cada opció (joc de suma zero) |
+| `aprenentatge/qualitat.py` | Precisió real: cada decisió comparada amb les alternatives |
+| `aprenentatge/test_simulador.py` | Proves del simulador |
 | `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C) |
 | `memoria/` | Memòria del TFG, figures i Product Vision Board |
@@ -187,6 +229,10 @@ git -C showdown checkout cbdc851
   `requirements.txt` fixa versions anteriors que sí que es carreguen.
 - Als logs públics, el 85% de les partides de M-C tenen algun compte que comença 12 partides
   o més en una hora (ritme de bot); 22 comptes en comencen més de 30.
+- XGBoost fa servir per defecte tots els fils del processador: amb diversos processos alhora
+  (`aprenentatge.qualitat`) cal posar-ne un per procés, o tot va unes 3 vegades més lent.
+- Un model que prediu bé qui guanya (AUC) no és per força bo per triar jugades: sense
+  restriccions monòtones, l'agent que en feia cas guanyava el 7% contra l'agent heurístic.
 
 ## Limitacions conegudes (feina del TFG)
 
@@ -194,7 +240,9 @@ git -C showdown checkout cbdc851
   probabilitat uniforme; no hi ha inferència amb dades d'ús. El supòsit de punts suma 128,
   quan el màxim legal és 66: és el pitjor cas de cada estadística per separat, no un
   repartiment possible.
-- Horitzó d'un torn; no hi ha cerca ni simulació.
+- El simulador mira un sol torn endavant i el rival s'hi estima amb el supòsit de punts de
+  sobre (el pitjor cas): l'agent veu el rival més fort del que és, i per això fer cas del
+  model a totes les decisions el fa massa prudent (canvia i fa Protect massa).
 - A la previsualització, l'agent puntua la forma base: no tria mai els Pokémon amb
   megapedra i, per tant, no megaevoluciona.
 - No es modelen el bloqueig dels objectes Choice del rival, Weakness Policy, Unaware ni

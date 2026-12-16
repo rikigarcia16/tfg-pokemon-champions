@@ -1,0 +1,173 @@
+"""Agent que tria segons el valor esperat de cada opció (model de probabilitat de guanyar).
+
+A cada torn:
+  1. L'estat del combat es reconstrueix amb el MATEIX lector que les repeticions
+     (aprenentatge/parser.py), alimentat amb els missatges del servidor. Així el model veu
+     un estat del mateix tipus que el de les dades d'entrenament.
+  2. Del bàndol propi s'afegeix el que l'agent sap i un espectador no: estadístiques exactes,
+     moviments, objectes i habilitats, i els Pokémon que encara no han sortit.
+  3. El simulador (aprenentatge/simulador.py) calcula la matriu "la meva opció × la del
+     rival" → Win%, i el valor de cada opció contra el que s'espera del rival.
+  4. Fa el que diuen les regles de l'agent heurístic, llevat que el model vegi una opció
+     que valgui almenys MARGIN punts de Win% més: llavors tria aquesta. La traça desa les
+     opcions amb el seu valor, la tria de les regles i què s'esperava que fes el rival: és la
+     base de les explicacions. Amb margin=0 tria sempre l'opció de més valor.
+La vista prèvia (quins 3 Pokémon porta) és la de l'agent heurístic. Si el model no s'ha
+entrenat o el simulador falla en un torn, decideix l'agent heurístic.
+"""
+
+from __future__ import annotations
+
+import logging
+
+from poke_env.battle import AbstractBattle
+
+from aprenentatge.parser import Battle as Tracker
+from aprenentatge.parser import Mon, to_id
+
+from . import dex
+from .estimator import view_own
+from .heuristic import HeuristicAgent
+
+log = logging.getLogger(__name__)
+# Marge per defecte: amb 60 combats contra l'agent heurístic, 2 → 32%, 4 → 48%, 8 → 52% i
+# 15 → 57% de victòries (heurístic contra heurístic: 54%). Fer cas del model en totes les
+# decisions (marge 0) dona el 38%. Vegeu notes/2026-12-16_valor_opcions.txt.
+MARGIN = 15.0
+
+
+class ValueAgent(HeuristicAgent):
+    def __init__(self, *args, opponent: str = "nash", hypothetical_stab: bool | str = True,
+                 switch_penalty: float = 0.0, margin: float | None = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.opponent, self.hypothetical_stab = opponent, hypothetical_stab
+        self.switch_penalty = switch_penalty
+        # Amb margin, l'agent fa el que diuen les regles (agent heurístic) i només en canvia
+        # quan el model veu una opció que val almenys 'margin' punts de Win% més.
+        self.margin = margin if margin is not None else MARGIN
+        self.overrides = 0
+        self._trackers: dict[str, Tracker] = {}
+        self.fallbacks = 0
+        self.decisions = 0
+        try:
+            from aprenentatge.precisio import load_model
+            self._model = load_model()
+            self._model[0].set_param({"nthread": 2})   # matrius petites: més fils no ajuden
+        except Exception:  # noqa: BLE001
+            log.warning("No hi ha model de victòria (python -m aprenentatge.entrenar_victoria): "
+                        "l'agent jugarà com l'heurístic")
+            self._model = None
+
+    # --- l'estat, amb el lector de repeticions -------------------------------------------
+    async def _handle_battle_message(self, split_messages):
+        head = split_messages[0][0] if split_messages and split_messages[0] else ""
+        if head.startswith(">battle"):
+            tracker = self._trackers.setdefault(head[1:], Tracker())
+            for msg in split_messages[1:]:
+                if len(msg) > 1 and msg[1] not in ("request", "c", "j", "l", "raw", "html"):
+                    tracker.feed("|".join(msg))
+        await super()._handle_battle_message(split_messages)
+
+    def _state(self, battle: AbstractBattle):
+        """Estat del simulador vist des de l'agent, i el Mon de cada Pokémon propi."""
+        from aprenentatge.simulador import clone
+
+        tracker = self._trackers.get(battle.battle_tag)
+        if tracker is None or not tracker.started:
+            return None, None, None
+        key = battle.player_role
+        st = clone(tracker)
+        side = st.sides[key]
+        side.stats, side.reserve = {}, []
+        by_id = {to_id(m.species): m for m in side.mons}
+        own = [battle.active_pokemon] + list(battle.available_switches)
+        mons = {}
+        for pm in own:
+            if pm is None:
+                continue
+            m = by_id.get(to_id(pm.species))
+            if m is None:
+                entry = dex.species(pm.species) or {"name": pm.species}
+                m = Mon(species=entry["name"], preview_species=entry["name"])
+                side.reserve.append(m)
+            m.moves = list(pm.moves)
+            m.item = pm.item or ""
+            m.ability = pm.ability or ""
+            m.hp = pm.current_hp_fraction
+            m.status = pm.status.name.lower() if pm.status else ""
+            side.stats[m.species] = view_own(pm).stats
+            mons[id(pm)] = m
+        return st, key, mons
+
+    # --- decisió -------------------------------------------------------------------------
+    def _choose(self, battle):
+        if self._model is None:
+            return super()._choose(battle)
+        try:
+            order = self._choose_by_value(battle)
+        except Exception:  # noqa: BLE001 - un error del simulador no ha de fer perdre el combat
+            log.exception("Error del simulador al torn %s", battle.turn)
+            order = None
+        if order is None:
+            self.fallbacks += 1
+            return super()._choose(battle)
+        return order
+
+    def _choose_by_value(self, battle):
+        from aprenentatge.simulador import Action, option_values
+
+        st, key, mons = self._state(battle)
+        if st is None or battle.active_pokemon is None:
+            return None
+        mine, orders = [], []
+        if not battle.force_switch:
+            mega = battle.can_mega_evolve
+            for move in battle.available_moves:
+                mine.append(Action("move", move.id))
+                orders.append(self.create_order(move))
+                if mega:
+                    mine.append(Action("move", move.id, mega=True))
+                    orders.append(self.create_order(move, mega=True))
+        for pm in battle.available_switches:
+            mine.append(Action("switch", to_id(pm.species), target=mons[id(pm)]))
+            orders.append(self.create_order(pm))
+        if not mine:
+            return None
+        if len(mine) == 1:
+            return orders[0]
+        ev = option_values(st, key, self._model, mine=mine, forced=bool(battle.force_switch),
+                           opponent=self.opponent, hypothetical_stab=self.hypothetical_stab)
+        if ev is None:
+            return None
+        if self.switch_penalty and not battle.force_switch:
+            for i, a in enumerate(ev.actions):
+                if a.kind == "switch":
+                    ev.values[i] -= self.switch_penalty
+        best = ev.best()
+        rule = None
+        if self.margin > 0 and not battle.force_switch:
+            cands, _ = self._candidates(battle)
+            if cands:
+                msgs = [o.message for o in orders]
+                if cands[0].order.message in msgs:
+                    rule = msgs.index(cands[0].order.message)
+            if rule is not None and ev.values[best] - ev.values[rule] < self.margin:
+                best = rule
+            elif rule is not None and best != rule:
+                self.overrides += 1
+        self.decisions += 1
+        expected = sorted(zip(ev.opponent_actions, ev.opponent_mix), key=lambda x: -x[1])[:3]
+        self._record(battle, {
+            "turn": battle.turn,
+            "type": "canvi forçat" if battle.force_switch else "torn",
+            "win_now": round(ev.game_value, 1),
+            "candidates": [{"action": a, "value": v} for a, v in ev.ranking()[:6]],
+            "opponent_expected": [{"action": a.label, "p": round(float(p), 2)} for a, p in expected],
+            "chosen": ev.actions[best].label,
+            "rule_choice": None if rule is None else ev.actions[rule].label,
+        })
+        return orders[best]
+
+    def _battle_finished_callback(self, battle: AbstractBattle) -> None:
+        self._trackers.pop(battle.battle_tag, None)
+        super()._battle_finished_callback(battle)

@@ -138,6 +138,7 @@ class Battle:
         self.ending = "normal"
         self.rows: list = []
         self.upkeep = False
+        self.on_turn = None                   # funció opcional cridada a l'inici de cada torn
         self.warnings: list = []
 
     # ---------------------------------------------------------------- utilitats
@@ -267,6 +268,8 @@ class Battle:
         self._close_turn()
         self.turn = int(a[0])
         self.rows.append(self.snapshot())
+        if self.on_turn is not None:
+            self.on_turn(self)
 
     def _h_win(self, a, minor):
         self._close_turn()
@@ -580,9 +583,13 @@ class Battle:
         p1.conditions, p2.conditions = p2.conditions, p1.conditions
 
 
-def parse_log(log: str) -> Battle:
-    """Llegeix un log sencer i retorna l'objecte Battle amb les files per torn."""
+def parse_log(log: str, on_turn=None) -> Battle:
+    """Llegeix un log sencer i retorna l'objecte Battle amb les files per torn.
+
+    on_turn(battle), si es dona, es crida a l'inici de cada torn amb l'estat complet
+    (serveix per simular des de cada torn: aprenentatge/qualitat.py)."""
     b = Battle()
+    b.on_turn = on_turn
     for line in log.split("\n"):
         if b.start_time is None and line.startswith("|t:|"):
             try:

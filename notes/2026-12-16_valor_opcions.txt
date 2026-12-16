@@ -1,0 +1,133 @@
+NOTES DE TREBALL · 16 DE DESEMBRE DE 2026 (2a part)
+=================================================
+
+Valor esperat de cada opció: un simulador d'un torn que fa servir el model de probabilitat
+de guanyar. Serveix per a dues coses: (1) la precisió real de les decisions i (2) un agent
+que juga amb el model.
+Resultats: results/qualitat/resultats.md i results/regmd_valor/resultats.md.
+
+
+-----------------------------------------------------------------------
+1. PER QUÈ
+-----------------------------------------------------------------------
+
+  La precisió de Lichess copiada tal qual mesura qui guanya, no com es juga
+  (notes/2026-12-16_precisio_lichess.txt): el canvi de Win% d'un torn barreja la decisió
+  pròpia, la del rival i la sort. Per jutjar una decisió cal comparar-la amb les
+  alternatives EN LA MATEIXA SITUACIÓ. Això també és el que necessita un agent per triar.
+
+
+-----------------------------------------------------------------------
+2. EL SIMULADOR (aprenentatge/simulador.py)
+-----------------------------------------------------------------------
+
+  Estat = les classes del lector de repeticions (Battle, Side, Mon). Així un estat simulat
+  es converteix en una fila idèntica a les d'entrenament i el model el pot puntuar.
+
+  Un torn: canvis (amb trampes d'entrada) → megaevolució → moviments per prioritat i
+  velocitat (Tailwind, paràlisi, Trick Room; empat 50/50) → final de torn (cremada, verí,
+  sorra, Leftovers, Leech Seed, Grassy Terrain) → substitució de qui ha caigut.
+  L'atzar es fa amb BRANQUES amb la seva probabilitat: no pot moure (son 2/3, paràlisi 1/4,
+  congelació 4/5), encert o fallada, Protect seguit (només 1 de cada 3), ordre en un empat.
+  El dany és l'esperança de l'estimador de l'agent (agent/estimator.py), amb pantalles,
+  Substitute, retrocés i drenatge. Moviments d'estat: modificadors, curar, estats alterats
+  (amb immunitats), trampes, pantalles, Tailwind, Trick Room, Substitute, Leech Seed.
+  No modela: atacs de dos torns, U-turn, objectes Choice del rival, crítics (ja van dins
+  la mitjana de dany), efectes secundaris dels atacs.
+
+  Opcions del rival: els moviments que se li han vist + un atac STAB suposat (90 de
+  potència) si no se li coneixen els 4, i els canvis als Pokémon revelats. El jugador no
+  sap què porta el rival sense revelar.
+
+  Valor: matriu W[a][b] = Win% si jo faig a i el rival fa b (mitjana de les branques).
+  Com que els dos trien alhora, és un joc de suma zero: es resol l'equilibri de Nash amb
+  programació lineal (scipy, HiGHS). Valor d'una opció = Win% contra l'estratègia
+  d'equilibri del rival barrejada amb un 25% d'uniforme. Velocitat: 0,16 s per decisió.
+
+
+-----------------------------------------------------------------------
+3. PRECISIÓ REAL (aprenentatge/qualitat.py)
+-----------------------------------------------------------------------
+
+  Per a cada torn de cada partida no vista: estat complet a l'inici del torn (el jugador
+  coneix TOTS els seus moviments i Pokémon, també els que es veuen més tard), valor de
+  cada opció, pèrdua = millor − triada, i la fórmula de Lichess amb aquestes dues Win%.
+
+  3.501 partides, 59.039 decisions (3,8 opcions de mitjana), 0 errors. Els jugadors trien
+  l'opció que el simulador considera millor el 59% de les vegades; pèrdua mitjana 3,0
+  punts de Win% per decisió.
+
+  Validació (regressió: mètrica ~ rànquing propi + rànquing rival + ha guanyat):
+                                   +100 de rànquing propi     guanyar
+    precisió (tots)                +0,45 ± 0,22               +0,3 ± 0,5
+    tria la millor (tots)          +1,5% ± 0,4%               +5% ± 1%
+    tria la millor (persones)      +2,6% ± 1,1%               +7% ± 2%
+    Lichess tal qual (tots)        −0,24 ± 0,21               +25,0
+  → Ara SÍ que mesura com es juga: el rànquing hi té un efecte positiu i significatiu
+    amb el resultat fixat, i guanyar ja gairebé no hi influeix.
+  La mesura més clara és "tria la millor opció" (Spearman +0,14 entre persones).
+  Per franges: del 57% (<1100) al 63–64% (≥1200).
+
+  Compte: els bots treuen més precisió que les persones (89,7 contra 86,6). Probablement
+  perquè molts bots fan el que també prefereix el simulador (atacar amb el que fa més
+  mal); és a dir, la mètrica jutja amb els supòsits del simulador. Cal dir-ho a la memòria.
+
+
+-----------------------------------------------------------------------
+4. L'AGENT AMB EL MODEL (agent/valor.py)
+-----------------------------------------------------------------------
+
+  L'estat es reconstrueix amb el MATEIX lector de repeticions alimentat amb els missatges
+  del servidor; hi afegeix el que sap del seu equip (estadístiques exactes, moviments,
+  objectes, els que no han sortit). Comprovat: en 73 decisions, el torn, l'espècie i els
+  PS del rival coincideixen exactament amb els de poke-env.
+
+  Primer intent (tria sempre l'opció de més valor): 96/84/79% contra els tres bots de
+  poke-env (com l'agent heurístic), però NOMÉS EL 5% CONTRA L'AGENT HEURÍSTIC (100 combats).
+  Heurístic contra heurístic amb els mateixos equips: 54% (100 combats).
+
+  Diagnòstic (duels de 40 a 100 combats contra l'agent heurístic):
+    - Canviar el model del rival (Nash, uniforme, millor resposta) o treure l'atac
+      suposat: 8–15% en tots els casos. No és això.
+    - Penalitzar els canvis voluntaris: fins al 30–35%. Ajuda, però no ho arregla.
+    - Les traces: Rotom-Wash fa Protect 54 vegades en 133 decisions. Les opcions es
+      diferencien en 1–2 punts de Win%, que és menys que el soroll del model.
+    - Causa: el model sense restriccions no garanteix que més vida pròpia doni més Win%;
+      comparar dos estats que només es diferencien en la vida pot sortir al revés. I com
+      que el rival s'estima amb el pitjor cas (128 punts), qualsevol intercanvi de cops
+      sembla dolent i "congelar" el torn (Protect, canviar) guanya.
+
+  Solució 1: restriccions monòtones a l'XGBoost (aprenentatge/entrenar_victoria.py,
+  47 característiques: vius, PS, modificadors, pantalles, Substitute → més és millor;
+  estats alterats i trampes → pitjor). Mateixa precisió (AUC de prova 0,787 contra 0,786;
+  ECE 0,040 contra 0,037). L'agent passa del 7% al 38% contra l'agent heurístic (100).
+
+  Solució 2: l'agent fa el que diuen les regles de l'agent heurístic i només en canvia
+  quan el model veu una opció que val almenys un MARGE de punts més (60 combats cadascun):
+      marge 2 → 32%    marge 4 → 48%    marge 8 → 52%    marge 15 → 57%
+  Per defecte, marge 15 (canvia la regla en un ~8% de les decisions).
+
+  Torneig final (python -m agent.tournament --agent valor --battles 50, 100 per rival):
+      Aleatori 99%   MaxPotencia 88%   HeuristicPokeEnv 74%   AgentHeuristic 57% (47–66%)
+      3.469 decisions amb el model, 0 errors.
+  Conclusió: de moment juga com l'agent heurístic, no millor. El que limita és el
+  rival: estimat amb el pitjor cas, l'agent el veu més fort del que és. El pas següent que
+  més pot ajudar és la taula de què porta realment el rival (repartiments de punts i
+  objectes de les dades). Després, mirar dos torns endavant.
+
+
+-----------------------------------------------------------------------
+5. ALTRES CANVIS
+-----------------------------------------------------------------------
+
+  - Model oficial reentrenat amb les restriccions monòtones; results/model_victoria i
+    results/precisio regenerats. Les xifres de la precisió de Lichess canvien molt poc
+    (entre persones, rànquing propi +0,00 ± 0,58 en lloc de −0,04 ± 0,56; guanyar +25,0).
+  - aprenentatge/analitzar_partida.py: ara diu també les decisions més costoses de cada
+    jugador ("torn 13: canvi a Golisopod (72%); la millor era Toxic (94%)").
+  - agent/heuristic.py: la puntuació de les opcions surt a _candidates(), perquè l'agent
+    amb el model la pugui fer servir. Mateix comportament.
+  - agent/tournament.py: --agent valor, i l'agent heurístic com a quart rival.
+  - XGBoost fa servir tots els fils per defecte: amb 16 processos alhora anava unes 3
+    vegades més lent. Ara un fil per procés (qualitat.py) i 2 a l'agent.
+  - 78 proves (19 de noves del simulador, totes passen).

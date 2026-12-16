@@ -8,9 +8,13 @@
 Busca la repetició a les dades descarregades i, si no hi és, la demana a
 replay.pokemonshowdown.com (només repeticions públiques).
 
-Important: el canvi de probabilitat d'un torn inclou la decisió del jugador, la del rival i
-l'atzar (results/precisio/resultats.md). Per això aquí es parla de "moments clau" i no
-d'"errors": diu ON s'ha guanyat o perdut la partida, no QUI s'ha equivocat.
+Dues parts:
+  - Moments clau: el canvi de probabilitat d'un torn inclou la decisió del jugador, la del
+    rival i l'atzar (results/precisio/resultats.md). Diu ON s'ha guanyat o perdut la partida,
+    no QUI s'ha equivocat.
+  - Decisions: cada acció comparada amb les alternatives de la mateixa situació
+    (aprenentatge/simulador.py, aprenentatge/qualitat.py). Aquí la sort no hi entra, i sí
+    que es pot parlar de les millors decisions i de les més costoses.
 """
 
 from __future__ import annotations
@@ -26,7 +30,8 @@ from pathlib import Path
 import pandas as pd
 
 from aprenentatge.parser import parse_log
-from aprenentatge.precisio import analyse_game, load_model, win_p1
+from aprenentatge.precisio import analyse_game, game_accuracy, load_model, win_p1
+from aprenentatge.qualitat import evaluate_game
 
 ROOT = Path(__file__).resolve().parent.parent
 REPLAYS = ROOT / "aprenentatge" / "dades" / "replays"
@@ -69,6 +74,15 @@ def analyse(rec: dict, model=None) -> dict:
     model = model or load_model()
     win = win_p1(rows, model)
     res = analyse_game(rows, win, b.winner, b.ending)
+    res["decisions"] = evaluate_game(rec.get("id", ""), rec["log"], model)
+    for side in ("p1", "p2"):
+        d = [x for x in res["decisions"] if x["costat"] == side]
+        res["resum"][side]["decisions"] = {
+            "jutjades": len(d),
+            "precisio": round(game_accuracy([x["precisio"] for x in d], [1.0] * len(d)), 1) if d else None,
+            "millor_opcio": round(sum(x["es_la_millor"] for x in d) / len(d), 3) if d else None,
+            "perdua_mitjana": round(sum(x["perdua"] for x in d) / len(d), 2) if d else None,
+        }
     res["partida"] = {"id": rec.get("id", ""), "format": rec.get("format", ""),
                       "p1": b.sides["p1"].name, "p2": b.sides["p2"].name,
                       "rating_p1": b.sides["p1"].rating, "rating_p2": b.sides["p2"].rating,
@@ -112,13 +126,25 @@ def show(res: dict) -> None:
               f"al {t['win_p1_despres'] if who == 'p1' else 100 - t['win_p1_despres']:.0f}% "
               f"({_action(t['p1']['accio'])} / {_action(t['p2']['accio'])}).{luck}")
 
-    print("\nResum per jugador (precisió a l'estil de Lichess; mesura sobretot el resultat):")
+    print("\nDecisions més costoses (cada acció comparada amb les alternatives de la mateixa situació):")
+    worst = sorted((d for d in res["decisions"] if d["perdua"] >= 2), key=lambda d: -d["perdua"])[:5]
+    if not worst:
+        print("  Cap decisió perd més de 2 punts de Win% respecte de la millor opció.")
+    for d in sorted(worst, key=lambda d: d["torn"]):
+        print(f"  Torn {d['torn']}, {names[d['costat']]}: {d['triada']} ({d['valor_triada']:.0f}%); "
+              f"la millor era {d['millor']} ({d['valor_millor']:.0f}%), -{d['perdua']:.0f} punts")
+
+    print("\nResum per jugador:")
     for side in ("p1", "p2"):
         s = res["resum"][side]
+        dec = s["decisions"]
+        if dec["jutjades"]:
+            print(f"  {names[side]}: precisió de les decisions {dec['precisio']:.0f} "
+                  f"({dec['jutjades']} decisions, tria la millor opció el {dec['millor_opcio']:.0%}, "
+                  f"perd {dec['perdua_mitjana']:.1f} punts per decisió)")
         acc = "—" if s["precisio"] is None else f"{s['precisio']:.0f}"
-        acc_ns = "—" if s["precisio_sense_sort"] is None else f"{s['precisio_sense_sort']:.0f}"
-        print(f"  {names[side]}: precisió {acc} (sense torns de mala sort {acc_ns}), "
-              f"{s['torns_mala_sort']} torns amb mala sort, pèrdua mitjana {s['perdua_mitjana']:.1f} punts per torn")
+        print(f"      precisió a l'estil de Lichess {acc} (mesura sobretot el resultat), "
+              f"{s['torns_mala_sort']} torns amb mala sort")
 
 
 def main():

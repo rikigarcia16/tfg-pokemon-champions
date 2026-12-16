@@ -188,13 +188,15 @@ class HeuristicAgent(Player):
             log.exception("Error de l'agent al torn %s", battle.turn)
             return self.choose_random_move(battle)
 
-    def _choose(self, battle: Battle):
+    def _candidates(self, battle: Battle) -> tuple[list[Candidate], str | None]:
+        """Opcions puntuades per les regles, de millor a pitjor, i el context del torn."""
         weather = battle.weather
         opp_mon = battle.opponent_active_pokemon
         if opp_mon is None or battle.active_pokemon is None:
-            return self.choose_random_move(battle)
+            return [], None
         opp = view_opponent(opp_mon, self._form(battle, opp_mon))
         candidates: list[Candidate] = []
+        context = None
 
         if battle.force_switch or not battle.available_moves:
             for mon in battle.available_switches:
@@ -218,10 +220,13 @@ class HeuristicAgent(Player):
                                                 self.create_order(mon)))
             context = (f"{me.species} {me.hp_frac:.0%} vs {opp.species} {opp.hp_frac:.0%}; "
                        f"amenaça rival ~{opp_threat:.0%} ({threat_move})")
+        candidates.sort(key=lambda c: c.score, reverse=True)
+        return candidates, context
 
+    def _choose(self, battle: Battle):
+        candidates, context = self._candidates(battle)
         if not candidates:
             return self.choose_random_move(battle)
-        candidates.sort(key=lambda c: c.score, reverse=True)
         chosen = candidates[0]
         self._record(battle, {
             "turn": battle.turn,

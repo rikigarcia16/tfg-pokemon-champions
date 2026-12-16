@@ -111,10 +111,36 @@ def fit_logistic(x1, x2, y, cols=None):
     return lambda d: model.predict_proba(sel(d))[:, 1]
 
 
+# Restriccions monòtones: més vida, més Pokémon vius, modificadors positius o pantalles PROPIS
+# mai no poden baixar la probabilitat de guanyar, i els del rival mai no la poden pujar (al
+# revés per als estats alterats i les trampes d'entrada). Amb la mateixa precisió (AUC de
+# prova 0,787 contra 0,786), fa que comparar dos estats que només es diferencien en la vida
+# doni sempre el resultat esperat, que és el que necessita el simulador per triar opcions:
+# sense restriccions, l'agent amb el model guanyava el 7% contra l'agent heurístic; amb
+# restriccions, el 38% (100 combats cadascun, notes/2026-12-16_valor_opcions.txt).
+MONOTONE_UP = ("vius", "ps_total", "actiu_ps", "banc_ps", "banc_vius", "boost_atk", "boost_def",
+               "boost_spa", "boost_spd", "substitute", "reflect", "lightscreen", "auroraveil", "tailwind")
+MONOTONE_DOWN = ("amb_estat", "stealthrock", "spikes", "toxicspikes", "stickyweb", "leechseed",
+                 "partiallytrapped")
+
+
+def monotone(cols) -> tuple:
+    c = {}
+    for f in MONOTONE_UP:
+        c[f"jo_{f}"], c[f"riv_{f}"] = 1, -1
+    for f in MONOTONE_DOWN:
+        c[f"jo_{f}"], c[f"riv_{f}"] = -1, 1
+    for f in ("vius", "ps_total", "actiu_ps", "banc_ps"):
+        c[f"dif_{f}"] = 1
+    c["dif_amb_estat"] = -1
+    return tuple(c.get(k, 0) for k in cols)
+
+
 def fit_xgb(x1, x2, y, v1, v2, vy, depth, verbose=False):
     X, Y = augmented(x1, x2, y)
     VX, VY = augmented(v1, v2, vy)
     model = xgb.XGBClassifier(
+        monotone_constraints=monotone(list(X.columns)),
         n_estimators=3000, learning_rate=0.05, max_depth=depth, min_child_weight=10,
         subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0, tree_method="hist",
         objective="binary:logistic", eval_metric="logloss", early_stopping_rounds=100,

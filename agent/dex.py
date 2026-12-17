@@ -43,3 +43,26 @@ def stat_value(base: int, stat_points: int, stat: str, nature_mult: float = 1.0)
     if stat == "hp":
         return base + stat_points + 75
     return int((base + stat_points + 20) * nature_mult)
+
+
+def mega_species(name: str, item: str | None) -> str | None:
+    """Nom de la mega que fa 'name' amb l'objecte 'item' (Charizardite Y → Charizard-Mega-Y).
+
+    Cal que l'objecte sigui una megapedra d'aquesta espècie: acaba en -ite (o -ite X/Y/Z) i
+    comença com l'espècie (Dragoninite, Lucarionite Z...)."""
+    if not item or "-Mega" in name:
+        return None
+    item, base = to_id(item), to_id(name)
+    stone = item[:-1] if item.endswith(("itex", "itey", "itez")) else item
+    if not stone.endswith("ite") or not stone.startswith(base[:4]):
+        return None
+    for suffix in ([item[-1]] if stone != item else []) + [""]:
+        sp = species(base + "mega" + suffix)
+        if sp:
+            return sp["name"]
+    # Formes amb nom propi (Floette-Eternal → Floette-Mega, Meowstic → Meowstic-M-Mega):
+    # la mega de la mateixa espècie base; si n'hi ha diverses, la primera.
+    root = to_id(name.split("-")[0])
+    megas = [sp["name"] for sid, sp in _data()["species"].items()
+             if "-Mega" in sp["name"] and to_id(sp["name"].split("-")[0]) == root]
+    return megas[0] if megas else None

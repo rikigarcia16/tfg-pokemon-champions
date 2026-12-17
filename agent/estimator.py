@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 
 from poke_env.battle import Pokemon, Status, Weather
 
-from . import dex
+from . import dex, rival
 
 # Supòsit de punts d'estadística del rival. A Champions el màxim és 32 per estadística i 66
 # en total; aquest supòsit en suma 128, així que NO és un repartiment legal: és el pitjor cas
@@ -82,6 +82,7 @@ class View:
     possible_abilities: list[str] = field(default_factory=list)
     moves: list[str] = field(default_factory=list)
     is_opponent: bool = False
+    ability_weights: dict[str, float] | None = None   # taula d'ús del rival (agent/rival.py)
 
     @property
     def max_hp(self) -> int:
@@ -94,12 +95,16 @@ class View:
         return self.possible_abilities == [ability_id]
 
     def chance(self, ability_id: str, ruled_out: tuple[str, ...] = ()) -> float:
-        """Probabilitat que tingui l'habilitat: 1 o 0 si se sap; si no, uniforme entre les
-        possibles (traient les que ja s'han descartat, p. ex. Immunity si està enverinat).
-        És el supòsit que el model del rival, entrenat amb dades d'ús, haurà de substituir."""
+        """Probabilitat que tingui l'habilitat: 1 o 0 si se sap; si no, la de la taula d'ús
+        (ability_weights) o, si no n'hi ha, uniforme entre les possibles (traient les que ja
+        s'han descartat, p. ex. Immunity si està enverinat)."""
         if self.ability:
             return float(self.ability == ability_id)
         candidates = [a for a in self.possible_abilities if a not in ruled_out]
+        if self.ability_weights:
+            total = sum(self.ability_weights.get(a, 0.0) for a in candidates)
+            if total > 0:
+                return self.ability_weights.get(ability_id, 0.0) / total if ability_id in candidates else 0.0
         return candidates.count(ability_id) / len(candidates) if candidates else 0.0
 
     def speed(self) -> float:
@@ -161,6 +166,25 @@ def view_own(mon: Pokemon) -> View:
     )
 
 
+def view_own_mega(mon: Pokemon) -> View | None:
+    """El Pokémon propi tal com serà quan megaevolucioni, si porta la seva megapedra.
+
+    Les estadístiques exactes són les de la forma base: a la mega, cada estadística (menys
+    els PS) puja el mateix que la base de l'espècie (fórmula de Champions: base + punts + 20;
+    s'ignora l'efecte de la naturalesa sobre la diferència)."""
+    form = dex.mega_species(mon.species, _known(mon.item))
+    entry = dex.species(form) if form else None
+    if not entry:
+        return None
+    base = _species_entry(mon)["baseStats"]
+    v = view_own(mon)
+    for s in ("atk", "def", "spa", "spd", "spe"):
+        v.stats[s] += entry["baseStats"][s] - base[s]
+    v.species, v.types = entry["name"], entry["types"]
+    v.ability = dex.to_id(entry["abilities"][0]) if entry.get("abilities") else v.ability
+    return v
+
+
 def view_opponent(mon: Pokemon, form: str | None = None) -> View:
     entry = _species_entry(mon, form)
     base = entry["baseStats"]
@@ -178,6 +202,7 @@ def view_opponent(mon: Pokemon, form: str | None = None) -> View:
         possible_abilities=[dex.to_id(a) for a in entry.get("abilities", [])],
         moves=list(mon.moves),
         is_opponent=True,
+        ability_weights=rival.ability_weights(form or mon.species),
     )
 
 

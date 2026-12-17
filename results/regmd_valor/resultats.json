@@ -7,10 +7,10 @@
    "equip_agent": "equip_a",
    "equip_rival": "equip_b",
    "combats": 50,
-   "victories": 50,
+   "victories": 48,
    "errors_agent": 0,
-   "segons": 84.5,
-   "decisions_model": 481,
+   "segons": 89.8,
+   "decisions_model": 542,
    "decisions_heuristic": 0
   },
   {
@@ -18,43 +18,43 @@
    "equip_agent": "equip_b",
    "equip_rival": "equip_a",
    "combats": 50,
-   "victories": 49,
+   "victories": 47,
    "errors_agent": 0,
-   "segons": 74.3,
+   "segons": 74.9,
+   "decisions_model": 444,
+   "decisions_heuristic": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "equip_a",
+   "equip_rival": "equip_b",
+   "combats": 50,
+   "victories": 39,
+   "errors_agent": 0,
+   "segons": 83.6,
    "decisions_model": 434,
    "decisions_heuristic": 0
   },
   {
    "rival": "MaxPotencia",
+   "equip_agent": "equip_b",
+   "equip_rival": "equip_a",
+   "combats": 50,
+   "victories": 48,
+   "errors_agent": 0,
+   "segons": 68.4,
+   "decisions_model": 353,
+   "decisions_heuristic": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
    "equip_agent": "equip_a",
    "equip_rival": "equip_b",
    "combats": 50,
-   "victories": 41,
+   "victories": 38,
    "errors_agent": 0,
    "segons": 79.3,
-   "decisions_model": 432,
-   "decisions_heuristic": 0
-  },
-  {
-   "rival": "MaxPotencia",
-   "equip_agent": "equip_b",
-   "equip_rival": "equip_a",
-   "combats": 50,
-   "victories": 47,
-   "errors_agent": 0,
-   "segons": 69.2,
-   "decisions_model": 369,
-   "decisions_heuristic": 0
-  },
-  {
-   "rival": "HeuristicPokeEnv",
-   "equip_agent": "equip_a",
-   "equip_rival": "equip_b",
-   "combats": 50,
-   "victories": 40,
-   "errors_agent": 0,
-   "segons": 82.0,
-   "decisions_model": 439,
+   "decisions_model": 424,
    "decisions_heuristic": 0
   },
   {
@@ -62,10 +62,10 @@
    "equip_agent": "equip_b",
    "equip_rival": "equip_a",
    "combats": 50,
-   "victories": 34,
+   "victories": 39,
    "errors_agent": 0,
-   "segons": 83.2,
-   "decisions_model": 456,
+   "segons": 75.1,
+   "decisions_model": 397,
    "decisions_heuristic": 0
   },
   {
@@ -73,10 +73,10 @@
    "equip_agent": "equip_a",
    "equip_rival": "equip_b",
    "combats": 50,
-   "victories": 21,
+   "victories": 31,
    "errors_agent": 0,
-   "segons": 73.5,
-   "decisions_model": 398,
+   "segons": 70.9,
+   "decisions_model": 403,
    "decisions_heuristic": 0
   },
   {
@@ -84,52 +84,52 @@
    "equip_agent": "equip_b",
    "equip_rival": "equip_a",
    "combats": 50,
-   "victories": 36,
+   "victories": 15,
    "errors_agent": 0,
-   "segons": 87.2,
-   "decisions_model": 460,
+   "segons": 34.6,
+   "decisions_model": 448,
    "decisions_heuristic": 0
   }
  ],
  "resum": [
   {
    "rival": "Aleatori",
-   "victories": 99,
+   "victories": 95,
    "combats": 100,
-   "taxa": 0.99,
+   "taxa": 0.95,
    "ic95": [
-    0.9455124752390653,
-    0.9982326134344526
+    0.8882480347279118,
+    0.9784566385436864
    ]
   },
   {
    "rival": "MaxPotencia",
-   "victories": 88,
+   "victories": 87,
    "combats": 100,
-   "taxa": 0.88,
+   "taxa": 0.87,
    "ic95": [
-    0.8018773199709163,
-    0.9300066263473222
+    0.7901947810519012,
+    0.9224290614158575
    ]
   },
   {
    "rival": "HeuristicPokeEnv",
-   "victories": 74,
+   "victories": 77,
    "combats": 100,
-   "taxa": 0.74,
+   "taxa": 0.77,
    "ic95": [
-    0.6462882736813838,
-    0.8159542187301354
+    0.6784543514317231,
+    0.841568452531236
    ]
   },
   {
    "rival": "AgentHeuristic",
-   "victories": 57,
+   "victories": 46,
    "combats": 100,
-   "taxa": 0.57,
+   "taxa": 0.46,
    "ic95": [
-    0.4721521169586435,
-    0.6626686099947162
+    0.36560643853331865,
+    0.5573531460647615
    ]
   }
  ]

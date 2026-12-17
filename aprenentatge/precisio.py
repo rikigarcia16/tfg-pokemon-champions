@@ -154,6 +154,16 @@ def analyse_game(rows: pd.DataFrame, win: np.ndarray, winner: str | None, ending
 
 
 # ------------------------------------------------------------------ avaluació sobre el dataset
+
+def band_by_result(a: pd.DataFrame, col: str) -> list[dict]:
+    """Mitjana (i error típic) de 'col' per franja de rànquing, separant guanyadors i perdedors."""
+    out = []
+    for (band, won), x in a.dropna(subset=["franja"]).groupby(["franja", "guanya"], observed=True):
+        out.append({"franja": str(band), "guanya": bool(won), "n": int(len(x)),
+                    "mitjana": round(float(x[col].mean()), 4),
+                    "error_tipic": round(float(x[col].std() / np.sqrt(len(x))), 4) if len(x) > 1 else None})
+    return out
+
 def evaluate(splits=("validacio", "prova")) -> dict:
     """Precisió de totes les partides que el model NO ha vist en entrenar, i validació."""
     from scipy.stats import spearmanr
@@ -239,6 +249,7 @@ def evaluate(splits=("validacio", "prova")) -> dict:
         "spearman_rating": validation,
         "regressio": regressions,
         "per_franja_rating": by_band.reset_index().to_dict("records"),
+        "per_franja_i_resultat": band_by_result(a, "precisio"),
         "guanyador_vs_perdedor": grp("guanya").reset_index().to_dict("records"),
         "bot_vs_persona": grp("bot").reset_index().to_dict("records"),
     }

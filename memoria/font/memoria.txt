@@ -7,13 +7,13 @@ ciutat: Tarragona
 any: 2027
 
 @RESUM_CA
-Pokémon Champions és un joc de combats per torns amb informació oculta: cap jugador coneix les estadístiques, els objectes ni els moviments exactes del rival. Aquest treball desenvolupa un agent que juga el format competitiu oficial d'individuals (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisió i servirà de rival de pràctica. La primera versió és heurística i fa servir un estimador de dany propi que suposa explícitament el que no se sap del rival. En 300 combats guanya el 96% contra un rival aleatori, el 87% contra un que tria el moviment més potent i el 75% contra l'agent heurístic de poke-env. També s'han descarregat les 26.962 repeticions públiques d'individuals, per entrenar models amb partides de jugadors experts.
+Pokémon Champions és un joc de combats per torns amb informació oculta: cap jugador coneix les estadístiques, els objectes ni els moviments exactes del rival. Aquest treball desenvolupa un agent que juga el format competitiu oficial d'individuals (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisió i servirà de rival de pràctica. La primera versió és heurística i fa servir un estimador de dany propi; en 300 combats guanya el 94% contra un rival aleatori, el 89% contra un que tria el moviment més potent i el 75% contra l'agent heurístic de poke-env. A partir de les 26.962 repeticions públiques d'individuals s'ha construït un conjunt de dades per torns i s'ha entrenat un model XGBoost que estima la probabilitat de guanyar: a la Reg M-D, que no ha vist en entrenar, obté un AUC de 0,787 i està ben calibrat. El treball mostra que la precisió a l'estil de Lichess, copiada tal qual, mesura qui guanya i no com es juga, i proposa comparar cada decisió amb les alternatives mitjançant un simulador d'un torn: aquesta nota sí que puja amb el rànquing dels jugadors. L'agent que fa servir el model juga, de moment, igual que l'heurístic.
 
 @RESUM_ES
-Pokémon Champions es un juego de combates por turnos con información oculta: ningún jugador conoce las estadísticas, los objetos ni los movimientos exactos del rival. Este trabajo desarrolla un agente que juega el formato competitivo oficial individual (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisión y servirá de rival de práctica. La primera versión es heurística y usa un estimador de daño propio que supone explícitamente lo que no se sabe del rival. En 300 combates gana el 96% contra un rival aleatorio, el 87% contra uno que elige el movimiento más potente y el 75% contra el agente heurístico de poke-env. También se han descargado las 26.962 repeticiones públicas del formato individual, para entrenar modelos con partidas de jugadores expertos.
+Pokémon Champions es un juego de combates por turnos con información oculta: ningún jugador conoce las estadísticas, los objetos ni los movimientos exactos del rival. Este trabajo desarrolla un agente que juega el formato competitivo oficial individual (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisión y servirá de rival de práctica. La primera versión es heurística y usa un estimador de daño propio; en 300 combates gana el 94% contra un rival aleatorio, el 89% contra uno que elige el movimiento más potente y el 75% contra el agente heurístico de poke-env. A partir de las 26.962 repeticiones públicas del formato individual se ha construido un conjunto de datos por turnos y se ha entrenado un modelo XGBoost que estima la probabilidad de ganar: en la Reg M-D, que no ha visto al entrenar, obtiene un AUC de 0,787 y está bien calibrado. El trabajo muestra que la precisión al estilo de Lichess, copiada tal cual, mide quién gana y no cómo se juega, y propone comparar cada decisión con las alternativas mediante un simulador de un turno: esta nota sí aumenta con el ranking de los jugadores. El agente que usa el modelo juega, por ahora, igual que el heurístico.
 
 @RESUM_EN
-Pokémon Champions is a turn-based battle game with hidden information: no player knows the opponent's exact stats, items or moves. This project develops an agent that plays the official competitive singles format (BSS Reg M-D) on a local Pokémon Showdown server, explains every decision and will serve as a practice opponent. The first version is heuristic and uses its own damage estimator, which makes explicit assumptions about what is unknown about the opponent. Over 300 battles it wins 96% against a random player, 87% against a max-base-power player and 75% against poke-env's heuristic agent. All 26,962 public singles replays have also been downloaded to train models on games played by expert players.
+Pokémon Champions is a turn-based battle game with hidden information: no player knows the opponent's exact stats, items or moves. This project develops an agent that plays the official competitive singles format (BSS Reg M-D) on a local Pokémon Showdown server, explains every decision and will serve as a practice opponent. The first version is heuristic and uses its own damage estimator; over 300 battles it wins 94% against a random player, 89% against a max-base-power player and 75% against poke-env's heuristic agent. From the 26,962 public singles replays, a per-turn dataset was built and an XGBoost model was trained to estimate the probability of winning: on Reg M-D, unseen during training, it reaches an AUC of 0.787 and is well calibrated. The project shows that Lichess-style accuracy, applied as is, measures who wins rather than how well they play, and proposes comparing each decision with its alternatives through a one-turn simulator: this score does increase with player rating. The agent that uses the model currently plays as well as the heuristic one, not better.
 
 @COS
 # Introducció
@@ -31,10 +31,20 @@ Per a un jugador, això fa que sigui difícil aprendre del resultat: perdre un c
 
 Per a la recerca, Champions és un joc nou: les regles d'estadístiques són diferents de les dels jocs anteriors, els agents existents no el suporten directament i no hi ha resultats de referència publicats.
 
+## Estat de l'art
+Pokémon Showdown és la plataforma on s'han provat la majoria d'agents de Pokémon. Els treballs recents es poden agrupar en tres línies:
+- Agents amb models de llenguatge. PokéLLMon (Hu et al., 2024) descriu l'estat del combat en text perquè un model de llenguatge en triï l'acció. PokéChamp (Karten et al., 2025) combina un model de llenguatge amb una cerca minimax: el model proposa les accions pròpies, prediu les del rival i valora les posicions resultants, i arriba a nivell expert al ladder.
+- Aprenentatge per reforç fora de línia. Grigsby et al. (2025) entrenen transformadors amb repeticions públiques reconstruïdes des del punt de vista de cada jugador i arriben a nivell humà competitiu. Aquesta reconstrucció és el mateix problema que resol el lector de repeticions d'aquest treball.
+- Models de predicció entrenats amb repeticions. showdown-brain (Blueshadow0107, s. d.) entrena un model de gradient boosting (LightGBM) que estima torn a torn la probabilitat de guanyar, amb un AUC d'uns 0,72. FutureSightML (HotHams, s. d.) entrena models de predicció de combats amb un conjunt públic de repeticions molt gran; es va comprovar que no aporta partides d'individuals de Champions que no fossin ja al conjunt d'aquest treball.
+
+Fora de Pokémon, Lichess avalua les partides d'escacs amb una «precisió» de 0 a 100 que surt de quant fa baixar cada jugada la probabilitat de guanyar segons el seu motor (Lichess, s. d.). És la idea de les explicacions d'aquest treball, però no es pot copiar directament: a escacs cada jugada és d'un sol jugador i no hi ha atzar, i a Pokémon els dos jugadors trien alhora i hi ha atzar a cada torn (secció 7.6).
+
+Cap d'aquests treballs no fa servir Champions, que té regles d'estadístiques pròpies. La contribució d'aquest TFG és un model de probabilitat de guanyar calibrat per a Champions, una manera de puntuar les decisions que s'ha validat amb el rànquing dels jugadors i un agent que l'aprofita.
+
 ## Proposta
 Aquest TFG proposa un agent que juga el format oficial de Champions sobre Pokémon Showdown i que explica cada decisió, pensat com a rival de pràctica per a jugadors que volen millorar i com a entorn de referència per comparar mètodes. El treball té dues línies que es complementen:
 - Un agent que pren decisions amb informació parcial i en justifica cada una (fet en una primera versió heurística).
-- Un conjunt de dades de partides de jugadors experts, a partir de les repeticions públiques, per entrenar i avaluar models d'aprenentatge que millorin aquest agent (en curs).
+- Un conjunt de dades de partides reals, a partir de les repeticions públiques, i un model entrenat amb aquestes partides que estima la probabilitat de guanyar a cada torn. El model serveix per puntuar les decisions d'un jugador comparant-les amb les alternatives i per millorar l'agent.
 
 L'abast s'ha acotat a Pokémon Champions. L'avantprojecte inicial plantejava també un agent per a League of Legends, que es va descartar a la primera reunió per centrar l'esforç en un sol joc.
 
@@ -42,7 +52,7 @@ L'abast s'ha acotat a Pokémon Champions. L'avantprojecte inicial plantejava tam
 Els usuaris previstos són jugadors de Champions de nivell principiant i intermedi (un rànquing aproximat entre 1.000 i 1.400 punts al ladder de Showdown) que juguen el format d'individuals i volen millorar, i estudiants i investigadors en IA per a jocs que necessiten un entorn de proves i resultats de referència per a Champions. L'agent s'utilitza des d'un servidor de Showdown: el jugador el repta com faria amb qualsevol altre usuari i, en acabar, pot revisar el raonament de cada torn.
 
 ## Paraules clau
-Pokémon Champions, Pokémon Showdown, intel·ligència artificial per a jocs, presa de decisions amb informació oculta, agent heurístic, aprenentatge per imitació, conjunt de dades de repeticions, poke-env.
+Pokémon Champions, Pokémon Showdown, intel·ligència artificial per a jocs, presa de decisions amb informació oculta, agent heurístic, conjunt de dades de repeticions, poke-env, XGBoost, probabilitat de guanyar, precisió de les decisions.
 
 ## Estructura del document
 El capítol 2 descriu els objectius. El capítol 3 presenta la planificació i els riscos. Els capítols 4, 5 i 6 recullen els requisits, el disseny i la implementació. El capítol 7 explica l'avaluació feta fins ara i la prevista. Els capítols 8 a 11 tracten els costos, la legislació, les implicacions ètiques i la valoració. Al final hi ha la bibliografia i quatre annexos: posada en marxa, estructura del repositori, exemple de traça i equips de prova. Les parts que encara no estan fetes s'indiquen com a previstes.
@@ -83,8 +93,8 @@ La Taula 1 mostra la planificació acordada amb el director, per mesos, des de n
 [TAULA Planificació del projecte per mesos (diagrama de Gantt)]
 | Objectiu | Nov | Des | Gen | Feb | Mar | Abr | Mai | Jun
 | Guardar traces i repeticions | #OK |  |  |  |  |  |  |
-| Guardar dades de combats PRO |  | # |  |  |  |  |  |
-| Definir el model a entrenar |  | # | # |  |  |  |  |
+| Guardar dades de combats PRO |  | #OK |  |  |  |  |  |
+| Definir el model a entrenar |  | #OK | #OK |  |  |  |  |
 | Entrenament |  |  |  | # |  |  |  |
 | Avaluació |  |  |  |  | # |  |  |
 | Backend |  |  |  |  |  | # |  |
@@ -92,7 +102,7 @@ La Taula 1 mostra la planificació acordada amb el director, per mesos, des de n
 | Documentació |  |  |  |  |  |  | # |
 | Presentació |  |  |  |  |  |  |  | #
 
-Abans de novembre es van fer l'avantprojecte, la prova de concepte i el Product Vision Board. La memòria s'escriu al llarg de tot el projecte; el mes de maig es reserva per tancar-la.
+Abans de novembre es van fer l'avantprojecte, la prova de concepte i el Product Vision Board. A mitjan desembre ja hi havia el conjunt de dades, el model de probabilitat de guanyar i la seva avaluació, que el pla situava entre desembre i febrer; l'entrenament de models més complexos i l'avaluació amb jugadors continuen al calendari previst. La memòria s'escriu al llarg de tot el projecte; el mes de maig es reserva per tancar-la.
 
 ## Riscos
 A la reunió de l'1 de desembre de 2026 es van identificar els riscos de la Taula 2, amb l'acció acordada per reduir cada un.
@@ -106,13 +116,19 @@ A la reunió de l'1 de desembre de 2026 es van identificar els riscos de la Taul
 | Els usuaris no poden accedir al bot | No es pot fer l'estudi amb usuaris | Provar un accés remot abans de l'estudi
 | Canvi de regulació durant el projecte | Les dades i els resultats deixen de correspondre al format vigent | Fixar la versió del simulador i avaluar sempre sobre la mateixa regulació (Reg M-D)
 
-El 2 de desembre va entrar la Reg M-D i la Reg M-C, que era el format de la prova de concepte, va deixar de jugar-se. El 6 de desembre el treball es va passar a M-D (secció 6.8). La regulació següent arribarà el 3 de març de 2027, durant l'avaluació, però el servidor local continua jugant M-D mentre se'n mantingui fixada la versió.
+El 2 de desembre va entrar la Reg M-D i la Reg M-C, que era el format de la prova de concepte, va deixar de jugar-se. El 6 de desembre el treball es va passar a M-D (secció 6.15). La regulació següent arribarà el 3 de març de 2027, durant l'avaluació, però el servidor local continua jugant M-D mentre se'n mantingui fixada la versió.
+
+A 17 de desembre, dos riscos s'han reduït. El del model: el model de probabilitat de guanyar funciona i millora les referències (secció 7.5). El del maquinari: XGBoost s'entrena en uns 3 minuts amb el processador, sense GPU. El de la qualitat de les dades s'ha mesurat: el 85% de les partides de M-C tenen algun bot, però entrenar amb totes les partides dona un model tan bo com fer-ho només amb les de persones (secció 7.5).
 
 ## Seguiment
 - Octubre de 2026: avantprojecte, prova de concepte i primers resultats.
 - Novembre de 2026: tres iteracions del Product Vision Board amb el director; publicació del codi amb llicència MIT.
 - 1 de desembre de 2026: reunió de planificació; s'acorden el pla de la Taula 1, l'abast i els riscos de la Taula 2. Descàrrega de les repeticions d'individuals.
 - 6 de desembre de 2026: canvi a la Reg M-D, revisió de l'agent i primeres proves automàtiques.
+- Desembre de 2026: resposta del director a l'informe de seguiment. Recomana començar els models com més aviat millor amb un model clàssic com XGBoost de línia de base, i suggereix quatre referències (secció 1.3).
+- 10 de desembre de 2026: lector de repeticions, conjunt de dades per torns i model de probabilitat de guanyar.
+- 16 de desembre de 2026: precisió a l'estil de Lichess, simulador d'un torn, precisió comparant amb les alternatives i agent que fa servir el model.
+- 17 de desembre de 2026: model del rival a partir de les repeticions i megaevolució de l'agent.
 
 # Requisits del projecte
 ## Glossari
@@ -131,30 +147,35 @@ El 2 de desembre va entrar la Reg M-D i la Reg M-C, que era el format de la prov
 | Log | Seqüència de missatges del protocol de Showdown que descriu el combat
 | Traça | Fitxer de l'agent amb les alternatives valorades a cada torn i el motiu de la tria
 | PRO | Partida jugada per jugadors humans amb rànquing alt dins del seu format
+| Win% | Probabilitat de guanyar d'un jugador en un moment de la partida, segons el model
+| Precisió | Nota de 0 a 100 d'una partida, segons quanta Win% s'ha perdut amb les decisions
+| AUC | Àrea sota la corba ROC: probabilitat que el model doni més Win% al jugador que acaba guanyant; 0,5 és l'atzar
+| Calibratge | Propietat d'un model en què les probabilitats coincideixen amb les freqüències: dels torns amb un 70%, se'n guanya el 70%
 
 ## Regles de negoci
 - Els combats segueixen les regles del format: nivell 50, una còpia de cada Pokémon (Species Clause) i un objecte de cada tipus (Item Clause).
 - La Reg M-D és la Reg M-C sense la llista de prohibicions: afegeix 24 Pokémon (entre d'altres Heatran, Latias, Latios, Regieleki, Dondozo i Zangoose) i 12 objectes (entre d'altres Choice Band, Choice Specs, Assault Vest, Weakness Policy, Toxic Orb i les megapedres de Heatran, Latias, Latios i Tatsugiri). Tot el que era legal a M-C ho continua sent.
 - Les estadístiques es calculen amb la fórmula de Champions, que fa servir punts d'estadística en lloc dels valors individuals i d'esforç dels jocs anteriors (Equació 1).
 - L'agent només coneix del rival el que és públic: espècie, tipus, vida en percentatge, estat, millores d'estadístiques i els moviments, objectes i habilitats ja revelats.
-- Una partida es considera PRO si els dos jugadors són humans (cap nom de compte conté "bot") i el rànquing és dels més alts del seu format; el llindar es fixa per format perquè cada ladder té una escala diferent.
+- Un compte es considera bot si el nom conté "bot" o si comença 12 partides o més en una hora. Les partides amb bots no s'eliminen, es marquen: per al model de probabilitat de guanyar no empitjoren el resultat (secció 7.5).
 
 ## Requisits funcionals
 [TAULA Requisits funcionals i estat]
 | Id | Requisit | Estat
 | RF1 | Jugar combats complets del format BSS Reg M-D a Pokémon Showdown | Fet
 | RF2 | Triar 3 de 6 Pokémon a la previsualització d'equips | Fet
-| RF3 | Triar a cada torn un moviment, un canvi o la megaevolució | Parcial: no megaevoluciona mai
+| RF3 | Triar a cada torn un moviment, un canvi o la megaevolució | Fet
 | RF4 | Justificar cada decisió amb les alternatives valorades | Fet (consola i traça)
 | RF5 | Desar la repetició i la traça de cada combat | Fet
 | RF6 | Avaluar l'agent contra agents de referència amb intervals de confiança | Fet
 | RF7 | Permetre que una persona hi jugui des del navegador | Fet (en local)
 | RF8 | Construir un índex de les repeticions públiques de Champions | Fet
-| RF9 | Descarregar les repeticions d'individuals i classificar-les per rànquing i bots | Descàrrega feta (M-D, M-C, M-B); classificació prevista
-| RF10 | Extreure de cada repetició els equips, les accions i el resultat | Previst
-| RF11 | Entrenar un model a partir de les partides PRO | Previst
-| RF12 | Mostrar explicacions entenedores per a jugadors | Previst
+| RF9 | Descarregar les repeticions d'individuals i classificar-les per rànquing i bots | Fet (bots marcats pel nom i pel ritme de joc)
+| RF10 | Extreure de cada repetició els equips, les accions i el resultat | Fet (estat a cada torn)
+| RF11 | Entrenar un model a partir de les partides PRO | Fet (probabilitat de guanyar, amb totes les partides)
+| RF12 | Mostrar explicacions entenedores per a jugadors | Parcial (anàlisi d'una partida per consola)
 | RF13 | Accés remot perquè jugadors externs hi juguin | Previst
+| RF14 | Puntuar les decisions d'una partida i dir-ne les més costoses | Fet (per consola)
 
 ## Casos d'ús
 [TAULA Casos d'ús]
@@ -163,7 +184,8 @@ El 2 de desembre va entrar la Reg M-D i la Reg M-C, que era el format de la prov
 | CU2 Revisar les decisions | Jugador | Consulta, durant o després del combat, el raonament de cada torn
 | CU3 Avaluar l'agent | Investigador | Executa un torneig contra agents de referència i obté la taxa de victòries amb l'IC del 95%
 | CU4 Construir el conjunt de dades | Investigador | Indexa i descarrega les repeticions públiques; el procés es pot aturar i reprendre
-| CU5 Entrenar i comparar models | Investigador | Entrena un model amb les partides PRO i el compara amb l'agent heurístic (previst)
+| CU5 Entrenar i comparar models | Investigador | Construeix el conjunt de dades, entrena el model i l'avalua contra les referències
+| CU6 Analitzar una partida | Jugador | Indica una repetició i rep la probabilitat de guanyar a cada torn i les decisions que li han costat més
 
 ## Requisits no funcionals
 - RNF1 Temps de resposta: l'agent ha de decidir cada torn en menys d'un segon, molt per sota del temporitzador de Showdown. Actualment 300 combats es juguen en uns 23 s en total.
@@ -176,7 +198,7 @@ El 2 de desembre va entrar la Reg M-D i la Reg M-C, que era el format de la prov
 
 # Disseny
 ## Arquitectura
-L'arquitectura és la de la Figura 2. Tot s'executa en un ordinador local: un servidor de Pokémon Showdown amb el mòdul de Champions, el client web oficial servit en local i l'agent en Python, que s'hi connecta per WebSocket mitjançant poke-env. Un script exporta les dades del mòdul de Champions a un fitxer JSON que llegeix l'estimador de dany. El descarregador de repeticions és independent i escriu el conjunt de dades al disc.
+L'arquitectura és la de la Figura 2. Tot s'executa en un ordinador local: un servidor de Pokémon Showdown amb el mòdul de Champions, el client web oficial servit en local i l'agent en Python, que s'hi connecta per WebSocket mitjançant poke-env. Un script exporta les dades del mòdul de Champions a un fitxer JSON que llegeix l'estimador de dany. El descarregador de repeticions és independent i escriu el conjunt de dades al disc. La part d'aprenentatge (carpeta aprenentatge/) llegeix aquestes repeticions, en construeix el conjunt de dades per torns i entrena el model de probabilitat de guanyar, que fan servir l'anàlisi de partides i l'agent amb el model.
 [FIG fig_arquitectura.png | Arquitectura del sistema | 15.5]
 Es va triar un servidor local en lloc del servidor oficial per tres motius: permet jugar milers de combats sense límits de ritme, evita dependre de la disponibilitat d'un servei extern (durant la prova de concepte el client oficial retornava l'error 522) i no altera el ladder oficial amb partides de bots.
 
@@ -197,6 +219,12 @@ No hi ha base de dades: tota la informació es desa en fitxers de text estructur
 | aprenentatge/dades/index/<format>.jsonl | JSON Lines | Una línia per repetició pública: id, data, jugadors i rànquing
 | aprenentatge/dades/replays/<format>.jsonl.gz | JSON Lines comprimit | Repetició completa amb el log del combat
 | aprenentatge/dades/replays/<format>.done.txt | Text | Identificadors ja descarregats, per reprendre el procés
+| aprenentatge/dades/dataset/*.parquet | Parquet | Torns, partides i conjunts revelats, amb els noms pseudonimitzats
+| aprenentatge/models/victoria.json | JSON (XGBoost) | Model de probabilitat de guanyar; es regenera en uns 3 minuts
+| agent/data/us_rival.json | JSON | Freqüències de moviments, habilitats i megues per espècie (dades agregades)
+| results/model_victoria, precisio, qualitat | JSON, Markdown i PNG | Mètriques del model i de la precisió, sense dades de jugadors
+
+Ni les dades de partides ni el model no es pugen al repositori: les primeres contenen noms d'usuari i el segon es pot regenerar. Sí que s'hi pugen els resultats, que són agregats.
 
 Les repeticions es desen comprimides en blocs gzip complets de 200 en 200. Si el procés s'atura a mitges, el fitxer continua sent llegible i el fitxer done.txt indica on continuar.
 
@@ -208,13 +236,19 @@ Es descarreguen els tres formats d'individuals: BSS Reg M-D, que és el format d
 ## Interfície d'usuari
 Actualment la interfície és el client web oficial de Showdown, servit en local, i la consola de l'agent, que mostra a cada torn les tres millors alternatives, la puntuació i el motiu. Per a la versió final (abril i maig de 2027) es preveu un backend que exposi l'agent i un frontend amb les explicacions pensades per al jugador, no per al desenvolupador.
 
-## Disseny previst del model d'aprenentatge
-Segons la planificació, al desembre i al gener s'ha de decidir quin model s'entrenarà. Les opcions que es valoraran són:
-- Clonatge de comportament: una xarxa que, donat l'estat del combat des del punt de vista d'un jugador, prediu l'acció que hi faria un jugador PRO.
-- Model de valor: una xarxa que estima la probabilitat de guanyar des d'una posició i que es pot combinar amb la cerca o amb l'heurística actual.
-- Model del rival: probabilitats dels conjunts de moviments, objectes i punts de cada espècie, apreses de les repeticions, per substituir el supòsit fix de l'estimador.
-- Aprenentatge per reforç fora de línia a partir de les repeticions, en la línia de Grigsby et al. (2025).
-Els criteris de selecció són: que es pugui entrenar amb el maquinari disponible, que aprofiti les dades disponibles i que en permeti explicar les decisions. El maquinari és un portàtil amb un processador Ryzen AI 9 HX 370, una GPU integrada (Radeon 890M) i 32 GB de RAM compartida; segons la documentació d'AMD, ROCm a Windows no admet entrenar amb aquesta GPU, de manera que cal preveure entrenar amb el processador o amb un entorn Linux. Un requisit previ comú és reconstruir, a partir del log, què veia cada jugador a cada torn, perquè les repeticions mostren la partida des del punt de vista d'un espectador.
+## Disseny del model d'aprenentatge
+Es van valorar quatre opcions: clonatge de comportament (predir l'acció d'un jugador expert), un model de valor (estimar la probabilitat de guanyar des d'una posició), un model del rival (què porta cada espècie) i aprenentatge per reforç fora de línia, en la línia de Grigsby et al. (2025). Per recomanació del director es va començar per un model clàssic, XGBoost (Chen i Guestrin, 2016), com a línia de base. Es va triar el model de valor per tres motius:
+- S'entrena en minuts amb el processador, que és el que permet el maquinari disponible (un portàtil amb una GPU integrada que ROCm a Windows no admet per entrenar).
+- Cada torn té una etiqueta clara: qui acaba guanyant la partida.
+- Serveix per a les dues parts del producte: per explicar si una decisió era bona i perquè l'agent jugui millor.
+
+El disseny segueix aquestes decisions:
+- Punt de vista. Cada torn es descriu des d'un jugador («jo» i «rival») i apareix dues vegades, una des de cada costat. Així el model no pot aprendre que ser el jugador 1 dona avantatge, i la Win% dels dos jugadors suma 100.
+- Partició per dates. Les partides d'entrenament són anteriors a les de validació, i aquestes a les de prova (M-D, el format vigent). Els torns d'una mateixa partida no es reparteixen mai entre particions, perquè s'assemblen massa i inflarien el resultat.
+- Restriccions monòtones. El model només pot fer pujar la Win% quan augmenten la vida pròpia o els Pokémon vius propis, i baixar-la quan augmenten els del rival. Sense aquesta restricció, petites irregularitats del model feien que l'agent preferís no fer mal (secció 6.14).
+- Mètriques. AUC, log-loss, Brier i l'error de calibratge (ECE), amb intervals de confiança per remostreig de partides senceres, i comparació amb dues referències: dir sempre el 50% i una regla que suma la diferència de Pokémon vius i de vida.
+
+Per puntuar decisions, el model es combina amb un simulador d'un torn: per a cada acció possible del jugador i del rival, el simulador calcula com quedaria la partida i el model en dona la Win%. El valor d'una opció és la Win% esperada contra el que és probable que faci el rival. El model del rival no és un model après, sinó una taula de freqüències comptades a les repeticions.
 
 # Implementació
 ## Tecnologies
@@ -225,6 +259,7 @@ Els criteris de selecció són: que es pugui entrenar amb el maquinari disponibl
 | Llenguatge de l'agent | Python 3.15 | Ecosistema d'IA i biblioteca poke-env
 | Connexió amb Showdown | poke-env 0.16.1 | Gestiona el protocol i l'estat del combat
 | Client web | pokemon-showdown-client (commit 702e90d) | Jugar contra l'agent des del navegador
+| Dades i models | pandas 3.0.6, pyarrow 26.0.1, scikit-learn 1.9.1, SciPy 1.18.1 i XGBoost 3.4.1 | Conjunt de dades en Parquet, model de probabilitat de guanyar i programació lineal del simulador
 | Figures | matplotlib | Gràfics de la memòria a partir dels fitxers de resultats
 | Control de versions | Git i GitHub | Historial i publicació amb llicència MIT
 
@@ -243,7 +278,7 @@ Al dany base s'hi apliquen els modificadors: la mitjana del factor aleatori (0,9
 
 Per als moviments del rival que encara no s'han vist, l'estimador afegeix un moviment hipotètic de 90 de potència de cada tipus del Pokémon: no haver vist un moviment no vol dir que no el tingui.
 
-L'habilitat del rival tampoc no se sap fins que es revela. Si el dany depèn d'una habilitat (una immunitat, Guts, Toxic Boost o Multiscale), l'estimador pondera l'efecte amb la probabilitat que el rival la tingui, suposant que totes les habilitats possibles de l'espècie són igual de probables. Per exemple, Heatran pot tenir Flash Fire o Flame Body: un atac de Foc hi fa la meitat del dany que faria si se sabés que no és immune. El dany calculat és, doncs, una esperança, i aquesta distribució uniforme és la peça que ha de substituir el model del rival entrenat amb dades.
+L'habilitat del rival tampoc no se sap fins que es revela. Si el dany depèn d'una habilitat (una immunitat, Guts, Toxic Boost o Multiscale), l'estimador pondera l'efecte amb la probabilitat que el rival la tingui, suposant que totes les habilitats possibles de l'espècie són igual de probables. Per exemple, Heatran pot tenir Flash Fire o Flame Body: un atac de Foc hi fa la meitat del dany que faria si se sabés que no és immune. El dany calculat és, doncs, una esperança. Inicialment es suposava que totes les habilitats possibles eren igual de probables; ara s'agafen les freqüències de la taula d'ús de la secció 6.13 (per exemple, el 99,9% dels Garchomp revelats tenen Rough Skin).
 
 Amb la Reg M-D es van afegir els objectes i les habilitats que hi tornen i que canvien el dany directament: Choice Band, Choice Specs i Assault Vest (×1,5 a l'estadística), Air Balloon (immunitat a Terra), Facade (×2 amb un estat alterat), Toxic Boost (×2 a Champions), Guts, Transistor, Dragon's Maw, Fire Mane, Dragonize, Mega Sol i Eelevate, i les habilitats que ignoren les del defensor (Mold Breaker, Teravolt i Turboblaze). Cada regla reprodueix la implementació de Showdown i té una prova automàtica (secció 7.3).
 
@@ -256,7 +291,7 @@ Els canvis només es consideren si el Pokémon actual cauria abans d'actuar o si
 [EQ s = 0,5 · (o − i) − 0,15 − [i ≥ 0,9 · h] | 4]
 El terme 0,15 representa el cost de perdre el torn en el canvi, i l'últim terme penalitza entrar un Pokémon que no sobreviuria.
 
-A la previsualització, l'agent calcula per a cada Pokémon propi la mitjana de l'avantatge (dany que fa menys dany que rep) contra els sis del rival, i tria els tres millors.
+A la previsualització, l'agent calcula per a cada Pokémon propi la mitjana de l'avantatge (dany que fa menys dany que rep) contra els sis del rival, i tria els tres millors. Si un Pokémon porta la seva megapedra, també es puntua en forma mega, amb les estadístiques exactes de la forma base més la diferència d'estadístiques base de la mega. Només un Pokémon per combat pot megaevolucionar, de manera que la puntuació mega només compta per al primer que es tria. Abans l'agent puntuava només la forma base i no triava mai els Pokémon amb megapedra.
 
 ## Traces i explicacions
 Cada decisió es desa amb el context del torn, les cinc millors alternatives, la seva puntuació i un motiu en text (per exemple, "treu ~79% (rival a 61%), debilita, precisió 80%"). Aquestes traces són la base de les explicacions per als jugadors i també una font de dades per analitzar els errors de l'agent.
@@ -268,6 +303,51 @@ El client web oficial redirigeix les connexions locals a un servidor extern que 
 El script aprenentatge/descarregar_replays.py fa servir l'API pública de repeticions de Showdown. La cerca retorna les repeticions d'un format de 51 en 51, de la més nova a la més antiga, i accepta un paràmetre before amb una data. L'índex es construeix recorrent les pàgines cap enrere amb aquest paràmetre. Com que before és exclusiu i diverses repeticions poden tenir el mateix segon, cada pàgina es demana amb la data de la més antiga més un segon i s'eliminen els duplicats.
 
 Les peticions passen per un limitador global de ritme compartit entre fils (3 per segon com a màxim) i, si el servidor respon amb un error temporal (429 o 5xx), es reintenten amb una espera que es duplica a cada intent. El procés es pot aturar en qualsevol moment: en reprendre'l, l'índex només demana les repeticions noves i la descàrrega salta les que ja figuren a done.txt.
+
+## Lector de repeticions
+Les repeticions mostren el combat com el veu un espectador. El lector (aprenentatge/parser.py) segueix els missatges del protocol i en reconstrueix l'estat: per a cada Pokémon, l'espècie i la forma, la vida, l'estat, les millores i el que s'ha revelat (moviments, objecte i habilitat); per a cada costat, les condicions com Stealth Rock o Reflect, i per al combat, el clima i el terreny. Al final de cada torn en desa una fotografia amb l'acció de cada jugador i els esdeveniments d'atzar del torn: cops crítics, atacs fallats, paràlisi, son, congelació i efectes secundaris.
+
+Hi ha casos que demanen atenció: els sobrenoms, les megaevolucions, els canvis forçats (U-turn o Roar), Baton Pass, la Il·lusió de Zoroark i les partides que s'acaben per abandonament o per temps. Per detectar errors es fa servir una comprovació de coherència: si una partida acaba normalment, al perdedor no li pot quedar cap Pokémon viu. Amb les correccions, les partides que no la compleixen han passat de 136 a 6 de 26.962 (0,02%), i aquestes 6 es descarten. El lector llegeix totes les repeticions en uns 15 segons i té 17 proves automàtiques.
+
+## Conjunt de dades per torns
+El conjunt de dades (aprenentatge/construir_dataset.py) conté les partides de tres contra tres que tenen guanyador i són coherents: 26.546 partides i 261.454 torns, repartits com mostra la taula següent. La mediana és de 9 torns per partida.
+[TAULA Particions del conjunt de dades]
+| Partició | Partides | Torns | Contingut
+| Entrenament | 22.998 | 225.763 | M-B i M-C fins al 29-11-2026
+| Validació | 2.931 | 29.896 | M-C a partir del 29-11-2026, per triar els ajustos del model
+| Prova | 617 | 5.795 | M-D, el format vigent, que el model no veu fins al final
+
+Cada torn es converteix en 114 característiques (aprenentatge/caracteristiques.py): la vida total i els Pokémon vius de cada costat i la seva diferència, les millores, els estats, les condicions de costat, el clima, les estadístiques base i l'eficàcia dels tipus dels Pokémon en combat l'un contra l'altre. Els noms d'usuari se substitueixen per un pseudònim calculat amb HMAC-SHA256 i una clau que només és a l'ordinador de l'autor, i el xat de les partides no es desa.
+
+Un compte es marca com a bot si el nom conté "bot" o si comença 12 partides o més en una hora. Amb aquest criteri, 99 comptes juguen a ritme de bot, 80 dels quals no ho diuen al nom, i el 85% de les partides de M-C tenen algun bot.
+
+## Model de probabilitat de guanyar
+El model (aprenentatge/entrenar_victoria.py) és un XGBoost de classificació binària: per a cada torn i punt de vista, estima la probabilitat que aquell jugador guanyi la partida. La profunditat dels arbres (8) es va triar per la log-loss de validació, amb parada anticipada. Les restriccions monòtones s'apliquen a la vida i als Pokémon vius de cada costat. S'entrena en uns 3 minuts amb el processador.
+
+## Precisió a l'estil de Lichess
+Lichess converteix l'avaluació del seu motor en una probabilitat de guanyar (W, de 0 a 100) i puntua cada jugada segons quant la fa baixar. Amb les mateixes fórmules, comprovades al codi font de Lichess, la precisió d'una decisió és:
+[EQ a = 103,1668 · e^(−0,04354 · (W_abans − W_després)) − 3,1669 | 5]
+La precisió de la partida combina la mitjana ponderada per la volatilitat de la Win% i la mitjana harmònica de les precisions de cada decisió. A Pokémon, W surt del model de la secció anterior, i es marquen els torns en què hi ha hagut mala sort per poder-los excloure.
+
+## Simulador d'un torn i valor de cada opció
+El simulador (aprenentatge/simulador.py) parteix de l'estat del lector i aplica una acció de cada jugador: ordena les accions per prioritat i velocitat, calcula el dany esperat amb l'estimador de l'agent i té en compte les probabilitats de fallar, de no poder actuar per son, paràlisi o congelació, de fallar una protecció consecutiva (1/3) i els empats de velocitat. Cada branca acaba en un estat, que es puntua amb el model. Així s'obté una matriu amb la Win% de cada parell «la meva acció × la del rival».
+
+Com que els dos jugadors trien alhora, no hi ha una única resposta del rival. Se suposa que el rival juga una barreja: el 75% segons l'equilibri de Nash de la matriu, calculat amb programació lineal com a joc de suma zero, i el 25% a l'atzar entre les seves opcions. El valor d'una opció és la Win% esperada contra aquesta barreja. El simulador només fa servir el que el jugador sabia en aquell torn: tot el seu equip i, del rival, el que s'havia revelat fins llavors.
+
+La precisió que compara amb les alternatives aplica l'Equació 5 a la diferència entre el valor de la millor opció i el de l'opció triada, en lloc de la diferència entre abans i després del torn. Així la sort i la decisió del rival ja no hi compten. També es mesura quantes vegades el jugador tria l'opció de més valor.
+
+## Model del rival
+Les repeticions revelen 146.064 conjunts, és a dir, el que es va veure de cada Pokémon en una partida: moviments, objecte, habilitat i si va megaevolucionar. La taula d'ús (aprenentatge/us_rival.py) compta aquestes dades a les partides d'entrenament per a les 213 espècies amb 20 conjunts o més, i les desa a agent/data/us_rival.json. Per a cada espècie dona:
+- La probabilitat de cada moviment. Com que d'un Pokémon només se'n veuen els moviments que fa servir, es calcula com min(1, 4 · n_m / n), on n_m és el nombre de vegades que s'ha vist el moviment i n el total de moviments revelats de l'espècie.
+- La probabilitat de cada habilitat, suavitzada amb un recompte previ igual per a totes les habilitats possibles.
+- La probabilitat de megaevolucionar i en quina forma (per exemple, Charizard-Mega-Y).
+
+L'estimador i el simulador la fan servir de tres maneres: l'estimador pondera les habilitats desconegudes amb aquestes probabilitats, el simulador dona al rival els moviments que porta almenys el 20% de les vegades en lloc d'un moviment hipotètic de 90 de potència, i suposa que megaevolucionarà si ho fa almenys la meitat de les vegades. Hi ha dues limitacions: les habilitats que s'anuncien soles en entrar al combat es revelen més sovint que les altres, i els punts d'estadística no es veuen mai, de manera que el supòsit de punts de l'estimador es manté.
+
+## Agent amb el model
+L'agent amb el model (agent/valor.py) calcula el valor de cada opció amb el simulador. El primer intent triava sempre l'opció de més valor i perdia el 95% dels combats contra l'agent heurístic. El problema era que jugava massa a la defensiva: en un sol combat, un Rotom-Wash va fer servir Protect en 54 de 133 decisions. Es va corregir en dos passos:
+- Les restriccions monòtones del model, que van fer passar l'agent del 7% al 38% de victòries contra l'heurístic.
+- Seguir la decisió de l'agent heurístic tret que el model vegi una opció que valgui almenys 15 punts de Win% més. El marge es va triar entre 2, 4, 8 i 15 punts amb 60 combats per valor.
 
 ## Problemes trobats
 [TAULA Problemes tècnics trobats i solució]
@@ -284,17 +364,22 @@ Les peticions passen per un limitador global de ritme compartit entre fils (3 pe
 | Resultats sobreescrits | Una prova curta escrivia al mateix fitxer | Tornar a executar el torneig complet; ara cada regulació desa a la seva carpeta
 | El servidor deixà d'arrencar | En recompilar-se cridava node i el Node portable no era al PATH | Afegir-lo al PATH a l'script d'arrencada
 | La regulació del treball (M-C) va deixar de jugar-se | Entrada de la Reg M-D el 2-12-2026 | Etiquetar la versió que funcionava, actualitzar Showdown, tornar a exportar les dades i passar el format a un sol fitxer de configuració
-| L'agent no megaevoluciona mai | La previsualització puntua la forma base i no tria els Pokémon amb megapedra | Detectat en revisar 2.602 decisions de les traces; correcció prevista
+| L'agent no megaevoluciona mai | La previsualització puntua la forma base i no tria els Pokémon amb megapedra | Puntuar també la forma mega; ara megaevoluciona en 100 de 300 combats del torneig
 | L'agent veia el rival megaevolucionat amb la forma base | poke-env no actualitza l'espècie del rival i té habilitats de megues diferents de les de Champions | Seguir la forma amb els missatges del protocol i el dex de Champions
 | Amenaces mal estimades a M-D | Pokémon i objectes nous: Zangoose amb Toxic Orb, Air Balloon, Flash Fire no revelat | Noves regles a l'estimador, cada una amb una prova automàtica
-| Supòsit del pitjor cas incoherent | Un rival cremat que podia tenir Guts es valorava com si en tingués | Ponderar tots els efectes d'habilitats desconegudes amb la mateixa probabilitat uniforme
+| Supòsit del pitjor cas incoherent | Un rival cremat que podia tenir Guts es valorava com si en tingués | Ponderar els efectes d'habilitats desconegudes amb la seva probabilitat (ara, la de la taula d'ús)
+| El lector de repeticions donava partides incoherents | Sobrenoms, Il·lusió, Baton Pass i canvis forçats mal seguits | Comprovació de coherència amb el resultat i proves de cada cas: de 136 a 6 partides incoherents
+| Les versions noves de pandas i scikit-learn no carregaven | El Control intel·ligent d'aplicacions de Windows bloqueja les seves DLL | Fixar versions anteriors que sí que carreguen, sense desactivar la protecció
+| La mesura de la precisió anava tres vegades més lenta | Cada procés feia servir tots els fils d'XGBoost i competien entre ells | Un fil d'XGBoost per procés
+| L'agent amb el model jugava a la defensiva | El model no era monòton i el rival s'estimava amb el pitjor cas | Model monòton i un marge de 15 punts sobre l'heurístic
+| Dos torneigs alhora no es podien jugar | Els rivals feien servir el mateix nom d'usuari | El nom del rival inclou l'agent
 
 # Avaluació
 ## Disseny de les proves
 L'agent s'avalua amb un torneig contra tres agents de referència de poke-env: un que tria accions a l'atzar, un que tria sempre el moviment de més potència i un agent heurístic que té en compte tipus, canvis i millores (SimpleHeuristicsPlayer). Contra cada rival es juguen 50 combats amb cada equip, intercanviant-los, per evitar que el resultat depengui d'un emparellament concret. Els dos equips de prova (annex D) són legals a BSS Reg M-C i a M-D.
 
 La taxa de victòries s'acompanya d'un interval de confiança del 95% de Wilson (Wilson, 1927), adequat per a proporcions properes a 0 o a 1. Amb n combats, p̂ la proporció de victòries i z = 1,96:
-[EQ (p̂ + z²/2n ± z · √(p̂(1 − p̂)/n + z²/4n²)) / (1 + z²/n) | 5]
+[EQ (p̂ + z²/2n ± z · √(p̂(1 − p̂)/n + z²/4n²)) / (1 + z²/n) | 6]
 
 ## Resultats
 [TAULA Resultats del torneig de la prova de concepte a la Reg M-C (100 combats per rival)]
@@ -305,13 +390,13 @@ La taxa de victòries s'acompanya d'un interval de confiança del 95% de Wilson 
 [FIG fig_resultats_torneig.png | Taxa de victòries de la prova de concepte (Reg M-C) amb l'interval de confiança del 95% | 14]
 A la Reg M-C l'agent supera els tres rivals amb significació estadística (Figura 5): el límit inferior de l'interval és superior al 50% en tots tres casos. Contra el rival més fort, però, la taxa va variar entre execucions: 76%, 75% i 64% en tres torneigs de 100 combats. La diferència entre el 64% i el 76% és més gran del que fa esperar l'interval d'una sola execució, i indica que cal una avaluació més rigorosa abans de comparar versions de l'agent (més combats, més equips i diverses execucions).
 
-Després del canvi a la Reg M-D es va repetir el torneig tres vegades: abans de les correccions de la revisió, amb les primeres correccions i amb la versió final de l'estimador (Taula 10).
+Després del canvi a la Reg M-D es va repetir el torneig quatre vegades: abans de les correccions de la revisió, amb les primeres correccions, amb la versió final de l'estimador i, el 17 de desembre, amb la megaevolució i la taula d'ús del rival (Taula 11).
 [TAULA Resultats del torneig a la Reg M-D (100 combats per rival i execució)]
-| Rival | Execució 1 | Execució 2 | Execució 3 (versió final) | IC 95% de l'execució 3
-| Aleatori | 97% | 97% | 96% | 90%–98%
-| Màxima potència | 88% | 89% | 87% | 79%–92%
-| Heurístic de poke-env | 75% | 73% | 75% | 66%–82%
-Els resultats són estables entre execucions i no hi ha hagut cap error de l'agent en 900 combats. Les correccions no es noten en aquest torneig perquè els equips de prova no inclouen els Pokémon nous de M-D (Zangoose, Heatran...): es comproven amb les proves automàtiques de la secció 7.3. Els rivals de referència de poke-env decideixen amb les dades de moviments de la generació 9 i no amb les de Champions, cosa que s'ha de tenir en compte com a amenaça a la validesa de la comparació.
+| Rival | Execució 1 | Execució 2 | Execució 3 | Execució 4 (megues) | IC 95% de l'execució 4
+| Aleatori | 97% | 97% | 96% | 94% | 88%–97%
+| Màxima potència | 88% | 89% | 87% | 89% | 81%–94%
+| Heurístic de poke-env | 75% | 73% | 75% | 75% | 66%–82%
+Els resultats són estables entre execucions i no hi ha hagut cap error de l'agent en 1.200 combats. La megaevolució no canvia el resultat contra aquests rivals, tot i que ara l'agent megaevoluciona en 100 dels 300 combats (el Gyarados de l'equip B; l'equip A porta Charizardite Y, però contra l'equip B la previsualització no tria Charizard ni en forma mega). Les correccions no es noten en aquest torneig perquè els equips de prova no inclouen els Pokémon nous de M-D (Zangoose, Heatran...): es comproven amb les proves automàtiques de la secció 7.3. Els rivals de referència de poke-env decideixen amb les dades de moviments de la generació 9 i no amb les de Champions, cosa que s'ha de tenir en compte com a amenaça a la validesa de la comparació.
 
 ## Proves funcionals
 [TAULA Proves funcionals realitzades]
@@ -319,8 +404,10 @@ Els resultats són estables entre execucions i no hi ha hagut cap error de l'age
 | Combat narrat contra el bot heurístic (3_demo_consola.bat) | RF1, RF4, RF5 | Correcte a M-C i a M-D, repetició desada
 | Combat d'una persona contra l'agent des del navegador | RF7 | Correcte; el client local ofereix el format M-D
 | Torneigs de 300 combats (un a M-C i tres a M-D) | RF2, RF6, RNF1, RNF2 | Correcte: 0 errors de l'agent
-| Megaevolució de l'agent | RF3 | Incorrecte: 0 de 2.602 decisions inclouen la mega
-| 23 proves automàtiques de l'estimador (agent/test_estimator.py) | RF3, RF4 | Correcte: comproven les ràtios exactes de cada regla nova
+| Megaevolució de l'agent | RF3 | Correcte: abans no ho feia mai (0 de 2.602 decisions); ara megaevoluciona en 100 de 300 combats
+| Lector de repeticions sobre les 26.962 partides | RF10 | Correcte: 6 partides incoherents (0,02%), descartades
+| Anàlisi d'una partida (analitzar_partida) | RF12, RF14 | Correcte: Win% a cada torn i decisions més costoses
+| 84 proves automàtiques (estimador, megues, taula d'ús, lector, característiques, precisió i simulador) | RF3, RF4, RF10, RF11 | Correcte: totes passen
 | Índex de BSS Reg M-C, M-B i M-D | RF8 | Correcte: M-C tancat amb 19.575 repeticions (9-9 a 7-12-2026)
 | Descàrrega completa d'individuals | RF9 | Correcte: 26.962 repeticions a 9-12-2026; cada una hi és una sola vegada, amb log i del format correcte
 | Reprendre la descàrrega després d'aturar-la | RF9, RNF5 | Correcte: continua des de done.txt
@@ -334,18 +421,57 @@ Se n'extreuen tres conclusions. Primera, el format de dobles té molt més volum
 
 S'han descarregat totes les repeticions d'individuals: 26.962 partides a 9 de desembre (622 de Reg M-D, 19.575 de Reg M-C i 6.765 de Reg M-B), que ocupen uns 17 MB comprimides, menys d'1 kB per partida. El conjunt de M-C ja és tancat, perquè la regulació ha acabat. El de M-D va créixer unes 140 partides al dia els primers dies, però des del 6 de desembre en són unes 45 i amb rànquings baixos (màxim 1.363), perquè el ladder encara és jove: el gruix de les dades d'entrenament seran les partides de M-C i M-B, i les de M-D serviran sobretot per avaluar sobre el format vigent. Tot i que dobles té unes dotze vegades més partides, el treball se centra en individuals, que és el format de l'agent.
 
-La revisió de les dades va mostrar que la detecció de bots pel nom es queda curta. Tres comptes sense "bot" al nom juguen entre 21 i 28 partides per hora i apareixen en el 31% de les partides de M-C; a M-D, comptant-ne un altre del mateix tipus, la proporció de partides amb algun bot passa del 30% al 51%. Per tant, el classificador de partides PRO haurà de detectar els bots també pel comportament (partides per hora, rivals repetits), i les xifres "sense bots" de la Figura 6 són una cota superior.
+La revisió de les dades va mostrar que la detecció de bots pel nom es queda curta. Tres comptes sense "bot" al nom juguen entre 21 i 28 partides per hora i apareixen en el 31% de les partides de M-C; a M-D, comptant-ne un altre del mateix tipus, la proporció de partides amb algun bot passa del 30% al 51%. Per això els bots es detecten també pel ritme de joc (secció 6.9), i les xifres "sense bots" de la Figura 6, que només fan servir el nom, són una cota superior. Amb el ritme, la proporció de partides amb algun bot és del 49% a M-B, del 85% a M-C i del 47% a M-D.
+
+## Model de probabilitat de guanyar
+La taula següent compara el model amb les referències a les 617 partides de M-D, que el model no ha vist mai. Els intervals de confiança es calculen per remostreig de partides senceres, perquè els torns d'una mateixa partida no són independents.
+[TAULA Model de probabilitat de guanyar a la prova (Reg M-D, 5.795 torns)]
+| Model | AUC (IC 95%) | Log-loss (IC 95%) | Brier | ECE
+| Sempre 50% | 0,500 | 0,693 | 0,250 | 0,056
+| Regla: diferència de vius i de vida | 0,733 (0,699–0,763) | 0,600 (0,579–0,622) | 0,207 | 0,043
+| Regressió logística | 0,760 (0,731–0,787) | 0,575 (0,553–0,601) | 0,197 | 0,046
+| XGBoost | 0,787 (0,759–0,811) | 0,548 (0,525–0,577) | 0,187 | 0,040
+XGBoost millora la regla amb significació estadística: l'interval de la diferència d'AUC va de +0,030 a +0,077. La regla ja és una referència exigent, perquè la vida i els Pokémon vius expliquen la major part del resultat, i el model encara n'aprofita les altres característiques. Com era d'esperar, el model encerta més com més avança la partida: l'AUC passa de 0,56 al primer torn, quan encara no ha passat res, a 0,87 a partir del novè.
+
+Per a les explicacions, però, el que importa més és el calibratge: si el model diu 70%, el jugador ha de guanyar aproximadament el 70% de les vegades. La Figura 7 mostra que és així a M-D, amb un error de calibratge (ECE) de 0,040.
+[FIG fig_calibracio.png | Calibratge del model a la prova (Reg M-D): probabilitat prevista i freqüència real de victòria | 11]
+**Experiment dels bots.** El director va preguntar si calia separar els bots, si al cap i a la fi també són rivals. Per respondre-ho es va entrenar el mateix model amb quatre conjunts: totes les partides, només les que no tenen bots, una mostra de la mateixa mida a l'atzar i un màxim de 50 partides per compte. El millor és entrenar amb totes (AUC 0,787), fins i tot per predir les partides entre persones (0,781, davant de 0,774 entrenant només amb persones). Amb la mateixa quantitat de partides, les de persones donen una mica més, però la diferència és dins del soroll. Per a aquest model, doncs, els bots no són un problema; es mantenen marcats perquè sí que ho poden ser en un model que imiti les decisions dels jugadors.
+
+**Experiment del rànquing.** Afegir el rànquing dels dos jugadors només fa pujar l'AUC de 0,787 a 0,797. Ajuda sobretot al primer torn (de 0,56 a 0,65), quan encara no hi ha cap altra informació. El model final no el fa servir, perquè l'agent no el coneix quan juga.
+
+## Precisió de les decisions
+Si una manera de puntuar les decisions mesura com de bé es juga, els jugadors amb més rànquing hi han de treure més nota, i no només perquè guanyen més. Per comprovar-ho es van puntuar les 3.504 partides de validació i de prova i es va ajustar una regressió de la nota de cada jugador amb el seu rànquing, el del rival i si ha guanyat. La Figura 8 en mostra el resultat per franges, separant guanyadors i perdedors.
+[FIG fig_precisio_rating.png | Nota de les decisions segons el rànquing del jugador: precisió de Lichess (esquerra) i proporció de decisions que són la millor opció (dreta) | 15.5]
+La precisió copiada de Lichess (gràfic de l'esquerra) puja amb el rànquing de 70,9 a 75,6 punts, però només perquè els bons jugadors guanyen més: el guanyador sempre en treu uns 25 punts més que el perdedor, i dins de cada grup la nota gairebé no canvia (entre els perdedors fins i tot baixa una mica). Amb el resultat i el rival fixats, el rànquing hi té un efecte nul: −0,24 ± 0,21 punts per cada 100 de rànquing, i +0,00 ± 0,58 entre persones. La causa és que a Pokémon el canvi de Win% d'un torn barreja la decisió pròpia, la del rival i la sort, i no es pot atribuir a cap dels dos jugadors.
+
+Comparant amb les alternatives (gràfic de la dreta), en canvi, la diferència entre guanyadors i perdedors és petita, d'uns 4 punts, i la nota sí que puja amb el rànquing, sobretot entre els perdedors. La taula següent resumeix la diferència.
+[TAULA Efecte del rànquing i del resultat sobre la nota de les decisions (regressió, IC 95%)]
+| Mètrica | +100 de rànquing propi | Guanyar la partida
+| Precisió de Lichess | −0,24 ± 0,21 | +25,0
+| Precisió comparant amb les alternatives | +0,43 ± 0,20 | +0,5 ± 0,5
+| % de decisions que són la millor opció | +1,2 ± 0,4 | +4 ± 1
+| % de decisions que són la millor opció (només persones) | +1,7 ± 1,1 | +6 ± 2
+Els jugadors trien l'opció de més valor el 61% de les vegades i perden de mitjana 2,7 punts de Win% per decisió. Amb el resultat fixat, cada 100 punts de rànquing fan triar la millor opció un 1,2% més sovint, i guanyar la partida només suma mig punt de precisió, quan amb la versió de Lichess en sumava 25. Amb la taula d'ús del rival (secció 6.13), l'efecte entre persones és una mica menor que amb el supòsit anterior del pitjor cas (+1,7 en lloc de +2,6), però continua sent positiu.
+Hi ha un matís: els bots treuen més nota que les persones (90,9 punts de precisió davant de 87,4). Probablement és perquè molts bots ataquen amb el moviment que fa més dany, que és el que el simulador sol preferir. Per això el resultat es dona també només amb persones.
+
+## Agent amb el model
+La Figura 9 compara l'agent heurístic i l'agent amb el model a M-D, tots dos amb la versió final: megaevolució i taula d'ús del rival.
+[FIG fig_torneig_md.png | Victòries de l'agent heurístic i de l'agent amb el model a la Reg M-D (versió del 17-12-2026) | 15]
+Contra els tres rivals de poke-env, els dos agents queden igual (95%, 87% i 77% l'agent amb el model, i 94%, 89% i 75% l'heurístic). Contra l'agent heurístic, l'agent amb el model en guanya el 46% (IC 95%: 37–56%). Per interpretar-ho cal la referència de l'heurístic contra si mateix amb els mateixos equips, que és del 53%: els dos equips no estan equilibrats, i qui porta l'equip A guanya entre el 60% i el 66% dels combats. La diferència és dins del soroll, com ho era abans de la taula d'ús (57% davant de 54%). L'agent amb el model ha megaevolucionat en 128 dels 400 combats.
+
+Per tant, de moment el model serveix per jutjar les decisions, però encara no per prendre-les millor: l'agent amb el model juga igual que l'heurístic, no millor. Les causes més probables són que el simulador només mira un torn endavant, de manera que no veu el valor de preparar el torn següent (millorar estadístiques o posar Stealth Rock), i que els punts d'estadística del rival es continuen suposant amb el pitjor cas.
 
 ## Avaluació prevista
 - Banc de proves reproduïble: més combats per rival, 4–6 equips del metajoc i diverses execucions per mesurar la variància.
 - Error de l'estimador de dany: comparar el dany previst amb el dany real que apareix als logs.
-- Model del rival: precisió en la predicció de moviments i objectes en partides no utilitzades per entrenar.
-- Model entrenat: taxa de victòries contra l'agent heurístic i els agents de referència.
+- Model del rival: precisió en la predicció de moviments i megues en partides no utilitzades per entrenar.
+- Agent amb el model: cerca de més d'un torn i torneigs més llargs contra l'agent heurístic.
+- Explicacions: comprovar que la nota de les decisions és entenedora per als jugadors, no només que es correlaciona amb el rànquing.
 - Explicacions: prova amb 3–5 jugadors i, més endavant, un estudi amb 10–20 jugadors que mesuri l'ús, la retenció i l'evolució del rànquing.
 
 # Avaluació de costos
 ## Esforç i durada
-El projecte va de setembre de 2026 a juny de 2027. La Taula 12 en mostra l'esforç estimat per fases. Cal ajustar-lo als crèdits del TFG i al full de despeses facilitat pel director.
+El projecte va de setembre de 2026 a juny de 2027. La Taula 15 en mostra l'esforç estimat per fases. Cal ajustar-lo als crèdits del TFG i al full de despeses facilitat pel director.
 [TAULA Estimació de l'esforç per fases]
 | Fase | Període | Hores
 | Avantprojecte, prova de concepte i Vision Board | Set.–nov. 2026 | 40
@@ -375,8 +501,8 @@ Les repeticions públiques contenen els noms d'usuari dels jugadors, el seu ràn
 Les mesures aplicades i previstes són:
 - Minimització: només es desen els camps necessaris per al treball (identificador, data, jugadors, rànquing i log).
 - Finalitat: les dades s'usen només per a recerca dins del TFG i no es publiquen al repositori, que les exclou explícitament.
-- Pseudonimització: abans d'entrenar o de publicar cap resultat, els noms d'usuari se substituiran per un identificador derivat amb una funció resum amb clau secreta.
-- Els resultats publicats seran agregats i no permetran identificar cap jugador.
+- Pseudonimització: al conjunt de dades per torns, els noms d'usuari s'han substituït per un identificador calculat amb HMAC-SHA256 i una clau secreta que no surt de l'ordinador de l'autor. El xat de les partides no es desa.
+- Els resultats publicats són agregats i no permeten identificar cap jugador: la taula d'ús del rival només conté recomptes per espècie.
 - Si es fa l'estudi amb usuaris, es demanarà el consentiment informat i només es recolliran les dades necessàries.
 
 ## Propietat intel·lectual i termes d'ús
@@ -393,18 +519,24 @@ Pokémon és una marca registrada de Nintendo, Creatures Inc. i GAME FREAK. El r
 L'eina és gratuïta, funciona en un ordinador personal i el codi és obert. Les explicacions es redactaran en un llenguatge entenedor i en més d'una llengua, perquè siguin útils a jugadors de qualsevol nivell.
 
 ## Implicacions mediambientals
-L'agent heurístic té un consum negligible: 300 combats es juguen en menys d'un minut. L'impacte principal serà l'entrenament de models, que es farà en un sol ordinador local i amb models de mida petita. La descàrrega de dades és d'uns pocs gigabytes i es fa una sola vegada. Es mesurarà el temps d'entrenament per estimar-ne el consum.
+L'agent heurístic té un consum negligible: 300 combats es juguen en menys d'un minut. L'impacte principal és l'entrenament i l'avaluació de models, que es fan en un sol ordinador local i amb models petits: el model de probabilitat de guanyar s'entrena en uns 3 minuts amb el processador, i jutjar les 59.000 decisions de les partides de validació i prova en triga uns 15 amb 12 processos. Les repeticions descarregades ocupen uns 17 MB comprimides.
 
 # Valoració
 [Pendent: valoració personal de l'autor al final del projecte. Ha de ser reflexiva i referir-se als resultats obtinguts i al grau de compliment dels objectius del capítol 2.]
+
+Estat al 17 de desembre de 2026: s'han fet abans del previst les tasques de dades i de definició del model, i bona part de l'entrenament. El model de probabilitat de guanyar és fiable a M-D, i la manera de puntuar les decisions comparant amb les alternatives és la primera que s'ha validat amb el rànquing dels jugadors. El resultat més útil, però, ha estat negatiu: la precisió de Lichess copiada tal qual mesura qui guanya, no com es juga. L'agent amb el model encara no guanya clarament l'agent heurístic. Queden pendents les explicacions per als jugadors, la prova amb 3–5 jugadors i el producte (backend i frontend).
 
 Estat al 6 de desembre de 2026: s'han complert els objectius de la primera fase. Hi ha un agent que juga el format oficial vigent (Reg M-D) i en justifica les decisions, un sistema d'avaluació amb intervals de confiança, proves automàtiques de l'estimador i un conjunt de dades amb totes les repeticions públiques d'individuals. La dificultat principal ha estat la informació oculta: la calculadora de dany disponible suposava conèixer el rival, i ha calgut dissenyar un estimador propi. El canvi de regulació a mig projecte ha obligat a fixar les versions de cada eina per poder reproduir els resultats.
 
 # Recursos utilitzats
 ## Bibliografia
+[REF] Blueshadow0107. (s. d.). showdown-brain [Programari]. https://github.com/Blueshadow0107/showdown-brain
+[REF] Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (pp. 785–794). https://doi.org/10.1145/2939672.2939785
 [REF] Grigsby, J., Xie, Y., Sasek, J., Zheng, S., & Zhu, Y. (2025). Human-level competitive Pokémon via scalable offline reinforcement learning with transformers. arXiv. https://arxiv.org/abs/2504.04395
+[REF] HotHams. (s. d.). FutureSightML [Programari]. https://github.com/HotHams/FutureSightML
 [REF] Hu, S., Huang, T., & Liu, L. (2024). PokéLLMon: A human-parity agent for Pokémon battles with large language models. arXiv. https://arxiv.org/abs/2402.01118
-[REF] Karten, S., Nguyen, A. L., & Jin, C. (2025). PokéChamp: An expert-level minimax language agent. arXiv. https://arxiv.org/abs/2503.04094
+[REF] Karten, S., Nguyen, A. L., & Jin, C. (2025). PokéChamp: An expert-level minimax language agent. In Proceedings of the 42nd International Conference on Machine Learning (PMLR 267). https://proceedings.mlr.press/v267/karten25a.html
+[REF] Lichess. (s. d.). Accuracy. https://lichess.org/page/accuracy
 [REF] Llei orgànica 3/2018, de 5 de desembre, de protecció de dades personals i garantia dels drets digitals. Boletín Oficial del Estado, 294, 6 de desembre de 2018.
 [REF] Pichler, R. (2016). Strategize: Product strategy and product roadmap practices for the digital age. Pichler Consulting.
 [REF] Reglament (UE) 2016/679 del Parlament Europeu i del Consell, de 27 d'abril de 2016, relatiu a la protecció de les persones físiques pel que fa al tractament de dades personals i a la lliure circulació d'aquestes dades. Diari Oficial de la Unió Europea, L 119, 1–88.
@@ -413,7 +545,7 @@ Estat al 6 de desembre de 2026: s'han complert els objectius de la primera fase.
 [REF] Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association, 22(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953
 
 ## Programari
-- Pokémon Showdown (servidor i client), Node.js 22.11.0, Python 3.15, poke-env 0.16.1, matplotlib, Git i GitHub, Microsoft Word.
+- Pokémon Showdown (servidor i client), Node.js 22.11.0, Python 3.15, poke-env 0.16.1, pandas, pyarrow, scikit-learn, SciPy, XGBoost, matplotlib, Git i GitHub, Microsoft Word.
 
 ## Maquinari
 - Portàtil amb Windows 11, processador AMD Ryzen AI 9 HX 370 amb GPU integrada Radeon 890M i 32 GB de RAM compartida.
@@ -427,18 +559,23 @@ Requisits: Windows 10 o 11, Python 3 i Git. El repositori no inclou el simulador
 4. Arrencar el servidor amb 1_servidor.bat i esperar el missatge "Worker 1 now listening on 0.0.0.0:8000".
 5. Executar 3_demo_consola.bat per veure un combat narrat, o 2_jugar_contra_agent.bat per jugar-hi des del navegador.
 6. Torneig: .venv\Scripts\python.exe -m agent.tournament --battles 50 (desa a results\regmd).
-7. Proves: .venv\Scripts\python.exe -m unittest agent.test_estimator -v
-8. Conjunt de dades: .venv\Scripts\python.exe aprenentatge\descarregar_replays.py all
-9. Per reproduir la prova de concepte a la Reg M-C: git checkout v0.1-regmc i git -C showdown checkout cbdc851.
+7. Proves: .venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador
+8. Conjunt de dades: .venv\Scripts\python.exe aprenentatge\descarregar_replays.py all i, després, .venv\Scripts\python.exe -m aprenentatge.construir_dataset
+9. Model de probabilitat de guanyar: .venv\Scripts\python.exe -m aprenentatge.entrenar_victoria (uns 3 minuts)
+10. Precisió de les decisions: python -m aprenentatge.precisio (a l'estil de Lichess) i python -m aprenentatge.qualitat (comparant amb les alternatives)
+11. Analitzar una partida: python -m aprenentatge.analitzar_partida <identificador de la repetició>
+12. Taula d'ús del rival: python -m aprenentatge.us_rival
+13. Torneig de l'agent amb el model: python -m agent.tournament --agent valor --battles 50 (desa a results\regmd_valor)
+14. Per reproduir la prova de concepte a la Reg M-C: git checkout v0.1-regmc i git -C showdown checkout cbdc851.
 
 ## Annex B. Estructura del repositori
 [TAULA Estructura del repositori]
 | Ruta | Contingut
-| agent/ | Agent heurístic, estimador de dany, dades de Champions, configuració del format, torneig, demos i proves
-| aprenentatge/ | Descarregador de repeticions; les dades (dades/) no es versionen
+| agent/ | Agent heurístic, agent amb el model, estimador de dany, model del rival, dades de Champions, configuració del format, torneig, demos i proves
+| aprenentatge/ | Descarregador i lector de repeticions, conjunt de dades, model de probabilitat de guanyar, precisió, simulador i anàlisi de partides; les dades (dades/) i els models (models/) no es versionen
 | tools/ | Exportació de dades del mòdul, validació d'equips i generació de jugar.html
 | teams/ | Equips de prova legals a BSS Reg M-C i M-D
-| results/ | Resultats del torneig (una carpeta per regulació)
+| results/ | Resultats dels torneigs, del model i de la precisió (una carpeta per experiment)
 | memoria/ | Memòria, figures i Product Vision Board
 | notes/ | Notes de treball de cada pas
 | 1_servidor.bat, 2_jugar_contra_agent.bat, 3_demo_consola.bat | Scripts d'arrencada

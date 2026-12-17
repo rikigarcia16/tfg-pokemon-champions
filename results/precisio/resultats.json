@@ -1,5 +1,5 @@
 {
-  "generat": "2026-12-16 19:24",
+  "generat": "2026-12-17 11:20",
   "particions": [
     "validacio",
     "prova"
@@ -231,6 +231,78 @@
       "precisio_sense_sort": 76.986,
       "errades_greus": 0.315,
       "guanya": 0.603
+    }
+  ],
+  "per_franja_i_resultat": [
+    {
+      "franja": "<1100",
+      "guanya": false,
+      "n": 623,
+      "mitjana": 62.0459,
+      "error_tipic": 0.4502
+    },
+    {
+      "franja": "<1100",
+      "guanya": true,
+      "n": 382,
+      "mitjana": 85.2222,
+      "error_tipic": 0.5495
+    },
+    {
+      "franja": "1100-1199",
+      "guanya": false,
+      "n": 846,
+      "mitjana": 61.4531,
+      "error_tipic": 0.3254
+    },
+    {
+      "franja": "1100-1199",
+      "guanya": true,
+      "n": 642,
+      "mitjana": 85.0619,
+      "error_tipic": 0.4038
+    },
+    {
+      "franja": "1200-1299",
+      "guanya": false,
+      "n": 848,
+      "mitjana": 60.1885,
+      "error_tipic": 0.3088
+    },
+    {
+      "franja": "1200-1299",
+      "guanya": true,
+      "n": 919,
+      "mitjana": 85.9078,
+      "error_tipic": 0.3323
+    },
+    {
+      "franja": "1300-1399",
+      "guanya": false,
+      "n": 859,
+      "mitjana": 59.7572,
+      "error_tipic": 0.3195
+    },
+    {
+      "franja": "1300-1399",
+      "guanya": true,
+      "n": 1104,
+      "mitjana": 85.5615,
+      "error_tipic": 0.2972
+    },
+    {
+      "franja": "≥1400",
+      "guanya": false,
+      "n": 248,
+      "mitjana": 59.347,
+      "error_tipic": 0.6012
+    },
+    {
+      "franja": "≥1400",
+      "guanya": true,
+      "n": 377,
+      "mitjana": 86.3494,
+      "error_tipic": 0.4712
     }
   ],
   "guanyador_vs_perdedor": [

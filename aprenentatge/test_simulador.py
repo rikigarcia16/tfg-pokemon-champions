@@ -136,6 +136,18 @@ class Actions(unittest.TestCase):
         b.sides["p1"].mega_used = True
         self.assertNotIn("earthquake + mega", [a.label for a in legal_actions(b, "p1")])
 
+    def test_usage_moves_for_opponent(self):
+        from agent import rival
+        if not rival.usage("gengar"):
+            self.skipTest("cal la taula: python -m aprenentatge.us_rival")
+        b = state([("Garchomp", ["earthquake"])], [("Gengar", ["thunderwave"])])
+        labels = [a.label for a in legal_actions(b, "p2", hypothetical_stab="usage")]
+        self.assertIn("thunderwave", labels)
+        self.assertIn("shadowball", labels)                  # el més probable de la taula
+        self.assertLessEqual(sum(not a.startswith("canvi") for a in labels), 4)
+        b = state([("Garchomp", ["earthquake"])], [("Charizard", [])])
+        self.assertIn("flamethrower + mega", [a.label for a in legal_actions(b, "p2", hypothetical_stab="usage")])
+
     def test_hypothetical_stab_for_opponent(self):
         b = state([("Garchomp", ["earthquake"])], [("Gengar", ["thunderwave"])])
         labels = [a.label for a in legal_actions(b, "p2", hypothetical_stab=True)]
@@ -206,13 +218,17 @@ class FromReplay(unittest.TestCase):
         cls.log = Basic.LOG
 
     def test_turn_states_know_own_moves(self):
-        from aprenentatge.qualitat import turn_states
+        from aprenentatge.qualitat import perspective, turn_states
         final, snaps = turn_states(self.log)
         self.assertEqual(len(snaps), len(final.rows))
-        # Al torn 1 el jugador ja sap que Charizard porta Flare Blitz (el fa servir al torn 2)
-        self.assertIn("flareblitz", snaps[0].sides["p1"].active.moves)
-        # i el Metagross del torn 1 sap que es megaevolucionarà
-        self.assertEqual(mega_form(snaps[0].sides["p2"].active), "Metagross-Mega")
+        p1, p2 = perspective(snaps[0], "p1"), perspective(snaps[0], "p2")
+        # Al torn 1, p1 ja sap que el seu Charizard porta Flare Blitz (el fa servir al torn 2),
+        # però p2 encara no ho sap
+        self.assertIn("flareblitz", p1.sides["p1"].active.moves)
+        self.assertNotIn("flareblitz", p2.sides["p1"].active.moves)
+        # p2 sap que el seu Metagross es megaevolucionarà; p1 no ho veu fins que passa
+        self.assertEqual(mega_form(p2.sides["p2"].active), "Metagross-Mega")
+        self.assertNotEqual(p1.sides["p2"].active.final_species, "Metagross-Mega")
         self.assertEqual(snaps[0].sides["p2"].active.hp, 1.0)    # còpia, no l'estat final
 
     def test_evaluate_game(self):

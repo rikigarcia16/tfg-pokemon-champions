@@ -1,0 +1,30 @@
+{
+  "generat": "2026-12-17",
+  "descripcio": "Agent heurístic contra si mateix, mateixos equips i sentits que el torneig de l'agent amb el model",
+  "files": [
+    {
+      "equip_agent": "equip_a",
+      "equip_rival": "equip_b",
+      "combats": 50,
+      "victories": 33
+    },
+    {
+      "equip_agent": "equip_b",
+      "equip_rival": "equip_a",
+      "combats": 50,
+      "victories": 20
+    }
+  ],
+  "resum": [
+    {
+      "rival": "AgentHeuristic",
+      "victories": 53,
+      "combats": 100,
+      "taxa": 0.53,
+      "ic95": [
+        0.4329,
+        0.6249
+      ]
+    }
+  ]
+}

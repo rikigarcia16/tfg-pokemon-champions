@@ -60,9 +60,10 @@ tria una altra). Desa les repeticions a `replays/` i la traça de cada decisió 
 Amb `--agent valor` juga l'agent que fa servir el model (vegeu més avall), desa a
 `results/regmd_valor/` i hi afegeix un quart rival: l'agent heurístic.
 
-Resultats a M-D (6-12-2026, versió final, 100 combats per rival): 96% contra l'aleatori,
-87% contra el de màxima potència i 75% contra el bot heurístic de poke-env, sense errors.
-En tres execucions el resultat ha estat estable (96–97%, 87–89% i 73–75%).
+Resultats a M-D (17-12-2026, amb megaevolució i taula d'ús del rival, 100 combats per rival):
+94% contra l'aleatori, 89% contra el de màxima potència i 75% contra el bot heurístic de
+poke-env, sense errors. En quatre execucions el resultat ha estat estable (94–97%, 87–89% i
+73–75%). L'agent megaevoluciona en 100 dels 300 combats (el Gyarados de l'equip B).
 
 ## Proves
 
@@ -70,7 +71,7 @@ En tres execucions el resultat ha estat estable (96–97%, 87–89% i 73–75%).
 .venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador -v
 ```
 
-78 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues), el lector de
+84 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús), el lector de
 repeticions (estat per torn, accions, Il·lusió, finals de partida), les característiques
 del model (simetria, velocitat efectiva, avantatge de tipus), la precisió i el simulador
 d'un torn (ordre, precisió, Protect, trampes, megues, joc de suma zero). No cal el servidor.
@@ -141,7 +142,7 @@ repeticions i l'estimador de dany de l'agent: per a cada parell "la meva opció 
 rival" calcula l'estat del torn següent i el puntua amb el model. La matriu es resol com
 un joc de suma zero, i el valor de cada opció és la seva Win% esperada contra el que
 s'espera del rival. `aprenentatge.qualitat` ho fa a cada decisió de les partides no vistes
-(unes 25 min amb 14 processos) i torna a validar la precisió amb el rànquing:
+(uns 15 min amb 12 processos; `--nomes-analisi` refà només l'anàlisi) i torna a validar la precisió amb el rànquing:
 [`results/qualitat/resultats.md`](results/qualitat/resultats.md).
 
 Resultat (3.501 partides, 59.039 decisions): ara **la mètrica mesura com es juga i no qui
@@ -154,11 +155,31 @@ lector de repeticions alimentat amb els missatges del servidor i hi afegeix el q
 seu equip. Fa el que diuen les regles de l'agent heurístic, llevat que el model hi vegi una
 opció que valgui 15 punts de Win% més.
 
-Resultat a M-D (16-12-2026, 100 combats per rival, sense errors): 99% contra l'aleatori,
-88% contra el de màxima potència, 74% contra el bot heurístic de poke-env i **57% contra
-l'agent heurístic** (IC 95% 47–66%; heurístic contra heurístic amb els mateixos equips:
-54%). És a dir, de moment juga com l'agent heurístic, no millor. Fer cas del model a totes
-les decisions el feia massa prudent: el 38% contra l'agent heurístic.
+Resultat a M-D (17-12-2026, amb megues i taula d'ús, 100 combats per rival, sense errors):
+95% contra l'aleatori, 87% contra el de màxima potència, 77% contra el bot heurístic de
+poke-env i **46% contra l'agent heurístic** (IC 95% 37–56%; heurístic contra heurístic amb
+els mateixos equips: 53%, a `results/regmd/mirall.json`). El 16-12, sense la taula, havia
+estat 57% contra 54%. És a dir, de moment juga com l'agent heurístic, no millor. Fer cas
+del model a totes les decisions el feia massa prudent: el 38% contra l'agent heurístic.
+
+Amb la taula d'ús, la precisió real (3.500 partides) dona: els jugadors trien la millor
+opció el 61% de les vegades, i cada 100 punts de rànquing ho fan un 1,2% més sovint (± 0,4;
+entre persones, +1,7% ± 1,1).
+
+## Què porta el rival (taula d'ús)
+
+```
+.venv\Scripts\python.exe -m aprenentatge.us_rival
+```
+
+Compta, per a cada espècie amb 20 conjunts revelats o més a les partides d'entrenament
+(213 espècies), la probabilitat de cada moviment, de cada habilitat i de megaevolucionar,
+i ho desa a `agent/data/us_rival.json` (dades agregades, sense jugadors; sí que es versiona).
+`--totes` fa servir també validació i prova (per a l'agent en directe, no per avaluar).
+L'estimador pondera les habilitats desconegudes amb aquesta taula i el simulador dona al
+rival els seus moviments probables (≥ 20%) i la mega si la fa almenys la meitat de les
+vegades. Els punts d'estadística no es veuen mai a les repeticions: el supòsit de 128 punts
+es manté.
 
 ## Estructura
 
@@ -176,6 +197,7 @@ les decisions el feia massa prudent: el 38% contra l'agent heurístic.
 | `agent/estimator.py` | Estimador de dany sota informació parcial |
 | `agent/heuristic.py` | Agent: team preview, puntuació de moviments i canvis, formes, traça |
 | `agent/valor.py` | Agent que fa servir el model: segueix l'estat amb el lector i tria amb el simulador |
+| `agent/rival.py`, `agent/data/us_rival.json` | Què porta cada espècie (moviments, habilitats, megues), comptat a les repeticions |
 | `agent/tournament.py` | Torneig reproduïble amb IC del 95% (Wilson) |
 | `agent/play_vs_human.py` | Demo contra un humà amb decisions narrades |
 | `agent/demo.py`, `agent/pilot.py` | Combat narrat contra el bot de poke-env i prova mínima amb jugadors aleatoris |
@@ -193,6 +215,7 @@ les decisions el feia massa prudent: el 38% contra l'agent heurístic.
 | `aprenentatge/test_precisio.py` | Proves de la precisió |
 | `aprenentatge/simulador.py` | Simulador d'un torn i valor de cada opció (joc de suma zero) |
 | `aprenentatge/qualitat.py` | Precisió real: cada decisió comparada amb les alternatives |
+| `aprenentatge/us_rival.py` | Construeix la taula d'ús del rival |
 | `aprenentatge/test_simulador.py` | Proves del simulador |
 | `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C) |
@@ -236,15 +259,13 @@ git -C showdown checkout cbdc851
 
 ## Limitacions conegudes (feina del TFG)
 
-- El rival s'estima amb un supòsit fix de punts i, si no se sap l'habilitat, amb una
-  probabilitat uniforme; no hi ha inferència amb dades d'ús. El supòsit de punts suma 128,
-  quan el màxim legal és 66: és el pitjor cas de cada estadística per separat, no un
-  repartiment possible.
+- Els punts d'estadística del rival es suposen fixos: el supòsit suma 128, quan el màxim
+  legal és 66; és el pitjor cas de cada estadística per separat, no un repartiment possible.
+  Les repeticions no els revelen mai. Les habilitats i els moviments sí que surten de la
+  taula d'ús, que sobrevalora les habilitats que s'anuncien soles.
 - El simulador mira un sol torn endavant i el rival s'hi estima amb el supòsit de punts de
   sobre (el pitjor cas): l'agent veu el rival més fort del que és, i per això fer cas del
   model a totes les decisions el fa massa prudent (canvia i fa Protect massa).
-- A la previsualització, l'agent puntua la forma base: no tria mai els Pokémon amb
-  megapedra i, per tant, no megaevoluciona.
 - No es modelen el bloqueig dels objectes Choice del rival, Weakness Policy, Unaware ni
   Slow Start. Choice Band, Choice Specs i Assault Vest del rival només es tenen en compte
   si s'han revelat.

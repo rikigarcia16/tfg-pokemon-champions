@@ -1,6 +1,6 @@
 | Rival | Victòries agent | Taxa | IC 95% |
 | --- | --- | --- | --- |
-| Aleatori | 99/100 | 99% | 95%–100% |
-| MaxPotencia | 88/100 | 88% | 80%–93% |
-| HeuristicPokeEnv | 74/100 | 74% | 65%–82% |
-| AgentHeuristic | 57/100 | 57% | 47%–66% |
+| Aleatori | 95/100 | 95% | 89%–98% |
+| MaxPotencia | 87/100 | 87% | 79%–92% |
+| HeuristicPokeEnv | 77/100 | 77% | 68%–84% |
+| AgentHeuristic | 46/100 | 46% | 37%–56% |

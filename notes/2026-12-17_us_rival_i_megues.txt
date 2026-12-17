@@ -1,0 +1,100 @@
+17-12-2026 · Taula d'ús del rival, megaevolució i memòria al dia
+
+OBJECTIU
+Tancar el punt 6 del pla: (1) saber què porta realment el rival en lloc del pitjor cas,
+(2) que l'agent megaevolucioni, i (3) posar la memòria al dia amb tot el de desembre.
+
+
+1. TAULA D'ÚS DEL RIVAL
+-----------------------
+Fitxers: aprenentatge/us_rival.py (construeix), agent/rival.py (consulta),
+agent/data/us_rival.json (162 kB, dades agregades: es versiona).
+
+  python -m aprenentatge.us_rival          (només partides d'entrenament)
+  python -m aprenentatge.us_rival --totes  (totes; per a l'agent en directe)
+
+- 124.632 conjunts revelats de les partides d'entrenament; 213 espècies amb 20 o més.
+- Moviments: d'un Pokémon només es veuen els que fa servir, així que
+  P(moviment) = min(1, 4 · vegades vist / moviments revelats de l'espècie).
+- Habilitats: freqüència suavitzada amb 10 recomptes previs per habilitat possible.
+  Biaix: les habilitats que s'anuncien soles (Intimidate, Drought...) es revelen més.
+- Megues: probabilitat de megaevolucionar i en quina forma (Charizard → Mega-Y).
+- Punts d'estadística i la majoria d'objectes: no es veuen mai → el supòsit de 128 punts
+  de l'estimador es manté.
+
+Comprovacions: Garchomp → Earthquake, Outrage, Stealth Rock, Rock Tomb; Rough Skin 99,9%.
+Metagross → Metagross-Mega. Kingambit → Defiant 84% (biaix de revelació).
+
+On es fa servir:
+- Estimador (View.chance): les habilitats desconegudes es ponderen amb la taula en lloc
+  d'una probabilitat uniforme.
+- Simulador: el rival té els moviments coneguts + els probables (P ≥ 0,2) en lloc del
+  moviment hipotètic de 90 de cada tipus; suposa la mega si P ≥ 0,5.
+- Precisió real (qualitat.py): ara el simulador fa servir de veritat el que el jugador
+  sabia en aquell torn (perspective()): el seu equip sencer i, del rival, el revelat fins
+  llavors. Abans, per error, el rival es veia amb els moviments de tota la partida.
+
+
+2. MEGAEVOLUCIÓ
+---------------
+Causa del 0 de 2.602: la previsualització puntuava només la forma base.
+- dex.mega_species(espècie, objecte): la mega que dona una pedra. Exigeix que la pedra
+  coincideixi (Leftovers no fa Garchomp-Mega) i resol formes amb nom propi
+  (Floette-Eternal → Floette-Mega, Meowstic → Meowstic-M-Mega). Comprovat amb els 90
+  parells espècie–pedra de les repeticions: 89 correctes. L'únic que no coincideix
+  (Slowbro-Galar amb Slowbronite) és una raresa d'una sola partida.
+- estimator.view_own_mega(mon): estadístiques exactes de la forma base + la diferència
+  d'estadístiques base de la mega; tipus i habilitat de la mega.
+- Previsualització: cada Pokémon es puntua en forma base i, si porta la pedra, en mega; es
+  trien els 3 millors amb com a molt una puntuació mega.
+- Resultat: megaevoluciona en 100 de 300 combats (el Gyarados de l'equip B). L'equip A
+  porta Charizardite Y, però contra l'equip B no tria Charizard.
+
+
+3. MESURES (amb el servidor local)
+----------------------------------
+Torneig de l'agent heurístic (300 combats): 94% / 89% / 75%   (abans 96 / 87 / 75)
+Torneig de l'agent amb el model (400):       95% / 87% / 77% / 46% contra l'heurístic
+  (IC 37–56%). Mega en 128 de 400 combats.
+Heurístic contra heurístic, mateixos equips (100): 53% → results/regmd/mirall.json
+  (equip A guanya el 60–66% dels combats: els equips no estan equilibrats).
+Abans de la taula: 57% contra 54%. Conclusió: l'agent amb el model continua igual que
+l'heurístic. La taula no l'ha fet millorar; la causa més probable ja no són les habilitats
+ni els moviments, sinó mirar un sol torn endavant i els punts del pitjor cas.
+
+Precisió real amb la taula (3.500 partides, 58.974 decisions):
+  tria la millor opció el 61% (abans 59%); pèrdua 2,7 punts (abans 3,0).
+  +100 de rànquing → +1,2% ± 0,4 de millors opcions (abans +1,5 ± 0,4)
+  entre persones   → +1,7% ± 1,1                    (abans +2,6 ± 1,1)
+  guanyar          → +0,5 ± 0,5 de precisió          (Lichess: +25)
+Continua validada, però entre persones l'efecte és una mica més feble. No he trobat per
+què; una hipòtesi és que el rival amb moviments reals fa menys pessimista el simulador i
+la diferència entre opcions es fa més petita.
+
+Problema trobat: dos torneigs alhora xocaven (els rivals feien servir el mateix nom).
+Ara el nom del rival inclou la inicial de l'agent (agent/tournament.py).
+
+
+4. MEMÒRIA
+----------
+memoria/font/memoria.txt → Memoria-TFG.docx/.pdf (45 pàgines, 12.964 paraules).
+- Resums CA/ES/EN amb el model i la precisió.
+- 1.3 Estat de l'art: PokéLLMon, PokéChamp, Grigsby et al., showdown-brain, FutureSightML
+  i Lichess.
+- Gantt (dades PRO i definir el model en verd), riscos, seguiment fins avui.
+- Requisits: RF3 fet, RF9–RF11 fets, RF12 parcial, RF14 i CU6 nous.
+- 5.5 Disseny del model; 6.8–6.14 lector, dataset, model, precisió de Lichess, simulador,
+  model del rival i agent amb el model; problemes nous.
+- 7.5–7.7 resultats amb les figures 7 (calibratge), 8 (precisió per rànquing) i 9
+  (torneig); taula de la quarta execució a M-D.
+- Protecció de dades (pseudonimització feta), mediambientals, annexos, bibliografia.
+Figures noves a memoria/font/figures.py: calibracio(), precisio(), torneig_md().
+precisio.py i qualitat.py desen ara la nota per franja i resultat (per a la figura 8).
+
+
+5. PENDENT
+----------
+- Agent amb el model: mirar dos torns endavant, o fer-lo servir només en els moments
+  clau (canvis, millores), i un torneig més llarg.
+- Explicacions per a jugadors i la prova amb 3–5 jugadors.
+- Decidir si la taula d'ús de l'agent en directe es construeix amb --totes.

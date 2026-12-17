@@ -59,7 +59,7 @@ async def play(baseline_name: str, our_team: str, their_team: str, n: int, run: 
     )
     rival_cls = HeuristicAgent if baseline_name == "AgentHeuristic" else BASELINES[baseline_name]
     rival = rival_cls(
-        AccountConfiguration(f"{baseline_name[:10]}{tag}", None),
+        AccountConfiguration(f"{baseline_name[:9]}{agent[0]}{tag}", None),  # un nom per agent: dos torneigs alhora no xoquen
         battle_format=fmt, team=TEAMS[their_team], max_concurrent_battles=10,
     )
     start = time.perf_counter()

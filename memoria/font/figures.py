@@ -240,6 +240,75 @@ def dataset():
     plt.close(fig)
 
 
+# ------------------------------------------------------------------ 7. Model de victòria: calibratge
+
+def calibracio():
+    """Calibratge del model a la prova (M-D): la figura la genera aprenentatge.entrenar_victoria."""
+    import shutil
+    shutil.copyfile(ROOT / "results" / "model_victoria" / "calibracio.png", OUT / "fig_calibracio.png")
+
+
+# ------------------------------------------------------------------ 8. Precisió: Lichess i real
+
+BANDS = ["<1100", "1100-1199", "1200-1299", "1300-1399", "≥1400"]
+
+
+def _band_lines(ax, rows, title, ylabel, scale=1.0):
+    for won, color, lab in ((True, ACCENT, "Guanyadors"), (False, QUIET, "Perdedors")):
+        pts = {r["franja"]: r for r in rows if r["guanya"] == won}
+        xs = [i for i, b in enumerate(BANDS) if b in pts]
+        ys = [pts[BANDS[i]]["mitjana"] * scale for i in xs]
+        es = [1.96 * (pts[BANDS[i]]["error_tipic"] or 0) * scale for i in xs]
+        ax.errorbar(xs, ys, yerr=es, marker="o", capsize=3, color=color, label=lab, linewidth=1.4)
+    ax.set_xticks(range(len(BANDS)), BANDS, fontsize=8.5)
+    ax.set_xlabel("Rànquing del jugador")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title, fontsize=11)
+
+
+def precisio():
+    lich = json.loads((ROOT / "results" / "precisio" / "resultats.json").read_text(encoding="utf-8"))
+    real = json.loads((ROOT / "results" / "qualitat" / "resultats.json").read_text(encoding="utf-8"))
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.5))
+    _band_lines(axes[0], lich["per_franja_i_resultat"], "Precisió a l'estil de Lichess", "Precisió (0–100)")
+    _band_lines(axes[1], real["per_franja_i_resultat"]["encerts"], "Comparant amb les alternatives",
+                "% de decisions que són la millor opció", scale=100)
+    axes[0].legend(frameon=False, fontsize=9)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig_precisio_rating.png")
+    plt.close(fig)
+
+
+# ------------------------------------------------------------------ 9. Torneig a M-D: agent heurístic i agent amb el model
+
+def torneig_md():
+    heur = {r["rival"]: r for r in json.loads((ROOT / "results" / "regmd" / "resultats.json").read_text(encoding="utf-8"))["resum"]}
+    val = {r["rival"]: r for r in json.loads((ROOT / "results" / "regmd_valor" / "resultats.json").read_text(encoding="utf-8"))["resum"]}
+    mirror = json.loads((ROOT / "results" / "regmd" / "mirall.json").read_text(encoding="utf-8"))["resum"][0]
+    heur[mirror["rival"]] = mirror   # heurístic contra si mateix
+    names = {"Aleatori": "Aleatori", "MaxPotencia": "Màxima potència", "HeuristicPokeEnv": "Heurístic de poke-env",
+             "AgentHeuristic": "Agent heurístic (aquest TFG)"}
+    rivals = [r for r in names if r in val]
+    fig, ax = plt.subplots(figsize=(7.5, 3.2))
+    for i, rv in enumerate(rivals):
+        for dy, data, color, lab in ((-0.15, heur, QUIET, "Agent heurístic"), (0.15, val, ACCENT, "Agent amb el model")):
+            if rv not in data:
+                continue
+            r = data[rv]
+            lo, hi = r["ic95"]
+            ax.plot([lo * 100, hi * 100], [i + dy, i + dy], color=color, linewidth=1.3)
+            ax.plot(r["taxa"] * 100, i + dy, "o", color=color, markersize=6, label=lab if i == 0 else None)
+            ax.text(hi * 100 + 1.2, i + dy, f"{r['taxa']:.0%}", va="center", fontsize=9)
+    ax.axvline(50, color=QUIET, linestyle=":", linewidth=1)
+    ax.set_yticks(range(len(rivals)), [names[r] for r in rivals])
+    ax.set_xlim(30, 108)
+    ax.set_xlabel("Percentatge de victòries (100 combats per rival, IC 95% de Wilson)")
+    ax.invert_yaxis()
+    ax.legend(frameon=False, fontsize=9, loc="upper left")
+    fig.savefig(OUT / "fig_torneig_md.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     vision_board()
     arquitectura()
@@ -247,4 +316,7 @@ if __name__ == "__main__":
     pipeline()
     resultats()
     dataset()
+    calibracio()
+    precisio()
+    torneig_md()
     print("figures a", OUT)

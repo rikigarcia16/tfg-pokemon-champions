@@ -1,0 +1,7287 @@
+{
+ "meta": {
+  "generat": "2026-12-17 11:13",
+  "particions": "entrenament",
+  "conjunts": 124632,
+  "especies": 213,
+  "min_conjunts": 20
+ },
+ "especies": {
+  "abomasnow": {
+   "especie": "Abomasnow",
+   "conjunts": 45,
+   "moviments": {
+    "blizzard": 0.8421,
+    "auroraveil": 0.6316,
+    "earthpower": 0.4211,
+    "protect": 0.3684,
+    "iceshard": 0.3158,
+    "leechseed": 0.3158,
+    "leafstorm": 0.2632,
+    "sheercold": 0.2632,
+    "energyball": 0.2105,
+    "earthquake": 0.1053,
+    "gigadrain": 0.1053,
+    "icehammer": 0.0526,
+    "iciclespear": 0.0526,
+    "stompingtantrum": 0.0526
+   },
+   "habilitats": {
+    "snowwarning": 0.9091,
+    "soundproof": 0.0909
+   },
+   "mega": 0.4889,
+   "formes_mega": {
+    "Abomasnow-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Abomasite": 0.8148,
+    "Leftovers": 0.1111,
+    "Sitrus Berry": 0.037,
+    "Light Clay": 0.037
+   }
+  },
+  "absol": {
+   "especie": "Absol",
+   "conjunts": 377,
+   "moviments": {
+    "shadowclaw": 1.0,
+    "closecombat": 0.6069,
+    "swordsdance": 0.6069,
+    "suckerpunch": 0.5724,
+    "nightslash": 0.3379,
+    "substitute": 0.1724,
+    "knockoff": 0.069,
+    "shadowsneak": 0.0552,
+    "psychocut": 0.0552,
+    "stoneedge": 0.0345,
+    "icebeam": 0.0276,
+    "rockslide": 0.0276,
+    "focusenergy": 0.0276,
+    "willowisp": 0.0207,
+    "calmmind": 0.0207,
+    "flamethrower": 0.0138
+   },
+   "habilitats": {
+    "pressure": 0.9333,
+    "superluck": 0.0256,
+    "justified": 0.041
+   },
+   "mega": 0.8462,
+   "formes_mega": {
+    "Absol-Mega-Z": 0.9373,
+    "Absol-Mega": 0.0627
+   },
+   "objectes_revelats": {
+    "Absolite Z": 0.9344,
+    "Absolite": 0.0625,
+    "Focus Sash": 0.0031
+   }
+  },
+  "aegislash": {
+   "especie": "Aegislash",
+   "conjunts": 895,
+   "moviments": {
+    "shadowsneak": 0.9546,
+    "poltergeist": 0.8847,
+    "kingsshield": 0.8172,
+    "swordsdance": 0.4796,
+    "shadowball": 0.2212,
+    "sacredsword": 0.2049,
+    "ironhead": 0.135,
+    "closecombat": 0.1281,
+    "flashcannon": 0.0675,
+    "substitute": 0.0349,
+    "steelbeam": 0.0303,
+    "shadowclaw": 0.0093,
+    "destinybond": 0.007,
+    "gyroball": 0.0047,
+    "headsmash": 0.0047,
+    "rockslide": 0.0047
+   },
+   "habilitats": {
+    "stancechange": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.6223,
+    "Life Orb": 0.1378,
+    "Focus Sash": 0.095,
+    "Air Balloon": 0.0641,
+    "Sitrus Berry": 0.0261,
+    "Spell Tag": 0.0214
+   }
+  },
+  "aerodactyl": {
+   "especie": "Aerodactyl",
+   "conjunts": 117,
+   "moviments": {
+    "rockslide": 0.7487,
+    "dualwingbeat": 0.6417,
+    "stealthrock": 0.4492,
+    "tailwind": 0.4278,
+    "earthquake": 0.4064,
+    "taunt": 0.2995,
+    "icefang": 0.2781,
+    "dragondance": 0.2353,
+    "rocktomb": 0.0856,
+    "stoneedge": 0.0856,
+    "ironhead": 0.0642,
+    "psychicfangs": 0.0428,
+    "fly": 0.0428,
+    "wideguard": 0.0428,
+    "protect": 0.0428,
+    "thunderfang": 0.0214
+   },
+   "habilitats": {
+    "rockhead": 0.0375,
+    "pressure": 0.1948,
+    "unnerve": 0.7678
+   },
+   "mega": 0.4444,
+   "formes_mega": {
+    "Aerodactyl-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Aerodactylite": 0.6753,
+    "Focus Sash": 0.2597,
+    "Life Orb": 0.0649
+   }
+  },
+  "aggron": {
+   "especie": "Aggron",
+   "conjunts": 144,
+   "moviments": {
+    "bodypress": 0.965,
+    "irondefense": 0.8249,
+    "heavyslam": 0.5292,
+    "earthquake": 0.2802,
+    "metalburst": 0.2335,
+    "stealthrock": 0.2023,
+    "avalanche": 0.1868,
+    "icepunch": 0.0934,
+    "thunderwave": 0.0778,
+    "headsmash": 0.0623,
+    "curse": 0.0467,
+    "roar": 0.0467,
+    "rockslide": 0.0467,
+    "sandstorm": 0.0467,
+    "rest": 0.0467,
+    "protect": 0.0311
+   },
+   "habilitats": {
+    "sturdy": 0.7222,
+    "rockhead": 0.1389,
+    "heavymetal": 0.1389
+   },
+   "mega": 0.7431,
+   "formes_mega": {
+    "Aggron-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Aggronite": 0.9304,
+    "Red Card": 0.0174,
+    "Rocky Helmet": 0.0174,
+    "Leftovers": 0.0087,
+    "Shuca Berry": 0.0087,
+    "Air Balloon": 0.0087
+   }
+  },
+  "alakazam": {
+   "especie": "Alakazam",
+   "conjunts": 115,
+   "moviments": {
+    "expandingforce": 0.8727,
+    "psychic": 0.6545,
+    "shadowball": 0.5576,
+    "dazzlinggleam": 0.3879,
+    "nastyplot": 0.2667,
+    "energyball": 0.2424,
+    "focusblast": 0.2424,
+    "psyshock": 0.1697,
+    "encore": 0.1455,
+    "grassknot": 0.0727,
+    "storedpower": 0.0727,
+    "taunt": 0.0485,
+    "calmmind": 0.0485,
+    "disable": 0.0485,
+    "thunderwave": 0.0485,
+    "foulplay": 0.0242
+   },
+   "habilitats": {
+    "synchronize": 0.3333,
+    "innerfocus": 0.3333,
+    "magicguard": 0.3333
+   },
+   "mega": 0.6522,
+   "formes_mega": {
+    "Alakazam-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Alakazite": 0.8523,
+    "Focus Sash": 0.125,
+    "Choice Scarf": 0.0114,
+    "Life Orb": 0.0114
+   }
+  },
+  "altaria": {
+   "especie": "Altaria",
+   "conjunts": 96,
+   "moviments": {
+    "dragondance": 0.6545,
+    "roost": 0.5576,
+    "doubleedge": 0.4848,
+    "bodyslam": 0.3879,
+    "cottonguard": 0.3636,
+    "hypervoice": 0.3636,
+    "earthquake": 0.3394,
+    "flamethrower": 0.1939,
+    "facade": 0.097,
+    "firespin": 0.097,
+    "fireblast": 0.0727,
+    "icebeam": 0.0727,
+    "dragonpulse": 0.0727,
+    "defog": 0.0485,
+    "alluringvoice": 0.0485,
+    "bravebird": 0.0242
+   },
+   "habilitats": {
+    "naturalcure": 0.098,
+    "cloudnine": 0.902
+   },
+   "mega": 0.8021,
+   "formes_mega": {
+    "Altaria-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Altarianite": 0.9872,
+    "Leftovers": 0.0128
+   }
+  },
+  "ampharos": {
+   "especie": "Ampharos",
+   "conjunts": 93,
+   "moviments": {
+    "dragonpulse": 0.925,
+    "paraboliccharge": 0.725,
+    "thunderbolt": 0.475,
+    "cottonguard": 0.475,
+    "charge": 0.35,
+    "focusblast": 0.3,
+    "dazzlinggleam": 0.2,
+    "voltswitch": 0.15,
+    "substitute": 0.125,
+    "agility": 0.075,
+    "rest": 0.075,
+    "powergem": 0.025,
+    "thunderwave": 0.025,
+    "roar": 0.025,
+    "lightscreen": 0.025,
+    "risingvoltage": 0.025
+   },
+   "habilitats": {
+    "static": 0.7059,
+    "plus": 0.2941
+   },
+   "mega": 0.7849,
+   "formes_mega": {
+    "Ampharos-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Ampharosite": 0.9605,
+    "Chesto Berry": 0.0395
+   }
+  },
+  "annihilape": {
+   "especie": "Annihilape",
+   "conjunts": 232,
+   "moviments": {
+    "ragefist": 1.0,
+    "bulkup": 1.0,
+    "drainpunch": 0.8837,
+    "taunt": 0.186,
+    "stormthrow": 0.1209,
+    "closecombat": 0.0744,
+    "stealthrock": 0.0558,
+    "rest": 0.0558,
+    "icepunch": 0.0372,
+    "substitute": 0.0372,
+    "encore": 0.0186,
+    "phantomforce": 0.0186,
+    "uturn": 0.0186,
+    "protect": 0.0186,
+    "brickbreak": 0.0186,
+    "thunderpunch": 0.0186
+   },
+   "habilitats": {
+    "vitalspirit": 0.1389,
+    "innerfocus": 0.1389,
+    "defiant": 0.7222
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.4593,
+    "Leftovers": 0.3926,
+    "Chesto Berry": 0.0593,
+    "Life Orb": 0.0519,
+    "Rocky Helmet": 0.0148,
+    "Coba Berry": 0.0074
+   }
+  },
+  "araquanid": {
+   "especie": "Araquanid",
+   "conjunts": 311,
+   "moviments": {
+    "stickyweb": 1.0,
+    "liquidation": 0.7971,
+    "mirrorcoat": 0.3364,
+    "leechlife": 0.2706,
+    "lunge": 0.1755,
+    "surf": 0.1682,
+    "infestation": 0.1536,
+    "endeavor": 0.1243,
+    "hydropump": 0.0731,
+    "protect": 0.0731,
+    "chillingwater": 0.0585,
+    "poisonjab": 0.0366,
+    "soak": 0.0293,
+    "scaryface": 0.0293,
+    "powersplit": 0.0219,
+    "icywind": 0.0219
+   },
+   "habilitats": {
+    "waterbubble": 0.5,
+    "waterabsorb": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.4711,
+    "Leftovers": 0.3223,
+    "Focus Sash": 0.0826,
+    "Rocky Helmet": 0.0331,
+    "Life Orb": 0.0331,
+    "Red Card": 0.0331
+   }
+  },
+  "arbok": {
+   "especie": "Arbok",
+   "conjunts": 21,
+   "moviments": {
+    "glare": 1.0,
+    "toxicspikes": 1.0,
+    "mudslap": 1.0,
+    "scaryface": 0.0851,
+    "substitute": 0.0851,
+    "switcheroo": 0.0851
+   },
+   "habilitats": {
+    "intimidate": 0.7849,
+    "shedskin": 0.1075,
+    "unnerve": 0.1075
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 1.0
+   }
+  },
+  "arboliva": {
+   "especie": "Arboliva",
+   "conjunts": 64,
+   "moviments": {
+    "earthpower": 0.807,
+    "strengthsap": 0.7368,
+    "leechseed": 0.7368,
+    "gigadrain": 0.7368,
+    "mirrorcoat": 0.1404,
+    "substitute": 0.1404,
+    "weatherball": 0.1053,
+    "petaldance": 0.1053,
+    "energyball": 0.0702,
+    "alluringvoice": 0.0702,
+    "dazzlinggleam": 0.0702,
+    "hypervoice": 0.0702,
+    "memento": 0.0702,
+    "protect": 0.0702,
+    "leafstorm": 0.0351,
+    "terrainpulse": 0.0351
+   },
+   "habilitats": {
+    "seedsower": 0.9167,
+    "harvest": 0.0833
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Rocky Helmet": 0.3684,
+    "Sitrus Berry": 0.2895,
+    "Leftovers": 0.1053,
+    "Focus Sash": 0.0789,
+    "Grassy Seed": 0.0789,
+    "Life Orb": 0.0526
+   }
+  },
+  "arcanine": {
+   "especie": "Arcanine",
+   "conjunts": 60,
+   "moviments": {
+    "flareblitz": 0.76,
+    "willowisp": 0.68,
+    "extremespeed": 0.64,
+    "morningsun": 0.48,
+    "flamethrower": 0.24,
+    "wildcharge": 0.16,
+    "burnup": 0.12,
+    "scorchingsands": 0.12,
+    "bulldoze": 0.12,
+    "roar": 0.12,
+    "playrough": 0.12,
+    "closecombat": 0.12,
+    "overheat": 0.08,
+    "flamecharge": 0.08,
+    "charm": 0.04,
+    "dragonpulse": 0.04
+   },
+   "habilitats": {
+    "intimidate": 0.899,
+    "flashfire": 0.0505,
+    "justified": 0.0505
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.5385,
+    "Life Orb": 0.1795,
+    "Sitrus Berry": 0.1538,
+    "Rocky Helmet": 0.0513,
+    "White Herb": 0.0256,
+    "Focus Sash": 0.0256
+   }
+  },
+  "arcaninehisui": {
+   "especie": "Arcanine-Hisui",
+   "conjunts": 179,
+   "moviments": {
+    "headsmash": 1.0,
+    "flareblitz": 1.0,
+    "extremespeed": 0.6829,
+    "closecombat": 0.2276,
+    "wildcharge": 0.1626,
+    "stealthrock": 0.1463,
+    "powergem": 0.0488,
+    "rocktomb": 0.0325,
+    "protect": 0.0325,
+    "overheat": 0.0325,
+    "substitute": 0.0163,
+    "willowisp": 0.0163,
+    "agility": 0.0163,
+    "outrage": 0.0163,
+    "dragonpulse": 0.0163,
+    "stoneedge": 0.0163
+   },
+   "habilitats": {
+    "intimidate": 0.6825,
+    "flashfire": 0.1587,
+    "rockhead": 0.1587
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.5156,
+    "Air Balloon": 0.25,
+    "Life Orb": 0.2344
+   }
+  },
+  "archaludon": {
+   "especie": "Archaludon",
+   "conjunts": 6468,
+   "moviments": {
+    "dracometeor": 0.9485,
+    "thunderbolt": 0.7544,
+    "flashcannon": 0.6102,
+    "stealthrock": 0.5752,
+    "electroshot": 0.2605,
+    "dragonpulse": 0.1898,
+    "dragontail": 0.1772,
+    "darkpulse": 0.1159,
+    "aurasphere": 0.1006,
+    "roar": 0.0688,
+    "steelbeam": 0.0295,
+    "foulplay": 0.0263,
+    "thunderwave": 0.0216,
+    "focusenergy": 0.0193,
+    "ironhead": 0.0173,
+    "protect": 0.0165
+   },
+   "habilitats": {
+    "stamina": 0.9433,
+    "sturdy": 0.056,
+    "stalwart": 0.0008
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.602,
+    "Leftovers": 0.236,
+    "White Herb": 0.1081,
+    "Air Balloon": 0.0123,
+    "Red Card": 0.0121,
+    "Rocky Helmet": 0.0081
+   }
+  },
+  "ariados": {
+   "especie": "Ariados",
+   "conjunts": 32,
+   "moviments": {
+    "stickyweb": 1.0,
+    "toxicthread": 0.6792,
+    "firstimpression": 0.6038,
+    "shadowsneak": 0.3774,
+    "suckerpunch": 0.3019,
+    "toxicspikes": 0.1509,
+    "megahorn": 0.1509,
+    "poisonjab": 0.0755,
+    "batonpass": 0.0755,
+    "swordsdance": 0.0755,
+    "protect": 0.0755,
+    "crosspoison": 0.0755,
+    "foulplay": 0.0755,
+    "stompingtantrum": 0.0755,
+    "infestation": 0.0755
+   },
+   "habilitats": {
+    "swarm": 0.3333,
+    "insomnia": 0.3333,
+    "sniper": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.7692,
+    "Life Orb": 0.0769,
+    "Choice Scarf": 0.0769,
+    "Sitrus Berry": 0.0769
+   }
+  },
+  "armarouge": {
+   "especie": "Armarouge",
+   "conjunts": 210,
+   "moviments": {
+    "armorcannon": 1.0,
+    "expandingforce": 0.9836,
+    "psychicterrain": 0.4197,
+    "psychic": 0.2492,
+    "destinybond": 0.2492,
+    "endure": 0.223,
+    "aurasphere": 0.2098,
+    "calmmind": 0.0787,
+    "trickroom": 0.0656,
+    "energyball": 0.0525,
+    "psyshock": 0.0393,
+    "willowisp": 0.0393,
+    "burnup": 0.0262,
+    "flamethrower": 0.0262,
+    "reflect": 0.0262,
+    "lightscreen": 0.0262
+   },
+   "habilitats": {
+    "flashfire": 0.0495,
+    "weakarmor": 0.9505
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.5278,
+    "Life Orb": 0.1944,
+    "Air Balloon": 0.125,
+    "Colbur Berry": 0.0556,
+    "Leftovers": 0.0417,
+    "Choice Scarf": 0.0278
+   }
+  },
+  "audino": {
+   "especie": "Audino",
+   "conjunts": 60,
+   "moviments": {
+    "calmmind": 0.8615,
+    "wish": 0.7077,
+    "fireblast": 0.5538,
+    "hyperbeam": 0.4615,
+    "drainingkiss": 0.2769,
+    "flamethrower": 0.2462,
+    "trickroom": 0.2154,
+    "yawn": 0.1538,
+    "healingwish": 0.1538,
+    "encore": 0.1231,
+    "simplebeam": 0.0615,
+    "protect": 0.0615,
+    "hypervoice": 0.0615,
+    "dazzlinggleam": 0.0615
+   },
+   "habilitats": {
+    "healer": 0.1667,
+    "regenerator": 0.6667,
+    "klutz": 0.1667
+   },
+   "mega": 0.6833,
+   "formes_mega": {
+    "Audino-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Audinite": 0.8367,
+    "Eject Button": 0.1224,
+    "Chople Berry": 0.0204,
+    "Sitrus Berry": 0.0204
+   }
+  },
+  "aurorus": {
+   "especie": "Aurorus",
+   "conjunts": 24,
+   "moviments": {
+    "auroraveil": 0.766,
+    "stealthrock": 0.5957,
+    "blizzard": 0.4255,
+    "freezedry": 0.3404,
+    "ancientpower": 0.3404,
+    "hypervoice": 0.2553,
+    "earthpower": 0.2553,
+    "thunder": 0.2553,
+    "calmmind": 0.2553,
+    "flashcannon": 0.1702,
+    "hyperbeam": 0.0851,
+    "weatherball": 0.0851,
+    "thunderwave": 0.0851,
+    "discharge": 0.0851
+   },
+   "habilitats": {
+    "refrigerate": 0.2083,
+    "snowwarning": 0.7917
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.5714,
+    "Leftovers": 0.1429,
+    "Air Balloon": 0.1429,
+    "Focus Sash": 0.1429
+   }
+  },
+  "azumarill": {
+   "especie": "Azumarill",
+   "conjunts": 203,
+   "moviments": {
+    "aquajet": 1.0,
+    "playrough": 0.9459,
+    "bellydrum": 0.7179,
+    "liquidation": 0.5242,
+    "perishsong": 0.1254,
+    "protect": 0.114,
+    "encore": 0.1026,
+    "whirlpool": 0.0912,
+    "superpower": 0.0228,
+    "waterfall": 0.0228,
+    "knockoff": 0.0114,
+    "trailblaze": 0.0114,
+    "rest": 0.0114,
+    "aquatail": 0.0114,
+    "dive": 0.0114,
+    "substitute": 0.0114
+   },
+   "habilitats": {
+    "thickfat": 0.2381,
+    "hugepower": 0.2381,
+    "sapsipper": 0.5238
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.8692,
+    "Leftovers": 0.0692,
+    "Life Orb": 0.0385,
+    "Rindo Berry": 0.0077,
+    "Chesto Berry": 0.0077,
+    "Focus Sash": 0.0077
+   }
+  },
+  "banette": {
+   "especie": "Banette",
+   "conjunts": 312,
+   "moviments": {
+    "destinybond": 1.0,
+    "poltergeist": 1.0,
+    "encore": 0.3865,
+    "shadowsneak": 0.3221,
+    "taunt": 0.1997,
+    "willowisp": 0.0902,
+    "protect": 0.058,
+    "trickroom": 0.0451,
+    "gunkshot": 0.0386,
+    "shadowclaw": 0.0322,
+    "knockoff": 0.0258,
+    "suckerpunch": 0.0193,
+    "disable": 0.0193,
+    "swordsdance": 0.0129,
+    "substitute": 0.0129,
+    "payback": 0.0064
+   },
+   "habilitats": {
+    "insomnia": 0.303,
+    "frisk": 0.303,
+    "cursedbody": 0.3939
+   },
+   "mega": 0.9519,
+   "formes_mega": {
+    "Banette-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Banettite": 1.0
+   }
+  },
+  "barbaracle": {
+   "especie": "Barbaracle",
+   "conjunts": 116,
+   "moviments": {
+    "shellsmash": 1.0,
+    "closecombat": 1.0,
+    "stoneedge": 0.4891,
+    "shadowclaw": 0.2271,
+    "rockblast": 0.2096,
+    "earthquake": 0.1223,
+    "liquidation": 0.1048,
+    "rockslide": 0.0873,
+    "poisonjab": 0.0873,
+    "waterfall": 0.0699,
+    "protect": 0.0349,
+    "rockpolish": 0.0175,
+    "stealthrock": 0.0175,
+    "aquacutter": 0.0175,
+    "razorshell": 0.0175
+   },
+   "habilitats": {
+    "toughclaws": 0.3333,
+    "sniper": 0.3333,
+    "pickpocket": 0.3333
+   },
+   "mega": 0.7586,
+   "formes_mega": {
+    "Barbaracle-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Barbaracite": 0.9778,
+    "White Herb": 0.0222
+   }
+  },
+  "basculegion": {
+   "especie": "Basculegion",
+   "conjunts": 2914,
+   "moviments": {
+    "lastrespects": 1.0,
+    "flipturn": 0.819,
+    "wavecrash": 0.7566,
+    "aquajet": 0.6635,
+    "phantomforce": 0.1407,
+    "agility": 0.055,
+    "substitute": 0.0381,
+    "icefang": 0.019,
+    "headsmash": 0.0085,
+    "icebeam": 0.0053,
+    "outrage": 0.0042,
+    "liquidation": 0.0042,
+    "endeavor": 0.0032,
+    "protect": 0.0021,
+    "crunch": 0.0021,
+    "psychicfangs": 0.0011
+   },
+   "habilitats": {
+    "swiftswim": 0.1587,
+    "adaptability": 0.1587,
+    "moldbreaker": 0.6825
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.7219,
+    "Focus Sash": 0.1156,
+    "Choice Scarf": 0.0906,
+    "Mystic Water": 0.025,
+    "Sitrus Berry": 0.025,
+    "Spell Tag": 0.0063
+   }
+  },
+  "basculegionf": {
+   "especie": "Basculegion-F",
+   "conjunts": 76,
+   "moviments": {
+    "shadowball": 1.0,
+    "surf": 0.8317,
+    "icebeam": 0.7921,
+    "aquajet": 0.3564,
+    "hex": 0.3168,
+    "lastrespects": 0.1584,
+    "hydropump": 0.1188,
+    "flipturn": 0.0792,
+    "raindance": 0.0792
+   },
+   "habilitats": {
+    "swiftswim": 0.3333,
+    "adaptability": 0.3333,
+    "moldbreaker": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.75,
+    "Sitrus Berry": 0.125,
+    "Focus Sash": 0.0417,
+    "Mystic Water": 0.0417,
+    "Rocky Helmet": 0.0417
+   }
+  },
+  "bastiodon": {
+   "especie": "Bastiodon",
+   "conjunts": 32,
+   "moviments": {
+    "metalburst": 1.0,
+    "protect": 0.8421,
+    "stealthrock": 0.4211,
+    "foulplay": 0.3509,
+    "roar": 0.2105,
+    "fissure": 0.1404,
+    "rocktomb": 0.1404,
+    "ironhead": 0.1404,
+    "icebeam": 0.0702,
+    "irondefense": 0.0702,
+    "bodypress": 0.0702,
+    "rest": 0.0702,
+    "stoneedge": 0.0702,
+    "counter": 0.0702
+   },
+   "habilitats": {
+    "sturdy": 0.7368,
+    "soundproof": 0.2632
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.6667,
+    "Red Card": 0.2,
+    "Chesto Berry": 0.0667,
+    "Rocky Helmet": 0.0667
+   }
+  },
+  "baxcalibur": {
+   "especie": "Baxcalibur",
+   "conjunts": 2351,
+   "moviments": {
+    "glaiverush": 1.0,
+    "iceshard": 0.982,
+    "earthquake": 0.8539,
+    "iciclecrash": 0.6282,
+    "dragondance": 0.2003,
+    "swordsdance": 0.1586,
+    "iciclespear": 0.063,
+    "scaleshot": 0.0335,
+    "crunch": 0.0122,
+    "ironhead": 0.0102,
+    "highhorsepower": 0.0102,
+    "brickbreak": 0.0081,
+    "thunderfang": 0.0061,
+    "freezedry": 0.0041,
+    "dragonclaw": 0.0041,
+    "protect": 0.0041
+   },
+   "habilitats": {
+    "thermalexchange": 0.9521,
+    "icebody": 0.0479
+   },
+   "mega": 0.1901,
+   "formes_mega": {
+    "Baxcalibur-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Focus Sash": 0.5143,
+    "Baxcalibrite": 0.3661,
+    "Life Orb": 0.1097,
+    "Leftovers": 0.0049,
+    "Haban Berry": 0.0033,
+    "Chesto Berry": 0.0008
+   }
+  },
+  "beedrill": {
+   "especie": "Beedrill",
+   "conjunts": 84,
+   "moviments": {
+    "uturn": 1.0,
+    "drillrun": 0.6241,
+    "poisonjab": 0.6241,
+    "knockoff": 0.539,
+    "fellstinger": 0.4255,
+    "lunge": 0.1418,
+    "xscissor": 0.0851,
+    "swordsdance": 0.0851,
+    "toxicspikes": 0.0851,
+    "focusenergy": 0.0567,
+    "sludgebomb": 0.0567,
+    "bugbuzz": 0.0567,
+    "crosspoison": 0.0284,
+    "toxic": 0.0284,
+    "agility": 0.0284,
+    "batonpass": 0.0284
+   },
+   "habilitats": {
+    "swarm": 0.5,
+    "sniper": 0.5
+   },
+   "mega": 0.9048,
+   "formes_mega": {
+    "Beedrill-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Beedrillite": 1.0
+   }
+  },
+  "bellibolt": {
+   "especie": "Bellibolt",
+   "conjunts": 408,
+   "moviments": {
+    "soak": 0.9219,
+    "voltswitch": 0.8312,
+    "toxic": 0.7254,
+    "paraboliccharge": 0.6902,
+    "slackoff": 0.6247,
+    "thunderbolt": 0.0705,
+    "discharge": 0.0302,
+    "chillingwater": 0.0252,
+    "thunderwave": 0.0202,
+    "reflect": 0.0202,
+    "muddywater": 0.0101,
+    "charge": 0.005,
+    "eerieimpulse": 0.005,
+    "electroweb": 0.005,
+    "protect": 0.005,
+    "electricterrain": 0.005
+   },
+   "habilitats": {
+    "electromorphosis": 0.9817,
+    "static": 0.0092,
+    "damp": 0.0092
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.5596,
+    "Sitrus Berry": 0.394,
+    "Shuca Berry": 0.0232,
+    "Air Balloon": 0.0232
+   }
+  },
+  "blastoise": {
+   "especie": "Blastoise",
+   "conjunts": 840,
+   "moviments": {
+    "shellsmash": 1.0,
+    "darkpulse": 0.695,
+    "aurasphere": 0.5555,
+    "waterpulse": 0.5225,
+    "terrainpulse": 0.2765,
+    "icebeam": 0.2486,
+    "dragonpulse": 0.0786,
+    "waterspout": 0.0761,
+    "surf": 0.0609,
+    "aquajet": 0.0482,
+    "hydropump": 0.0457,
+    "mirrorcoat": 0.033,
+    "hyperbeam": 0.0228,
+    "yawn": 0.0127,
+    "flashcannon": 0.0101,
+    "fakeout": 0.0101
+   },
+   "habilitats": {
+    "torrent": 0.4167,
+    "raindish": 0.5833
+   },
+   "mega": 0.8369,
+   "formes_mega": {
+    "Blastoise-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Blastoisinite": 0.9526,
+    "White Herb": 0.0393,
+    "Sitrus Berry": 0.0068,
+    "Mystic Water": 0.0014
+   }
+  },
+  "blaziken": {
+   "especie": "Blaziken",
+   "conjunts": 1309,
+   "moviments": {
+    "flareblitz": 0.5934,
+    "swordsdance": 0.5703,
+    "protect": 0.5227,
+    "closecombat": 0.5135,
+    "detect": 0.4504,
+    "thunderpunch": 0.2752,
+    "batonpass": 0.2613,
+    "highjumpkick": 0.1937,
+    "blazekick": 0.1583,
+    "bulkup": 0.0861,
+    "knockoff": 0.0569,
+    "earthquake": 0.0461,
+    "rockslide": 0.0292,
+    "stoneedge": 0.0246,
+    "flamecharge": 0.0184,
+    "substitute": 0.0169
+   },
+   "habilitats": {
+    "blaze": 0.0045,
+    "speedboost": 0.9955
+   },
+   "mega": 0.5859,
+   "formes_mega": {
+    "Blaziken-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Blazikenite": 0.7992,
+    "Focus Sash": 0.1249,
+    "Life Orb": 0.051,
+    "Sitrus Berry": 0.0104,
+    "Leftovers": 0.0083,
+    "Psychic Seed": 0.0042
+   }
+  },
+  "camerupt": {
+   "especie": "Camerupt",
+   "conjunts": 36,
+   "moviments": {
+    "earthpower": 1.0,
+    "flamethrower": 0.6829,
+    "eruption": 0.4878,
+    "heatwave": 0.2927,
+    "fireblast": 0.2927,
+    "scorchingsands": 0.1951,
+    "protect": 0.0976,
+    "overheat": 0.0976,
+    "rockslide": 0.0976,
+    "flashcannon": 0.0976,
+    "ancientpower": 0.0976,
+    "stoneedge": 0.0976,
+    "flamecharge": 0.0976,
+    "stealthrock": 0.0976
+   },
+   "habilitats": {
+    "magmaarmor": 0.3333,
+    "solidrock": 0.3333,
+    "angerpoint": 0.3333
+   },
+   "mega": 0.6667,
+   "formes_mega": {
+    "Camerupt-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Cameruptite": 0.9231,
+    "Life Orb": 0.0385,
+    "Focus Sash": 0.0385
+   }
+  },
+  "ceruledge": {
+   "especie": "Ceruledge",
+   "conjunts": 673,
+   "moviments": {
+    "poltergeist": 0.9141,
+    "bitterblade": 0.8874,
+    "shadowsneak": 0.844,
+    "swordsdance": 0.7706,
+    "bulkup": 0.1635,
+    "closecombat": 0.1535,
+    "shadowclaw": 0.0701,
+    "substitute": 0.0601,
+    "destinybond": 0.04,
+    "psychocut": 0.0167,
+    "willowisp": 0.0167,
+    "endure": 0.01,
+    "phantomforce": 0.01,
+    "protect": 0.01,
+    "brickbreak": 0.0067,
+    "dragonclaw": 0.0067
+   },
+   "habilitats": {
+    "flashfire": 0.0202,
+    "weakarmor": 0.9798
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.6107,
+    "Leftovers": 0.1756,
+    "Life Orb": 0.084,
+    "Air Balloon": 0.0649,
+    "Shuca Berry": 0.0305,
+    "Colbur Berry": 0.0191
+   }
+  },
+  "chandelure": {
+   "especie": "Chandelure",
+   "conjunts": 175,
+   "moviments": {
+    "shadowball": 1.0,
+    "flamethrower": 0.7273,
+    "fireblast": 0.4329,
+    "energyball": 0.2771,
+    "minimize": 0.2078,
+    "trick": 0.2078,
+    "substitute": 0.1212,
+    "calmmind": 0.1039,
+    "painsplit": 0.0866,
+    "willowisp": 0.0866,
+    "protect": 0.0866,
+    "trickroom": 0.0693,
+    "psychic": 0.0693,
+    "firespin": 0.0519,
+    "heatwave": 0.0519,
+    "curse": 0.0346
+   },
+   "habilitats": {
+    "flashfire": 0.3333,
+    "flamebody": 0.3333,
+    "infiltrator": 0.3333
+   },
+   "mega": 0.2343,
+   "formes_mega": {
+    "Chandelure-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Chandelurite": 0.6029,
+    "Focus Sash": 0.1765,
+    "Life Orb": 0.0735,
+    "Leftovers": 0.0735,
+    "Choice Scarf": 0.0294,
+    "Air Balloon": 0.0294
+   }
+  },
+  "charizard": {
+   "especie": "Charizard",
+   "conjunts": 5030,
+   "moviments": {
+    "flamethrower": 1.0,
+    "solarbeam": 0.7975,
+    "dragonpulse": 0.4246,
+    "roost": 0.2381,
+    "weatherball": 0.2259,
+    "overheat": 0.1806,
+    "dragondance": 0.1433,
+    "airslash": 0.1156,
+    "flareblitz": 0.1129,
+    "dragonclaw": 0.0948,
+    "thunderpunch": 0.0634,
+    "flamecharge": 0.0602,
+    "outrage": 0.032,
+    "ancientpower": 0.025,
+    "fireblast": 0.0197,
+    "willowisp": 0.0176
+   },
+   "habilitats": {
+    "blaze": 0.1471,
+    "solarpower": 0.8529
+   },
+   "mega": 0.9298,
+   "formes_mega": {
+    "Charizard-Mega-Y": 0.8969,
+    "Charizard-Mega-X": 0.1031
+   },
+   "objectes_revelats": {
+    "Charizardite Y": 0.8954,
+    "Charizardite X": 0.1029,
+    "Life Orb": 0.0013,
+    "Sitrus Berry": 0.0004
+   }
+  },
+  "chesnaught": {
+   "especie": "Chesnaught",
+   "conjunts": 87,
+   "moviments": {
+    "leechseed": 0.8912,
+    "bodypress": 0.7876,
+    "spikyshield": 0.6218,
+    "irondefense": 0.5596,
+    "synthesis": 0.3731,
+    "knockoff": 0.1244,
+    "earthquake": 0.1244,
+    "woodhammer": 0.1036,
+    "bulkup": 0.0829,
+    "drainpunch": 0.0829,
+    "swordsdance": 0.0622,
+    "bellydrum": 0.0415,
+    "seedbomb": 0.0415,
+    "grassyglide": 0.0207,
+    "steelroller": 0.0207,
+    "trailblaze": 0.0207
+   },
+   "habilitats": {
+    "overgrow": 0.5,
+    "bulletproof": 0.5
+   },
+   "mega": 0.6207,
+   "formes_mega": {
+    "Chesnaught-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Chesnaughtite": 0.7714,
+    "Leftovers": 0.2143,
+    "Sitrus Berry": 0.0143
+   }
+  },
+  "chimecho": {
+   "especie": "Chimecho",
+   "conjunts": 53,
+   "moviments": {
+    "cosmicpower": 0.7302,
+    "recover": 0.6667,
+    "storedpower": 0.4444,
+    "boomburst": 0.3492,
+    "calmmind": 0.254,
+    "yawn": 0.254,
+    "psychic": 0.1905,
+    "batonpass": 0.1587,
+    "flashcannon": 0.1587,
+    "taunt": 0.0952,
+    "healingwish": 0.0952,
+    "shadowball": 0.0635,
+    "trickroom": 0.0635,
+    "drainingkiss": 0.0635,
+    "wrap": 0.0635,
+    "dazzlinggleam": 0.0317
+   },
+   "habilitats": {
+    "levitate": 1.0
+   },
+   "mega": 0.8302,
+   "formes_mega": {
+    "Chimecho-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Chimechite": 0.9167,
+    "Leftovers": 0.0625,
+    "Sitrus Berry": 0.0208
+   }
+  },
+  "cinderace": {
+   "especie": "Cinderace",
+   "conjunts": 823,
+   "moviments": {
+    "pyroball": 1.0,
+    "highjumpkick": 0.8496,
+    "gunkshot": 0.7595,
+    "uturn": 0.4409,
+    "suckerpunch": 0.4023,
+    "ironhead": 0.0579,
+    "willowisp": 0.0322,
+    "courtchange": 0.0161,
+    "swordsdance": 0.0161,
+    "zenheadbutt": 0.0129,
+    "acrobatics": 0.0064,
+    "doubleedge": 0.0064,
+    "smackdown": 0.0064,
+    "mudshot": 0.0032,
+    "protect": 0.0032,
+    "taunt": 0.0032
+   },
+   "habilitats": {
+    "blaze": 0.0081,
+    "libero": 0.9919
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.4762,
+    "Life Orb": 0.3988,
+    "Air Balloon": 0.0714,
+    "Choice Scarf": 0.0238,
+    "Wide Lens": 0.0179,
+    "Rocky Helmet": 0.006
+   }
+  },
+  "clawitzer": {
+   "especie": "Clawitzer",
+   "conjunts": 25,
+   "moviments": {
+    "waterpulse": 1.0,
+    "dragonpulse": 0.9032,
+    "darkpulse": 0.9032,
+    "aurasphere": 0.9032,
+    "terrainpulse": 0.129,
+    "aquajet": 0.129
+   },
+   "habilitats": {
+    "megalauncher": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.5,
+    "Sitrus Berry": 0.25,
+    "Red Card": 0.125,
+    "Quick Claw": 0.125
+   }
+  },
+  "clefable": {
+   "especie": "Clefable",
+   "conjunts": 736,
+   "moviments": {
+    "moonblast": 0.8729,
+    "moonlight": 0.6173,
+    "cosmicpower": 0.5357,
+    "calmmind": 0.4976,
+    "storedpower": 0.2855,
+    "flamethrower": 0.2746,
+    "stealthrock": 0.1958,
+    "batonpass": 0.1387,
+    "thunderwave": 0.1251,
+    "encore": 0.068,
+    "wish": 0.0544,
+    "mysticalfire": 0.0544,
+    "protect": 0.0489,
+    "drainingkiss": 0.0408,
+    "thunderbolt": 0.0299,
+    "chargebeam": 0.019
+   },
+   "habilitats": {
+    "cutecharm": 0.3333,
+    "magicguard": 0.3333,
+    "unaware": 0.3333
+   },
+   "mega": 0.394,
+   "formes_mega": {
+    "Clefable-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Clefablite": 0.636,
+    "Leftovers": 0.2566,
+    "Sitrus Berry": 0.0724,
+    "Light Ball": 0.0154,
+    "Rocky Helmet": 0.0088,
+    "Life Orb": 0.0066
+   }
+  },
+  "cofagrigus": {
+   "especie": "Cofagrigus",
+   "conjunts": 33,
+   "moviments": {
+    "trickroom": 0.7895,
+    "willowisp": 0.5789,
+    "memento": 0.3684,
+    "hex": 0.3684,
+    "curse": 0.3684,
+    "irondefense": 0.3158,
+    "toxicspikes": 0.2632,
+    "shadowball": 0.2105,
+    "bodypress": 0.2105,
+    "protect": 0.1579,
+    "destinybond": 0.1579,
+    "calmmind": 0.1053,
+    "disable": 0.0526,
+    "rest": 0.0526
+   },
+   "habilitats": {
+    "mummy": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.3684,
+    "Sitrus Berry": 0.3684,
+    "Spell Tag": 0.0526,
+    "Kasib Berry": 0.0526,
+    "Mental Herb": 0.0526,
+    "Colbur Berry": 0.0526
+   }
+  },
+  "conkeldurr": {
+   "especie": "Conkeldurr",
+   "conjunts": 59,
+   "moviments": {
+    "machpunch": 1.0,
+    "drainpunch": 0.8302,
+    "bulkup": 0.4906,
+    "icepunch": 0.4528,
+    "firepunch": 0.3774,
+    "thunderpunch": 0.2642,
+    "earthquake": 0.2264,
+    "knockoff": 0.1132,
+    "poisonjab": 0.1132,
+    "closecombat": 0.0755,
+    "taunt": 0.0377
+   },
+   "habilitats": {
+    "guts": 0.3333,
+    "sheerforce": 0.3333,
+    "ironfist": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.5484,
+    "Life Orb": 0.3226,
+    "Sitrus Berry": 0.0968,
+    "Focus Sash": 0.0323
+   }
+  },
+  "corviknight": {
+   "especie": "Corviknight",
+   "conjunts": 2995,
+   "moviments": {
+    "irondefense": 0.8274,
+    "bodypress": 0.7872,
+    "roost": 0.7779,
+    "uturn": 0.7025,
+    "bravebird": 0.328,
+    "bulkup": 0.2304,
+    "ironhead": 0.1859,
+    "defog": 0.0352,
+    "taunt": 0.0273,
+    "powertrip": 0.0215,
+    "substitute": 0.0201,
+    "curse": 0.0108,
+    "drillpeck": 0.0108,
+    "tailwind": 0.01,
+    "protect": 0.005,
+    "spite": 0.0043
+   },
+   "habilitats": {
+    "pressure": 0.9422,
+    "unnerve": 0.0131,
+    "mirrorarmor": 0.0447
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.4595,
+    "Rocky Helmet": 0.4153,
+    "Sitrus Berry": 0.1131,
+    "Occa Berry": 0.0035,
+    "White Herb": 0.0025,
+    "Lum Berry": 0.0015
+   }
+  },
+  "crabominable": {
+   "especie": "Crabominable",
+   "conjunts": 50,
+   "moviments": {
+    "drainpunch": 0.9014,
+    "icehammer": 0.8451,
+    "machpunch": 0.7887,
+    "closecombat": 0.3944,
+    "thunderpunch": 0.3944,
+    "earthquake": 0.169,
+    "knockoff": 0.1127,
+    "bulkup": 0.1127,
+    "crabhammer": 0.0563,
+    "endeavor": 0.0563,
+    "protect": 0.0563,
+    "icepunch": 0.0563,
+    "rockslide": 0.0563
+   },
+   "habilitats": {
+    "hypercutter": 0.3333,
+    "ironfist": 0.3333,
+    "angerpoint": 0.3333
+   },
+   "mega": 0.7,
+   "formes_mega": {
+    "Crabominable-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Crabominite": 0.8974,
+    "Focus Sash": 0.1026
+   }
+  },
+  "decidueyehisui": {
+   "especie": "Decidueye-Hisui",
+   "conjunts": 54,
+   "moviments": {
+    "triplearrows": 1.0,
+    "leafblade": 0.8421,
+    "suckerpunch": 0.5789,
+    "swordsdance": 0.4211,
+    "uturn": 0.1053,
+    "shadowsneak": 0.1053,
+    "rocktomb": 0.1053,
+    "roost": 0.0526,
+    "bulkup": 0.0526,
+    "closecombat": 0.0526,
+    "shadowclaw": 0.0526,
+    "trailblaze": 0.0526
+   },
+   "habilitats": {
+    "overgrow": 0.5,
+    "scrappy": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.75,
+    "Life Orb": 0.0833,
+    "Leftovers": 0.0833,
+    "Sitrus Berry": 0.0833
+   }
+  },
+  "delphox": {
+   "especie": "Delphox",
+   "conjunts": 889,
+   "moviments": {
+    "psychic": 0.845,
+    "flamethrower": 0.6959,
+    "nastyplot": 0.6082,
+    "psyshock": 0.4123,
+    "dazzlinggleam": 0.3187,
+    "substitute": 0.2398,
+    "encore": 0.1608,
+    "fireblast": 0.1608,
+    "mysticalfire": 0.0994,
+    "overheat": 0.0965,
+    "psychicnoise": 0.076,
+    "heatwave": 0.0497,
+    "willowisp": 0.0409,
+    "calmmind": 0.038,
+    "grassknot": 0.0351,
+    "protect": 0.0234
+   },
+   "habilitats": {
+    "blaze": 0.5,
+    "magician": 0.5
+   },
+   "mega": 0.8864,
+   "formes_mega": {
+    "Delphox-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Delphoxite": 0.9975,
+    "Light Clay": 0.0013,
+    "Focus Sash": 0.0013
+   }
+  },
+  "diggersby": {
+   "especie": "Diggersby",
+   "conjunts": 84,
+   "moviments": {
+    "earthquake": 1.0,
+    "quickattack": 0.7222,
+    "agility": 0.3333,
+    "icepunch": 0.2778,
+    "swordsdance": 0.1667,
+    "bodyslam": 0.1389,
+    "endure": 0.1389,
+    "uturn": 0.1389,
+    "thunderpunch": 0.1389,
+    "gunkshot": 0.1111,
+    "flail": 0.1111,
+    "rocktomb": 0.0556,
+    "wildcharge": 0.0556,
+    "gigaimpact": 0.0278,
+    "foulplay": 0.0278,
+    "trailblaze": 0.0278
+   },
+   "habilitats": {
+    "pickup": 0.3333,
+    "cheekpouch": 0.3333,
+    "hugepower": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.5312,
+    "Focus Sash": 0.4375,
+    "Sitrus Berry": 0.0312
+   }
+  },
+  "ditto": {
+   "especie": "Ditto",
+   "conjunts": 352,
+   "moviments": {
+    "dracometeor": 0.1893,
+    "shadowsneak": 0.1811,
+    "earthquake": 0.1728,
+    "moonblast": 0.1728,
+    "shadowball": 0.1481,
+    "flamethrower": 0.0988,
+    "closecombat": 0.0905,
+    "dragonpulse": 0.0823,
+    "wavecrash": 0.0741,
+    "glaiverush": 0.0741,
+    "stealthrock": 0.0658,
+    "outrage": 0.0658,
+    "aurasphere": 0.0658,
+    "earthpower": 0.0576,
+    "playrough": 0.0576,
+    "encore": 0.0494
+   },
+   "habilitats": {
+    "limber": 0.5,
+    "imposter": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.4118,
+    "Leftovers": 0.1471,
+    "Focus Sash": 0.1471,
+    "Choice Scarf": 0.1176,
+    "Life Orb": 0.0588,
+    "Bright Powder": 0.0294
+   }
+  },
+  "dragalge": {
+   "especie": "Dragalge",
+   "conjunts": 418,
+   "moviments": {
+    "flipturn": 1.0,
+    "dracometeor": 1.0,
+    "toxic": 0.3102,
+    "sludgebomb": 0.3048,
+    "toxicspikes": 0.1979,
+    "sludgewave": 0.1765,
+    "haze": 0.123,
+    "protect": 0.1123,
+    "thunderbolt": 0.0749,
+    "scald": 0.0695,
+    "dragontail": 0.0588,
+    "shadowball": 0.0535,
+    "acidspray": 0.0535,
+    "focusblast": 0.0481,
+    "whirlpool": 0.0374,
+    "thunder": 0.0321
+   },
+   "habilitats": {
+    "poisonpoint": 0.4889,
+    "poisontouch": 0.2889,
+    "adaptability": 0.2222
+   },
+   "mega": 0.8589,
+   "formes_mega": {
+    "Dragalge-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Dragalgite": 0.9836,
+    "Life Orb": 0.0082,
+    "Sitrus Berry": 0.0027,
+    "Leftovers": 0.0027,
+    "Lum Berry": 0.0027
+   }
+  },
+  "dragapult": {
+   "especie": "Dragapult",
+   "conjunts": 645,
+   "moviments": {
+    "dragondarts": 0.7684,
+    "willowisp": 0.3277,
+    "phantomforce": 0.2976,
+    "lightscreen": 0.2938,
+    "dragondance": 0.29,
+    "shadowball": 0.2863,
+    "uturn": 0.2674,
+    "reflect": 0.2524,
+    "dracometeor": 0.2335,
+    "curse": 0.1657,
+    "suckerpunch": 0.1582,
+    "hex": 0.113,
+    "flamethrower": 0.1055,
+    "thunderbolt": 0.0791,
+    "fireblast": 0.064,
+    "dragonpulse": 0.0603
+   },
+   "habilitats": {
+    "clearbody": 0.0585,
+    "infiltrator": 0.0585,
+    "cursedbody": 0.883
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.7227,
+    "Focus Sash": 0.1471,
+    "Leftovers": 0.0336,
+    "Sitrus Berry": 0.0294,
+    "Expert Belt": 0.0126,
+    "Colbur Berry": 0.0084
+   }
+  },
+  "dragonite": {
+   "especie": "Dragonite",
+   "conjunts": 2438,
+   "moviments": {
+    "flamethrower": 0.7527,
+    "thunderbolt": 0.6249,
+    "dracometeor": 0.5867,
+    "dragonpulse": 0.4217,
+    "roost": 0.352,
+    "extremespeed": 0.3329,
+    "airslash": 0.2547,
+    "dragondance": 0.1488,
+    "earthquake": 0.1431,
+    "outrage": 0.063,
+    "fireblast": 0.0477,
+    "dragonclaw": 0.0401,
+    "icespinner": 0.0353,
+    "icebeam": 0.0315,
+    "hurricane": 0.021,
+    "haze": 0.0162
+   },
+   "habilitats": {
+    "innerfocus": 0.5,
+    "multiscale": 0.5
+   },
+   "mega": 0.7211,
+   "formes_mega": {
+    "Dragonite-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Dragoninite": 0.9081,
+    "Life Orb": 0.0351,
+    "Rocky Helmet": 0.0253,
+    "Leftovers": 0.0145,
+    "Lum Berry": 0.0067,
+    "Red Card": 0.0046
+   }
+  },
+  "drampa": {
+   "especie": "Drampa",
+   "conjunts": 58,
+   "moviments": {
+    "earthpower": 0.6265,
+    "dragonpulse": 0.6265,
+    "energyball": 0.4819,
+    "icebeam": 0.3373,
+    "thunderbolt": 0.3373,
+    "hypervoice": 0.2892,
+    "dracometeor": 0.2892,
+    "fireblast": 0.1928,
+    "roost": 0.1446,
+    "flamethrower": 0.1446,
+    "triattack": 0.1446,
+    "protect": 0.1446,
+    "hyperbeam": 0.0964,
+    "dragondance": 0.0482,
+    "blizzard": 0.0482,
+    "calmmind": 0.0482
+   },
+   "habilitats": {
+    "berserk": 0.6212,
+    "sapsipper": 0.0758,
+    "cloudnine": 0.303
+   },
+   "mega": 0.7759,
+   "formes_mega": {
+    "Drampa-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Drampanite": 0.9574,
+    "Focus Sash": 0.0426
+   }
+  },
+  "eelektross": {
+   "especie": "Eelektross",
+   "conjunts": 154,
+   "moviments": {
+    "flamethrower": 0.6512,
+    "thunderbolt": 0.5271,
+    "gigadrain": 0.4186,
+    "coil": 0.4186,
+    "dragonpulse": 0.4031,
+    "supercellslam": 0.3876,
+    "drainpunch": 0.3256,
+    "discharge": 0.155,
+    "voltswitch": 0.124,
+    "knockoff": 0.0775,
+    "crunch": 0.062,
+    "protect": 0.0465,
+    "dragonclaw": 0.0465,
+    "wildcharge": 0.0465,
+    "flashcannon": 0.0465,
+    "liquidation": 0.031
+   },
+   "habilitats": {
+    "levitate": 1.0
+   },
+   "mega": 0.9221,
+   "formes_mega": {
+    "Eelektross-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Eelektrossite": 0.9726,
+    "Sitrus Berry": 0.0274
+   }
+  },
+  "emboar": {
+   "especie": "Emboar",
+   "conjunts": 163,
+   "moviments": {
+    "headsmash": 0.5275,
+    "drainpunch": 0.4103,
+    "closecombat": 0.4103,
+    "flareblitz": 0.3663,
+    "suckerpunch": 0.3663,
+    "bulkup": 0.3663,
+    "stormthrow": 0.293,
+    "flamecharge": 0.2784,
+    "heatcrash": 0.2198,
+    "temperflare": 0.2051,
+    "solarblade": 0.2051,
+    "earthquake": 0.1612,
+    "yawn": 0.1026,
+    "focuspunch": 0.0293,
+    "curse": 0.0147,
+    "fireblast": 0.0147
+   },
+   "habilitats": {
+    "blaze": 0.5,
+    "reckless": 0.5
+   },
+   "mega": 0.8896,
+   "formes_mega": {
+    "Emboar-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Emboarite": 0.9797,
+    "Life Orb": 0.0203
+   }
+  },
+  "empoleon": {
+   "especie": "Empoleon",
+   "conjunts": 367,
+   "moviments": {
+    "yawn": 0.8729,
+    "flipturn": 0.855,
+    "stealthrock": 0.7474,
+    "icebeam": 0.3827,
+    "surf": 0.3587,
+    "roost": 0.2451,
+    "flashcannon": 0.1674,
+    "vacuumwave": 0.1555,
+    "hydropump": 0.0658,
+    "protect": 0.0299,
+    "roar": 0.0299,
+    "blizzard": 0.012,
+    "icywind": 0.012,
+    "knockoff": 0.012,
+    "grassknot": 0.012,
+    "aquajet": 0.006
+   },
+   "habilitats": {
+    "torrent": 0.1351,
+    "competitive": 0.8649
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.4314,
+    "Air Balloon": 0.2108,
+    "Shuca Berry": 0.1029,
+    "Sitrus Berry": 0.098,
+    "Red Card": 0.098,
+    "Focus Sash": 0.049
+   }
+  },
+  "espathra": {
+   "especie": "Espathra",
+   "conjunts": 471,
+   "moviments": {
+    "protect": 1.0,
+    "calmmind": 0.9741,
+    "batonpass": 0.81,
+    "luminacrash": 0.6423,
+    "substitute": 0.1534,
+    "dazzlinggleam": 0.1463,
+    "shadowball": 0.0856,
+    "storedpower": 0.0785,
+    "roost": 0.0321,
+    "reflect": 0.0107,
+    "hypnosis": 0.0071,
+    "confuseray": 0.0071,
+    "energyball": 0.0036,
+    "expandingforce": 0.0036,
+    "lightscreen": 0.0036,
+    "uturn": 0.0036
+   },
+   "habilitats": {
+    "opportunist": 0.0074,
+    "frisk": 0.0074,
+    "speedboost": 0.9853
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.3812,
+    "Leftovers": 0.287,
+    "Sitrus Berry": 0.2018,
+    "Grassy Seed": 0.0448,
+    "Life Orb": 0.0269,
+    "Colbur Berry": 0.0179
+   }
+  },
+  "espeon": {
+   "especie": "Espeon",
+   "conjunts": 76,
+   "moviments": {
+    "psychic": 0.5424,
+    "calmmind": 0.4746,
+    "shadowball": 0.4407,
+    "alluringvoice": 0.4068,
+    "trick": 0.2712,
+    "futuresight": 0.2712,
+    "powergem": 0.2034,
+    "batonpass": 0.1695,
+    "storedpower": 0.1695,
+    "yawn": 0.1356,
+    "psyshock": 0.1356,
+    "grassknot": 0.1017,
+    "protect": 0.1017,
+    "wish": 0.1017,
+    "reflect": 0.1017,
+    "charm": 0.0678
+   },
+   "habilitats": {
+    "synchronize": 0.5,
+    "magicbounce": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.3714,
+    "Focus Sash": 0.2571,
+    "Air Balloon": 0.1143,
+    "Sitrus Berry": 0.1143,
+    "Choice Scarf": 0.0571,
+    "Life Orb": 0.0286
+   }
+  },
+  "excadrill": {
+   "especie": "Excadrill",
+   "conjunts": 470,
+   "moviments": {
+    "earthquake": 1.0,
+    "ironhead": 0.8038,
+    "rockslide": 0.4211,
+    "stealthrock": 0.2935,
+    "rapidspin": 0.2679,
+    "swordsdance": 0.2616,
+    "poisonjab": 0.0893,
+    "horndrill": 0.0766,
+    "drillrun": 0.0638,
+    "highhorsepower": 0.0383,
+    "rockblast": 0.0255,
+    "rocktomb": 0.0255,
+    "brickbreak": 0.0191,
+    "throatchop": 0.0191,
+    "megahorn": 0.0128,
+    "protect": 0.0128
+   },
+   "habilitats": {
+    "sandrush": 0.0095,
+    "sandforce": 0.0095,
+    "moldbreaker": 0.981
+   },
+   "mega": 0.0681,
+   "formes_mega": {
+    "Excadrill-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Focus Sash": 0.3575,
+    "Life Orb": 0.3057,
+    "Excadrite": 0.1658,
+    "Air Balloon": 0.1451,
+    "Rocky Helmet": 0.0155,
+    "Shuca Berry": 0.0052
+   }
+  },
+  "falinks": {
+   "especie": "Falinks",
+   "conjunts": 53,
+   "moviments": {
+    "noretreat": 1.0,
+    "closecombat": 0.9756,
+    "knockoff": 0.6341,
+    "ironhead": 0.2439,
+    "firstimpression": 0.1951,
+    "poisonjab": 0.1463,
+    "brickbreak": 0.0976,
+    "bodypress": 0.0976,
+    "rest": 0.0976,
+    "protect": 0.0976,
+    "highhorsepower": 0.0488,
+    "megahorn": 0.0488,
+    "seedbomb": 0.0488,
+    "upperhand": 0.0488
+   },
+   "habilitats": {
+    "battlearmor": 0.3846,
+    "defiant": 0.6154
+   },
+   "mega": 0.7925,
+   "formes_mega": {
+    "Falinks-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Falinksite": 0.9545,
+    "Leftovers": 0.0227,
+    "Life Orb": 0.0227
+   }
+  },
+  "farigiraf": {
+   "especie": "Farigiraf",
+   "conjunts": 111,
+   "moviments": {
+    "trickroom": 0.7475,
+    "batonpass": 0.4242,
+    "futuresight": 0.3232,
+    "amnesia": 0.303,
+    "psychic": 0.2424,
+    "mirrorcoat": 0.202,
+    "hypervoice": 0.1818,
+    "calmmind": 0.1414,
+    "agility": 0.1212,
+    "thunderbolt": 0.1212,
+    "storedpower": 0.101,
+    "protect": 0.101,
+    "twinbeam": 0.101,
+    "nastyplot": 0.0808,
+    "confuseray": 0.0808,
+    "reflect": 0.0808
+   },
+   "habilitats": {
+    "cudchew": 0.3333,
+    "armortail": 0.3333,
+    "sapsipper": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.75,
+    "Focus Sash": 0.0625,
+    "Red Card": 0.0625,
+    "Life Orb": 0.0417,
+    "Mental Herb": 0.0417,
+    "Leftovers": 0.0417
+   }
+  },
+  "feraligatr": {
+   "especie": "Feraligatr",
+   "conjunts": 92,
+   "moviments": {
+    "dragondance": 1.0,
+    "liquidation": 0.6871,
+    "aquajet": 0.3926,
+    "bodyslam": 0.3436,
+    "earthquake": 0.2699,
+    "doubleedge": 0.1718,
+    "facade": 0.1472,
+    "aquatail": 0.1472,
+    "icepunch": 0.1227,
+    "muddywater": 0.0982,
+    "crunch": 0.0982,
+    "swordsdance": 0.0736,
+    "flipturn": 0.0736,
+    "brickbreak": 0.0491,
+    "trailblaze": 0.0491,
+    "icebeam": 0.0245
+   },
+   "habilitats": {
+    "torrent": 0.5,
+    "sheerforce": 0.5
+   },
+   "mega": 0.6196,
+   "formes_mega": {
+    "Feraligatr-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Feraligite": 0.8382,
+    "Life Orb": 0.1618
+   }
+  },
+  "floetteeternal": {
+   "especie": "Floette-Eternal",
+   "conjunts": 949,
+   "moviments": {
+    "moonblast": 1.0,
+    "calmmind": 1.0,
+    "drainingkiss": 0.5559,
+    "synthesis": 0.4673,
+    "lightofruin": 0.155,
+    "psychic": 0.0819,
+    "charm": 0.0709,
+    "substitute": 0.0421,
+    "gigadrain": 0.031,
+    "batonpass": 0.0221,
+    "protect": 0.0111,
+    "trailblaze": 0.0111,
+    "energyball": 0.0066,
+    "storedpower": 0.0066,
+    "trick": 0.0044,
+    "wish": 0.0044
+   },
+   "habilitats": {
+    "flowerveil": 0.5,
+    "symbiosis": 0.5
+   },
+   "mega": 0.8799,
+   "formes_mega": {
+    "Floette-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Floettite": 0.9976,
+    "Lum Berry": 0.0024
+   }
+  },
+  "forretress": {
+   "especie": "Forretress",
+   "conjunts": 67,
+   "moviments": {
+    "stealthrock": 1.0,
+    "spikes": 0.4348,
+    "toxicspikes": 0.4058,
+    "explosion": 0.2609,
+    "bodypress": 0.2029,
+    "voltswitch": 0.2029,
+    "rapidspin": 0.2029,
+    "gyroball": 0.1739,
+    "selfdestruct": 0.1739,
+    "irondefense": 0.1449,
+    "gravity": 0.087,
+    "protect": 0.087,
+    "earthquake": 0.087,
+    "icespinner": 0.058,
+    "raindance": 0.058,
+    "thunderwave": 0.058
+   },
+   "habilitats": {
+    "sturdy": 0.8,
+    "overcoat": 0.2
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.5,
+    "Red Card": 0.4688,
+    "Sitrus Berry": 0.0312
+   }
+  },
+  "froslass": {
+   "especie": "Froslass",
+   "conjunts": 438,
+   "moviments": {
+    "blizzard": 1.0,
+    "shadowball": 1.0,
+    "auroraveil": 0.5104,
+    "thunderbolt": 0.2041,
+    "destinybond": 0.1404,
+    "nastyplot": 0.1085,
+    "icebeam": 0.0638,
+    "willowisp": 0.0638,
+    "hex": 0.051,
+    "substitute": 0.0319,
+    "spikes": 0.0255,
+    "taunt": 0.0255,
+    "psychic": 0.0255,
+    "poltergeist": 0.0191,
+    "iceshard": 0.0191,
+    "protect": 0.0128
+   },
+   "habilitats": {
+    "snowcloak": 0.2174,
+    "cursedbody": 0.7826
+   },
+   "mega": 0.8744,
+   "formes_mega": {
+    "Froslass-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Froslassite": 0.9647,
+    "Focus Sash": 0.0327,
+    "Light Clay": 0.0025
+   }
+  },
+  "gallade": {
+   "especie": "Gallade",
+   "conjunts": 248,
+   "moviments": {
+    "sacredsword": 1.0,
+    "psychocut": 0.9231,
+    "shadowsneak": 0.568,
+    "leafblade": 0.5444,
+    "tripleaxel": 0.0828,
+    "drainpunch": 0.0828,
+    "nightslash": 0.071,
+    "closecombat": 0.0592,
+    "swordsdance": 0.0473,
+    "trickroom": 0.0355,
+    "bulkup": 0.0355,
+    "zenheadbutt": 0.0355,
+    "agility": 0.0355,
+    "thunderpunch": 0.0237,
+    "shadowclaw": 0.0237,
+    "icepunch": 0.0237
+   },
+   "habilitats": {
+    "steadfast": 0.4444,
+    "sharpness": 0.2778,
+    "justified": 0.2778
+   },
+   "mega": 0.121,
+   "formes_mega": {
+    "Gallade-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Galladite": 0.3529,
+    "Life Orb": 0.3412,
+    "Focus Sash": 0.2824,
+    "Rocky Helmet": 0.0118,
+    "Choice Scarf": 0.0118
+   }
+  },
+  "garchomp": {
+   "especie": "Garchomp",
+   "conjunts": 9814,
+   "moviments": {
+    "earthquake": 1.0,
+    "outrage": 0.5454,
+    "stealthrock": 0.4595,
+    "rocktomb": 0.2368,
+    "scaleshot": 0.1938,
+    "dragontail": 0.1757,
+    "dracometeor": 0.1561,
+    "swordsdance": 0.1406,
+    "earthpower": 0.1257,
+    "flamethrower": 0.0889,
+    "rockslide": 0.0766,
+    "powergem": 0.059,
+    "dragonpulse": 0.0547,
+    "poisonjab": 0.0535,
+    "spikes": 0.0459,
+    "dragonclaw": 0.0456
+   },
+   "habilitats": {
+    "sandveil": 0.0012,
+    "roughskin": 0.9988
+   },
+   "mega": 0.119,
+   "formes_mega": {
+    "Garchomp-Mega-Z": 0.9281,
+    "Garchomp-Mega": 0.0719
+   },
+   "objectes_revelats": {
+    "Garchompite Z": 0.3443,
+    "Focus Sash": 0.2735,
+    "Sitrus Berry": 0.1617,
+    "Life Orb": 0.0696,
+    "Rocky Helmet": 0.0511,
+    "Garchompite": 0.0267
+   }
+  },
+  "gardevoir": {
+   "especie": "Gardevoir",
+   "conjunts": 273,
+   "moviments": {
+    "moonblast": 0.8977,
+    "hypervoice": 0.7045,
+    "vacuumwave": 0.4318,
+    "mysticalfire": 0.4091,
+    "psychic": 0.3864,
+    "thunderbolt": 0.1477,
+    "psyshock": 0.125,
+    "trick": 0.125,
+    "energyball": 0.1136,
+    "expandingforce": 0.1023,
+    "calmmind": 0.0909,
+    "trickroom": 0.0795,
+    "shadowball": 0.0682,
+    "psychicnoise": 0.0682,
+    "aurasphere": 0.0568,
+    "protect": 0.0341
+   },
+   "habilitats": {
+    "synchronize": 0.3333,
+    "trace": 0.3333,
+    "telepathy": 0.3333
+   },
+   "mega": 0.4505,
+   "formes_mega": {
+    "Gardevoir-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Gardevoirite": 0.8255,
+    "Focus Sash": 0.1477,
+    "Choice Scarf": 0.0134,
+    "Sitrus Berry": 0.0067,
+    "Leftovers": 0.0067
+   }
+  },
+  "garganacl": {
+   "especie": "Garganacl",
+   "conjunts": 51,
+   "moviments": {
+    "saltcure": 1.0,
+    "recover": 0.7767,
+    "stealthrock": 0.5049,
+    "protect": 0.4272,
+    "irondefense": 0.3883,
+    "bodypress": 0.3107,
+    "fissure": 0.1553,
+    "substitute": 0.1165,
+    "explosion": 0.0777,
+    "stoneedge": 0.0777,
+    "heavyslam": 0.0388,
+    "rockpolish": 0.0388
+   },
+   "habilitats": {
+    "purifyingsalt": 0.3333,
+    "sturdy": 0.3333,
+    "clearbody": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.7576,
+    "Rocky Helmet": 0.1212,
+    "Sitrus Berry": 0.0909,
+    "Air Balloon": 0.0303
+   }
+  },
+  "gengar": {
+   "especie": "Gengar",
+   "conjunts": 1411,
+   "moviments": {
+    "shadowball": 1.0,
+    "sludgewave": 0.8408,
+    "destinybond": 0.3983,
+    "icywind": 0.3268,
+    "protect": 0.2754,
+    "perishsong": 0.134,
+    "sludgebomb": 0.112,
+    "hex": 0.0844,
+    "nastyplot": 0.0716,
+    "substitute": 0.0606,
+    "trickroom": 0.0587,
+    "focusblast": 0.0587,
+    "willowisp": 0.0569,
+    "hypnosis": 0.0496,
+    "disable": 0.0441,
+    "thunderbolt": 0.0404
+   },
+   "habilitats": {
+    "cursedbody": 1.0
+   },
+   "mega": 0.3806,
+   "formes_mega": {
+    "Gengar-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Gengarite": 0.5818,
+    "Focus Sash": 0.4139,
+    "Life Orb": 0.0033,
+    "Eject Button": 0.0011
+   }
+  },
+  "gholdengo": {
+   "especie": "Gholdengo",
+   "conjunts": 3447,
+   "moviments": {
+    "shadowball": 1.0,
+    "makeitrain": 0.9902,
+    "nastyplot": 0.8627,
+    "recover": 0.2886,
+    "thunderbolt": 0.0906,
+    "trick": 0.0377,
+    "flashcannon": 0.0273,
+    "focusblast": 0.0241,
+    "reflect": 0.0184,
+    "memento": 0.0152,
+    "lightscreen": 0.0144,
+    "powergem": 0.0088,
+    "substitute": 0.0088,
+    "protect": 0.008,
+    "steelbeam": 0.0048,
+    "dazzlinggleam": 0.0048
+   },
+   "habilitats": {
+    "goodasgold": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Air Balloon": 0.817,
+    "Leftovers": 0.1086,
+    "Life Orb": 0.0285,
+    "Shuca Berry": 0.0148,
+    "Sitrus Berry": 0.008,
+    "Choice Scarf": 0.0076
+   }
+  },
+  "glaceon": {
+   "especie": "Glaceon",
+   "conjunts": 22,
+   "moviments": {
+    "freezedry": 1.0,
+    "yawn": 0.5405,
+    "blizzard": 0.5405,
+    "iceshard": 0.4324,
+    "calmmind": 0.3243,
+    "icebeam": 0.3243,
+    "mudshot": 0.3243,
+    "protect": 0.1081,
+    "mirrorcoat": 0.1081,
+    "batonpass": 0.1081,
+    "snowscape": 0.1081
+   },
+   "habilitats": {
+    "snowcloak": 0.4167,
+    "icebody": 0.5833
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.6667,
+    "Leftovers": 0.3333
+   }
+  },
+  "glalie": {
+   "especie": "Glalie",
+   "conjunts": 84,
+   "moviments": {
+    "explosion": 0.9032,
+    "protect": 0.8516,
+    "freezedry": 0.671,
+    "substitute": 0.4903,
+    "iceshard": 0.3613,
+    "sheercold": 0.3355,
+    "earthquake": 0.129,
+    "bodyslam": 0.1032,
+    "doubleteam": 0.0516,
+    "icywind": 0.0258,
+    "spikes": 0.0258,
+    "crunch": 0.0258,
+    "icebeam": 0.0258
+   },
+   "habilitats": {
+    "innerfocus": 0.0667,
+    "icebody": 0.0667,
+    "moody": 0.8667
+   },
+   "mega": 0.5476,
+   "formes_mega": {
+    "Glalie-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Glalitite": 0.6667,
+    "Leftovers": 0.3188,
+    "Sitrus Berry": 0.0145
+   }
+  },
+  "glimmora": {
+   "especie": "Glimmora",
+   "conjunts": 1772,
+   "moviments": {
+    "powergem": 0.8151,
+    "stealthrock": 0.8028,
+    "earthpower": 0.704,
+    "sludgewave": 0.4585,
+    "sludgebomb": 0.2655,
+    "energyball": 0.1945,
+    "mudshot": 0.1837,
+    "mortalspin": 0.1451,
+    "spikyshield": 0.1359,
+    "dazzlinggleam": 0.0695,
+    "toxic": 0.0556,
+    "spikes": 0.0401,
+    "memento": 0.0371,
+    "toxicspikes": 0.017,
+    "endure": 0.017,
+    "rockpolish": 0.0139
+   },
+   "habilitats": {
+    "toxicdebris": 0.5,
+    "corrosion": 0.5
+   },
+   "mega": 0.0999,
+   "formes_mega": {
+    "Glimmora-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Focus Sash": 0.6081,
+    "Glimmoranite": 0.2187,
+    "Air Balloon": 0.1192,
+    "Red Card": 0.0197,
+    "Leftovers": 0.0172,
+    "Life Orb": 0.0061
+   }
+  },
+  "gliscor": {
+   "especie": "Gliscor",
+   "conjunts": 112,
+   "moviments": {
+    "earthquake": 1.0,
+    "stealthrock": 0.3778,
+    "swordsdance": 0.3333,
+    "acrobatics": 0.3333,
+    "toxic": 0.2444,
+    "icefang": 0.2444,
+    "uturn": 0.2222,
+    "knockoff": 0.2222,
+    "protect": 0.1333,
+    "scaleshot": 0.1111,
+    "spikes": 0.1111,
+    "rockslide": 0.1111,
+    "batonpass": 0.0889,
+    "tailwind": 0.0889,
+    "dualwingbeat": 0.0667,
+    "highhorsepower": 0.0444
+   },
+   "habilitats": {
+    "hypercutter": 0.3333,
+    "sandveil": 0.3333,
+    "poisonheal": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.2683,
+    "Sitrus Berry": 0.2195,
+    "White Herb": 0.1463,
+    "Focus Sash": 0.1463,
+    "Life Orb": 0.0732,
+    "Rocky Helmet": 0.0732
+   }
+  },
+  "golisopod": {
+   "especie": "Golisopod",
+   "conjunts": 2007,
+   "moviments": {
+    "leechlife": 0.8117,
+    "suckerpunch": 0.7152,
+    "swordsdance": 0.6904,
+    "firstimpression": 0.4417,
+    "ironhead": 0.4098,
+    "closecombat": 0.2308,
+    "drillrun": 0.2258,
+    "aquajet": 0.1572,
+    "uturn": 0.1283,
+    "bulkup": 0.0935,
+    "liquidation": 0.0547,
+    "payback": 0.008,
+    "taunt": 0.006,
+    "protect": 0.006,
+    "brickbreak": 0.004,
+    "waterfall": 0.003
+   },
+   "habilitats": {
+    "emergencyexit": 1.0
+   },
+   "mega": 0.8655,
+   "formes_mega": {
+    "Golisopod-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Golisopite": 0.9869,
+    "Life Orb": 0.0057,
+    "Sitrus Berry": 0.0028,
+    "Leftovers": 0.0023,
+    "Rocky Helmet": 0.0017,
+    "Red Card": 0.0006
+   }
+  },
+  "golurk": {
+   "especie": "Golurk",
+   "conjunts": 49,
+   "moviments": {
+    "headlongrush": 1.0,
+    "poltergeist": 0.6984,
+    "icepunch": 0.5079,
+    "earthquake": 0.3175,
+    "protect": 0.254,
+    "firepunch": 0.1905,
+    "dynamicpunch": 0.1905,
+    "drainpunch": 0.1905,
+    "heatcrash": 0.127,
+    "stoneedge": 0.127,
+    "thunderpunch": 0.0635,
+    "shadowpunch": 0.0635,
+    "phantomforce": 0.0635,
+    "closecombat": 0.0635,
+    "rockslide": 0.0635,
+    "icywind": 0.0635
+   },
+   "habilitats": {
+    "ironfist": 0.3333,
+    "klutz": 0.3333,
+    "noguard": 0.3333
+   },
+   "mega": 0.5714,
+   "formes_mega": {
+    "Golurk-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Golurkite": 0.875,
+    "Life Orb": 0.0938,
+    "Leftovers": 0.0312
+   }
+  },
+  "goodra": {
+   "especie": "Goodra",
+   "conjunts": 21,
+   "moviments": {
+    "fireblast": 0.8235,
+    "protect": 0.3529,
+    "dragonpulse": 0.3529,
+    "dracometeor": 0.3529,
+    "dragontail": 0.3529,
+    "toxic": 0.3529,
+    "thunderbolt": 0.2353,
+    "rest": 0.2353,
+    "flamethrower": 0.2353,
+    "acidarmor": 0.2353,
+    "gigadrain": 0.2353,
+    "icebeam": 0.1176,
+    "muddywater": 0.1176
+   },
+   "habilitats": {
+    "sapsipper": 0.2381,
+    "hydration": 0.2381,
+    "gooey": 0.5238
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.7,
+    "Life Orb": 0.3
+   }
+  },
+  "goodrahisui": {
+   "especie": "Goodra-Hisui",
+   "conjunts": 300,
+   "moviments": {
+    "thunderbolt": 0.9165,
+    "flamethrower": 0.7794,
+    "icebeam": 0.6767,
+    "flashcannon": 0.4968,
+    "heavyslam": 0.1884,
+    "dragontail": 0.1627,
+    "dracometeor": 0.1456,
+    "dragonpulse": 0.1113,
+    "shelter": 0.1028,
+    "earthquake": 0.0685,
+    "bodypress": 0.0514,
+    "curse": 0.0428,
+    "acidspray": 0.0343,
+    "protect": 0.0257,
+    "gyroball": 0.0257,
+    "rocktomb": 0.0257
+   },
+   "habilitats": {
+    "sapsipper": 0.0476,
+    "shellarmor": 0.0298,
+    "gooey": 0.9226
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Shuca Berry": 0.4191,
+    "Leftovers": 0.3897,
+    "Air Balloon": 0.0735,
+    "Sitrus Berry": 0.0515,
+    "Rocky Helmet": 0.0294,
+    "Chople Berry": 0.0221
+   }
+  },
+  "gourgeistsuper": {
+   "especie": "Gourgeist-Super",
+   "conjunts": 38,
+   "moviments": {
+    "poltergeist": 1.0,
+    "shadowsneak": 0.9697,
+    "powerwhip": 0.4848,
+    "explosion": 0.3636,
+    "trickroom": 0.303,
+    "leechseed": 0.1818,
+    "willowisp": 0.1818,
+    "phantomforce": 0.1212,
+    "curse": 0.1212,
+    "foulplay": 0.0606,
+    "selfdestruct": 0.0606,
+    "trickortreat": 0.0606
+   },
+   "habilitats": {
+    "pickup": 0.3333,
+    "frisk": 0.3333,
+    "insomnia": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.5714,
+    "Lum Berry": 0.2857,
+    "Focus Sash": 0.1429
+   }
+  },
+  "grapploct": {
+   "especie": "Grapploct",
+   "conjunts": 49,
+   "moviments": {
+    "stormthrow": 1.0,
+    "machpunch": 0.8485,
+    "octolock": 0.4848,
+    "brutalswing": 0.4242,
+    "suckerpunch": 0.303,
+    "bulkup": 0.303,
+    "drainpunch": 0.1212,
+    "detect": 0.1212,
+    "liquidation": 0.0606,
+    "protect": 0.0606,
+    "icepunch": 0.0606,
+    "soak": 0.0606,
+    "circlethrow": 0.0606
+   },
+   "habilitats": {
+    "limber": 0.5,
+    "technician": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.72,
+    "Leftovers": 0.12,
+    "Sitrus Berry": 0.12,
+    "Rocky Helmet": 0.04
+   }
+  },
+  "greninja": {
+   "especie": "Greninja",
+   "conjunts": 1360,
+   "moviments": {
+    "icebeam": 0.9623,
+    "darkpulse": 0.8491,
+    "sludgewave": 0.7811,
+    "watershuriken": 0.5792,
+    "surf": 0.283,
+    "weatherball": 0.1434,
+    "hydropump": 0.1019,
+    "grassknot": 0.0434,
+    "switcheroo": 0.0434,
+    "uturn": 0.034,
+    "toxicspikes": 0.0245,
+    "gunkshot": 0.0208,
+    "counter": 0.017,
+    "mudshot": 0.017,
+    "extrasensory": 0.0151,
+    "blizzard": 0.0151
+   },
+   "habilitats": {
+    "torrent": 0.003,
+    "protean": 0.9941,
+    "battlebond": 0.003
+   },
+   "mega": 0.3963,
+   "formes_mega": {
+    "Greninja-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Greninjite": 0.7337,
+    "Focus Sash": 0.1698,
+    "Life Orb": 0.0774,
+    "Leftovers": 0.0109,
+    "Choice Scarf": 0.0041,
+    "Rocky Helmet": 0.0027
+   }
+  },
+  "grimmsnarl": {
+   "especie": "Grimmsnarl",
+   "conjunts": 768,
+   "moviments": {
+    "reflect": 1.0,
+    "lightscreen": 1.0,
+    "partingshot": 0.7713,
+    "spiritbreak": 0.501,
+    "taunt": 0.237,
+    "foulplay": 0.1247,
+    "fakeout": 0.0956,
+    "suckerpunch": 0.0707,
+    "playrough": 0.027,
+    "bulkup": 0.0125,
+    "drainingkiss": 0.0062,
+    "scaryface": 0.0062,
+    "swagger": 0.0062,
+    "throatchop": 0.0042,
+    "faketears": 0.0042,
+    "powerwhip": 0.0042
+   },
+   "habilitats": {
+    "prankster": 0.3333,
+    "frisk": 0.3333,
+    "pickpocket": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.4655,
+    "Light Clay": 0.2069,
+    "Sitrus Berry": 0.069,
+    "Rocky Helmet": 0.069,
+    "Life Orb": 0.0517,
+    "Eject Button": 0.0517
+   }
+  },
+  "gyarados": {
+   "especie": "Gyarados",
+   "conjunts": 1734,
+   "moviments": {
+    "dragondance": 0.8301,
+    "waterfall": 0.817,
+    "earthquake": 0.7267,
+    "powerwhip": 0.419,
+    "avalanche": 0.3509,
+    "icefang": 0.2789,
+    "taunt": 0.1689,
+    "temperflare": 0.1637,
+    "crunch": 0.1061,
+    "aquatail": 0.055,
+    "thunderwave": 0.038,
+    "dragontail": 0.0131,
+    "ironhead": 0.0065,
+    "substitute": 0.0052,
+    "thunderbolt": 0.0039,
+    "outrage": 0.0039
+   },
+   "habilitats": {
+    "intimidate": 0.9861,
+    "moxie": 0.0139
+   },
+   "mega": 0.4048,
+   "formes_mega": {
+    "Gyarados-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Gyaradosite": 0.5896,
+    "Rocky Helmet": 0.2035,
+    "Leftovers": 0.1633,
+    "Sitrus Berry": 0.0327,
+    "Focus Sash": 0.005,
+    "Life Orb": 0.0034
+   }
+  },
+  "hatterene": {
+   "especie": "Hatterene",
+   "conjunts": 456,
+   "moviments": {
+    "trickroom": 0.9875,
+    "drainingkiss": 0.5337,
+    "mistyexplosion": 0.404,
+    "calmmind": 0.3791,
+    "mysticalfire": 0.3142,
+    "dazzlinggleam": 0.2294,
+    "psychic": 0.2095,
+    "healingwish": 0.1397,
+    "psyshock": 0.1347,
+    "psychicnoise": 0.1297,
+    "nuzzle": 0.0998,
+    "lightscreen": 0.0698,
+    "batonpass": 0.0648,
+    "futuresight": 0.0549,
+    "storedpower": 0.0549,
+    "reflect": 0.0449
+   },
+   "habilitats": {
+    "healer": 0.3333,
+    "anticipation": 0.3333,
+    "magicbounce": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.4,
+    "Leftovers": 0.3,
+    "Focus Sash": 0.1095,
+    "Air Balloon": 0.0524,
+    "Life Orb": 0.0476,
+    "Kasib Berry": 0.0333
+   }
+  },
+  "hawlucha": {
+   "especie": "Hawlucha",
+   "conjunts": 101,
+   "moviments": {
+    "stoneedge": 0.6667,
+    "dualwingbeat": 0.56,
+    "acrobatics": 0.5067,
+    "crosschop": 0.48,
+    "swordsdance": 0.4533,
+    "closecombat": 0.32,
+    "highjumpkick": 0.2667,
+    "bravebird": 0.2133,
+    "encore": 0.08,
+    "throatchop": 0.08,
+    "bulkup": 0.08,
+    "trailblaze": 0.0533,
+    "detect": 0.0533,
+    "ironhead": 0.0533,
+    "taunt": 0.0267,
+    "focuspunch": 0.0267
+   },
+   "habilitats": {
+    "limber": 0.1389,
+    "unburden": 0.1389,
+    "moldbreaker": 0.7222
+   },
+   "mega": 0.495,
+   "formes_mega": {
+    "Hawlucha-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Hawluchanite": 0.6579,
+    "Focus Sash": 0.1184,
+    "Psychic Seed": 0.0789,
+    "Sitrus Berry": 0.0526,
+    "Grassy Seed": 0.0395,
+    "Electric Seed": 0.0395
+   }
+  },
+  "heliolisk": {
+   "especie": "Heliolisk",
+   "conjunts": 81,
+   "moviments": {
+    "shedtail": 1.0,
+    "thunderbolt": 0.5625,
+    "glare": 0.5,
+    "voltswitch": 0.25,
+    "hypervoice": 0.2188,
+    "discharge": 0.1562,
+    "grassknot": 0.1562,
+    "lightscreen": 0.125,
+    "electroweb": 0.0938,
+    "dragonpulse": 0.0938,
+    "focusblast": 0.0938,
+    "thunder": 0.0938,
+    "weatherball": 0.0625,
+    "bittermalice": 0.0312,
+    "morningsun": 0.0312,
+    "hyperbeam": 0.0312
+   },
+   "habilitats": {
+    "dryskin": 0.4314,
+    "sandveil": 0.1961,
+    "solarpower": 0.3725
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.52,
+    "Air Balloon": 0.24,
+    "Life Orb": 0.08,
+    "Focus Sash": 0.08,
+    "Shuca Berry": 0.04,
+    "Magnet": 0.04
+   }
+  },
+  "heracross": {
+   "especie": "Heracross",
+   "conjunts": 196,
+   "moviments": {
+    "rockblast": 0.901,
+    "bulletseed": 0.6962,
+    "closecombat": 0.6416,
+    "earthquake": 0.6143,
+    "pinmissile": 0.4505,
+    "trailblaze": 0.3823,
+    "megahorn": 0.0819,
+    "knockoff": 0.0546,
+    "detect": 0.041,
+    "swordsdance": 0.0273,
+    "brickbreak": 0.0273,
+    "substitute": 0.0137,
+    "curse": 0.0137,
+    "painsplit": 0.0137,
+    "protect": 0.0137,
+    "lunge": 0.0137
+   },
+   "habilitats": {
+    "swarm": 0.1111,
+    "guts": 0.1111,
+    "moxie": 0.7778
+   },
+   "mega": 0.7857,
+   "formes_mega": {
+    "Heracross-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Heracronite": 0.9809,
+    "Life Orb": 0.0191
+   }
+  },
+  "hippowdon": {
+   "especie": "Hippowdon",
+   "conjunts": 2717,
+   "moviments": {
+    "earthquake": 1.0,
+    "yawn": 1.0,
+    "stealthrock": 0.7459,
+    "slackoff": 0.5224,
+    "whirlwind": 0.1901,
+    "icefang": 0.1544,
+    "protect": 0.0837,
+    "roar": 0.0179,
+    "stoneedge": 0.0122,
+    "rocktomb": 0.0114,
+    "fissure": 0.0089,
+    "highhorsepower": 0.0057,
+    "thunderfang": 0.0024,
+    "amnesia": 0.0024,
+    "stockpile": 0.0024,
+    "curse": 0.0016
+   },
+   "habilitats": {
+    "sandstream": 0.9981,
+    "sandforce": 0.0019
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.4588,
+    "Leftovers": 0.3642,
+    "Rocky Helmet": 0.1706,
+    "Red Card": 0.0021,
+    "Passho Berry": 0.0016,
+    "Smooth Rock": 0.0005
+   }
+  },
+  "houndoom": {
+   "especie": "Houndoom",
+   "conjunts": 40,
+   "moviments": {
+    "darkpulse": 1.0,
+    "fireblast": 0.549,
+    "nastyplot": 0.4706,
+    "flamethrower": 0.3922,
+    "suckerpunch": 0.3137,
+    "destinybond": 0.2353,
+    "solarbeam": 0.2353,
+    "sludgebomb": 0.1569,
+    "counter": 0.0784,
+    "irontail": 0.0784,
+    "overheat": 0.0784
+   },
+   "habilitats": {
+    "earlybird": 0.2778,
+    "flashfire": 0.2778,
+    "unnerve": 0.4444
+   },
+   "mega": 0.625,
+   "formes_mega": {
+    "Houndoom-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Houndoominite": 0.9259,
+    "Focus Sash": 0.0741
+   }
+  },
+  "houndstone": {
+   "especie": "Houndstone",
+   "conjunts": 52,
+   "moviments": {
+    "lastrespects": 1.0,
+    "shadowsneak": 0.5909,
+    "yawn": 0.4091,
+    "willowisp": 0.3182,
+    "bodypress": 0.2727,
+    "nightshade": 0.1818,
+    "painsplit": 0.1364,
+    "rest": 0.0909,
+    "poltergeist": 0.0909,
+    "playrough": 0.0909,
+    "trick": 0.0455,
+    "psychicfangs": 0.0455,
+    "firefang": 0.0455,
+    "crunch": 0.0455,
+    "sandstorm": 0.0455,
+    "protect": 0.0455
+   },
+   "habilitats": {
+    "sandrush": 0.5,
+    "fluffy": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.3077,
+    "Rocky Helmet": 0.2308,
+    "Kasib Berry": 0.1538,
+    "Leftovers": 0.0769,
+    "Colbur Berry": 0.0769,
+    "Sitrus Berry": 0.0769
+   }
+  },
+  "hydrapple": {
+   "especie": "Hydrapple",
+   "conjunts": 36,
+   "moviments": {
+    "ficklebeam": 1.0,
+    "gigadrain": 0.6486,
+    "earthpower": 0.6486,
+    "nastyplot": 0.4324,
+    "leafstorm": 0.3243,
+    "syrupbomb": 0.2162,
+    "yawn": 0.2162,
+    "dracometeor": 0.2162,
+    "suckerpunch": 0.1081,
+    "reflect": 0.1081
+   },
+   "habilitats": {
+    "supersweetsyrup": 0.4744,
+    "regenerator": 0.3974,
+    "stickyhold": 0.1282
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.3846,
+    "Life Orb": 0.2308,
+    "White Herb": 0.1538,
+    "Rocky Helmet": 0.1538,
+    "Sitrus Berry": 0.0769
+   }
+  },
+  "hydreigon": {
+   "especie": "Hydreigon",
+   "conjunts": 1676,
+   "moviments": {
+    "darkpulse": 1.0,
+    "dracometeor": 0.9375,
+    "flamethrower": 0.4983,
+    "uturn": 0.4057,
+    "focusblast": 0.1989,
+    "dragonpulse": 0.1418,
+    "fireblast": 0.1103,
+    "earthpower": 0.067,
+    "flashcannon": 0.0256,
+    "nastyplot": 0.0177,
+    "stealthrock": 0.0177,
+    "taunt": 0.0118,
+    "substitute": 0.0098,
+    "focusenergy": 0.0098,
+    "tailwind": 0.0039,
+    "thunderwave": 0.0039
+   },
+   "habilitats": {
+    "levitate": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.3478,
+    "Leftovers": 0.2319,
+    "Choice Scarf": 0.2319,
+    "Focus Sash": 0.0725,
+    "Lum Berry": 0.029,
+    "Shell Bell": 0.029
+   }
+  },
+  "incineroar": {
+   "especie": "Incineroar",
+   "conjunts": 280,
+   "moviments": {
+    "partingshot": 0.9898,
+    "fakeout": 0.8425,
+    "darkestlariat": 0.6217,
+    "flareblitz": 0.5971,
+    "willowisp": 0.3436,
+    "throatchop": 0.1391,
+    "closecombat": 0.0654,
+    "swordsdance": 0.0573,
+    "protect": 0.0491,
+    "taunt": 0.0409,
+    "thunderpunch": 0.0327,
+    "batonpass": 0.0245,
+    "drainpunch": 0.0245,
+    "flamecharge": 0.0245,
+    "roar": 0.0164,
+    "blazekick": 0.0164
+   },
+   "habilitats": {
+    "blaze": 0.0177,
+    "intimidate": 0.9823
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.5221,
+    "Leftovers": 0.2941,
+    "Rocky Helmet": 0.0441,
+    "Life Orb": 0.0294,
+    "Air Balloon": 0.0294,
+    "Passho Berry": 0.0221
+   }
+  },
+  "indeedee": {
+   "especie": "Indeedee",
+   "conjunts": 785,
+   "moviments": {
+    "expandingforce": 1.0,
+    "mysticalfire": 0.8875,
+    "encore": 0.2708,
+    "dazzlinggleam": 0.1833,
+    "trickroom": 0.15,
+    "trick": 0.0917,
+    "healingwish": 0.0792,
+    "shadowball": 0.0375,
+    "substitute": 0.0208,
+    "psychicnoise": 0.0208,
+    "energyball": 0.0167,
+    "wish": 0.0167,
+    "hypervoice": 0.0167,
+    "triattack": 0.0167,
+    "calmmind": 0.0125,
+    "magicroom": 0.0083
+   },
+   "habilitats": {
+    "innerfocus": 0.0042,
+    "synchronize": 0.0042,
+    "psychicsurge": 0.9915
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.7432,
+    "Terrain Extender": 0.0743,
+    "Life Orb": 0.0541,
+    "Psychic Seed": 0.0405,
+    "Leftovers": 0.0405,
+    "Sitrus Berry": 0.0203
+   }
+  },
+  "indeedeef": {
+   "especie": "Indeedee-F",
+   "conjunts": 107,
+   "moviments": {
+    "psychic": 0.8421,
+    "trickroom": 0.7519,
+    "terrainpulse": 0.4211,
+    "batonpass": 0.3008,
+    "mysticalfire": 0.3008,
+    "reflect": 0.2707,
+    "calmmind": 0.1805,
+    "lightscreen": 0.1805,
+    "alluringvoice": 0.1203,
+    "dazzlinggleam": 0.1203,
+    "substitute": 0.0902,
+    "healingwish": 0.0902,
+    "fakeout": 0.0902,
+    "wish": 0.0602,
+    "followme": 0.0602,
+    "storedpower": 0.0301
+   },
+   "habilitats": {
+    "owntempo": 0.029,
+    "synchronize": 0.029,
+    "psychicsurge": 0.942
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Psychic Seed": 0.5128,
+    "Leftovers": 0.1538,
+    "Rocky Helmet": 0.1282,
+    "Eject Button": 0.0769,
+    "Sitrus Berry": 0.0769,
+    "Focus Sash": 0.0513
+   }
+  },
+  "infernape": {
+   "especie": "Infernape",
+   "conjunts": 85,
+   "moviments": {
+    "stealthrock": 0.7273,
+    "machpunch": 0.4196,
+    "rocktomb": 0.3636,
+    "closecombat": 0.2797,
+    "fakeout": 0.2238,
+    "endeavor": 0.2238,
+    "swordsdance": 0.2238,
+    "uturn": 0.1958,
+    "overheat": 0.1958,
+    "drainpunch": 0.1678,
+    "aurasphere": 0.1678,
+    "flareblitz": 0.1399,
+    "firepunch": 0.0839,
+    "taunt": 0.0839,
+    "flamecharge": 0.0839,
+    "flamethrower": 0.0839
+   },
+   "habilitats": {
+    "blaze": 0.5,
+    "ironfist": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.5714,
+    "Focus Sash": 0.4286
+   }
+  },
+  "inteleon": {
+   "especie": "Inteleon",
+   "conjunts": 59,
+   "moviments": {
+    "snipeshot": 1.0,
+    "icebeam": 0.9114,
+    "focusenergy": 0.557,
+    "darkpulse": 0.3544,
+    "vacuumwave": 0.2025,
+    "shadowball": 0.1519,
+    "lightscreen": 0.1013,
+    "reflect": 0.0506,
+    "taunt": 0.0506,
+    "blizzard": 0.0506,
+    "scaleshot": 0.0506,
+    "aircutter": 0.0506
+   },
+   "habilitats": {
+    "torrent": 0.5,
+    "sniper": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.8889,
+    "Life Orb": 0.1111
+   }
+  },
+  "jolteon": {
+   "especie": "Jolteon",
+   "conjunts": 48,
+   "moviments": {
+    "thunderbolt": 1.0,
+    "alluringvoice": 0.5333,
+    "voltswitch": 0.5333,
+    "calmmind": 0.48,
+    "shadowball": 0.3733,
+    "yawn": 0.16,
+    "substitute": 0.1067,
+    "hypervoice": 0.1067,
+    "quickattack": 0.0533,
+    "protect": 0.0533,
+    "thunderwave": 0.0533,
+    "copycat": 0.0533,
+    "batonpass": 0.0533,
+    "risingvoltage": 0.0533,
+    "mudslap": 0.0533,
+    "discharge": 0.0533
+   },
+   "habilitats": {
+    "voltabsorb": 0.5,
+    "quickfeet": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.3333,
+    "Focus Sash": 0.3333,
+    "Life Orb": 0.2222,
+    "Leftovers": 0.1111
+   }
+  },
+  "kangaskhan": {
+   "especie": "Kangaskhan",
+   "conjunts": 174,
+   "moviments": {
+    "fakeout": 1.0,
+    "earthquake": 0.6199,
+    "suckerpunch": 0.5029,
+    "icepunch": 0.4327,
+    "bodyslam": 0.3392,
+    "lastresort": 0.2807,
+    "doubleedge": 0.1988,
+    "circlethrow": 0.1637,
+    "drainpunch": 0.152,
+    "thunderpunch": 0.0936,
+    "firepunch": 0.0468,
+    "shadowclaw": 0.0351,
+    "counter": 0.0351,
+    "avalanche": 0.0234,
+    "protect": 0.0234,
+    "irontail": 0.0117
+   },
+   "habilitats": {
+    "earlybird": 0.3333,
+    "scrappy": 0.3333,
+    "innerfocus": 0.3333
+   },
+   "mega": 0.7989,
+   "formes_mega": {
+    "Kangaskhan-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Kangaskhanite": 0.9789,
+    "Shell Bell": 0.007,
+    "Chople Berry": 0.007,
+    "Life Orb": 0.007
+   }
+  },
+  "kingambit": {
+   "especie": "Kingambit",
+   "conjunts": 1574,
+   "moviments": {
+    "suckerpunch": 1.0,
+    "kowtowcleave": 0.9866,
+    "swordsdance": 0.5527,
+    "ironhead": 0.5513,
+    "metalburst": 0.3076,
+    "guillotine": 0.0743,
+    "lowkick": 0.055,
+    "brickbreak": 0.0357,
+    "substitute": 0.0208,
+    "taunt": 0.0178,
+    "protect": 0.0089,
+    "bittermalice": 0.0059,
+    "stealthrock": 0.0059,
+    "poisonjab": 0.0059,
+    "willowisp": 0.0045,
+    "painsplit": 0.0045
+   },
+   "habilitats": {
+    "defiant": 0.8395,
+    "supremeoverlord": 0.0617,
+    "pressure": 0.0988
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Air Balloon": 0.2606,
+    "Life Orb": 0.238,
+    "Focus Sash": 0.2351,
+    "Chople Berry": 0.102,
+    "Leftovers": 0.0538,
+    "Shuca Berry": 0.034
+   }
+  },
+  "kleavor": {
+   "especie": "Kleavor",
+   "conjunts": 198,
+   "moviments": {
+    "stoneaxe": 1.0,
+    "xscissor": 0.5166,
+    "uturn": 0.2214,
+    "closecombat": 0.2214,
+    "tailwind": 0.2066,
+    "nightslash": 0.1771,
+    "quickattack": 0.0886,
+    "rocktomb": 0.0886,
+    "trailblaze": 0.0738,
+    "rockslide": 0.059,
+    "feint": 0.0295,
+    "protect": 0.0295,
+    "counter": 0.0295,
+    "reversal": 0.0295,
+    "aerialace": 0.0148,
+    "acrobatics": 0.0148
+   },
+   "habilitats": {
+    "swarm": 0.3333,
+    "sheerforce": 0.3333,
+    "sharpness": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.9024,
+    "Red Card": 0.0488,
+    "Life Orb": 0.0244,
+    "Rocky Helmet": 0.0244
+   }
+  },
+  "klefki": {
+   "especie": "Klefki",
+   "conjunts": 68,
+   "moviments": {
+    "reflect": 1.0,
+    "lightscreen": 0.7711,
+    "thunderwave": 0.4578,
+    "steelbeam": 0.3614,
+    "spikes": 0.3133,
+    "trickroom": 0.1928,
+    "drainingkiss": 0.1687,
+    "irondefense": 0.1205,
+    "calmmind": 0.1205,
+    "metalsound": 0.0723,
+    "magnetrise": 0.0482,
+    "dazzlinggleam": 0.0482,
+    "flashcannon": 0.0482,
+    "rest": 0.0241,
+    "playrough": 0.0241,
+    "storedpower": 0.0241
+   },
+   "habilitats": {
+    "prankster": 0.5,
+    "magician": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.4286,
+    "Sitrus Berry": 0.1429,
+    "Eject Button": 0.1429,
+    "Occa Berry": 0.0714,
+    "Light Clay": 0.0714,
+    "Rocky Helmet": 0.0714
+   }
+  },
+  "kommoo": {
+   "especie": "Kommo-o",
+   "conjunts": 38,
+   "moviments": {
+    "clangoroussoul": 0.898,
+    "clangingscales": 0.7347,
+    "aurasphere": 0.5714,
+    "protect": 0.4082,
+    "drainpunch": 0.3265,
+    "bellydrum": 0.2449,
+    "flamethrower": 0.1633,
+    "stealthrock": 0.0816,
+    "boomburst": 0.0816,
+    "vacuumwave": 0.0816,
+    "bodypress": 0.0816,
+    "ironhead": 0.0816,
+    "substitute": 0.0816,
+    "flashcannon": 0.0816,
+    "dragonclaw": 0.0816
+   },
+   "habilitats": {
+    "bulletproof": 0.3333,
+    "soundproof": 0.3333,
+    "overcoat": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.6,
+    "Leftovers": 0.2667,
+    "Life Orb": 0.0667,
+    "Focus Sash": 0.0667
+   }
+  },
+  "krookodile": {
+   "especie": "Krookodile",
+   "conjunts": 83,
+   "moviments": {
+    "earthquake": 1.0,
+    "knockoff": 0.5333,
+    "stoneedge": 0.3111,
+    "crunch": 0.3111,
+    "stealthrock": 0.2222,
+    "powertrip": 0.1778,
+    "scaleshot": 0.1333,
+    "bulkup": 0.0889,
+    "thunderfang": 0.0889,
+    "closecombat": 0.0889,
+    "rest": 0.0444,
+    "dragonclaw": 0.0444,
+    "taunt": 0.0444,
+    "ironhead": 0.0444,
+    "willowisp": 0.0444,
+    "hypervoice": 0.0444
+   },
+   "habilitats": {
+    "intimidate": 0.6615,
+    "moxie": 0.2865,
+    "angerpoint": 0.0521
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.625,
+    "White Herb": 0.125,
+    "Chesto Berry": 0.125,
+    "Leftovers": 0.125
+   }
+  },
+  "liepard": {
+   "especie": "Liepard",
+   "conjunts": 21,
+   "moviments": {
+    "doubleteam": 0.7,
+    "taunt": 0.5,
+    "batonpass": 0.5,
+    "darkpulse": 0.4,
+    "copycat": 0.3,
+    "substitute": 0.3,
+    "yawn": 0.3,
+    "raindance": 0.2,
+    "knockoff": 0.2,
+    "trick": 0.1,
+    "foulplay": 0.1,
+    "fakeout": 0.1,
+    "uturn": 0.1,
+    "thunderwave": 0.1,
+    "encore": 0.1
+   },
+   "habilitats": {
+    "limber": 0.3333,
+    "unburden": 0.3333,
+    "prankster": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.8,
+    "Rocky Helmet": 0.2
+   }
+  },
+  "lopunny": {
+   "especie": "Lopunny",
+   "conjunts": 564,
+   "moviments": {
+    "fakeout": 0.949,
+    "closecombat": 0.6995,
+    "tripleaxel": 0.471,
+    "machpunch": 0.3058,
+    "highjumpkick": 0.2988,
+    "uturn": 0.2566,
+    "batonpass": 0.1511,
+    "swordsdance": 0.1301,
+    "cottonguard": 0.123,
+    "gigaimpact": 0.123,
+    "cosmicpower": 0.0949,
+    "thunderpunch": 0.0668,
+    "megakick": 0.0562,
+    "agility": 0.0492,
+    "substitute": 0.0422,
+    "drainpunch": 0.0422
+   },
+   "habilitats": {
+    "cutecharm": 0.4872,
+    "klutz": 0.2564,
+    "limber": 0.2564
+   },
+   "mega": 0.8138,
+   "formes_mega": {
+    "Lopunny-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Lopunnite": 0.9444,
+    "Sitrus Berry": 0.0514,
+    "Chople Berry": 0.0021,
+    "Focus Sash": 0.0021
+   }
+  },
+  "lucario": {
+   "especie": "Lucario",
+   "conjunts": 2750,
+   "moviments": {
+    "darkpulse": 0.7715,
+    "aurasphere": 0.7376,
+    "flashcannon": 0.6225,
+    "nastyplot": 0.5333,
+    "vacuumwave": 0.2818,
+    "steelbeam": 0.2453,
+    "closecombat": 0.165,
+    "meteormash": 0.1311,
+    "focusblast": 0.1106,
+    "swordsdance": 0.0687,
+    "bulletpunch": 0.0678,
+    "extremespeed": 0.0571,
+    "calmmind": 0.0491,
+    "shadowball": 0.0223,
+    "earthquake": 0.0205,
+    "psychic": 0.0196
+   },
+   "habilitats": {
+    "steadfast": 0.2564,
+    "innerfocus": 0.2564,
+    "justified": 0.4872
+   },
+   "mega": 0.9105,
+   "formes_mega": {
+    "Lucario-Mega-Z": 0.8251,
+    "Lucario-Mega": 0.1749
+   },
+   "objectes_revelats": {
+    "Lucarionite Z": 0.8241,
+    "Lucarionite": 0.1747,
+    "Life Orb": 0.0008,
+    "Focus Sash": 0.0004
+   }
+  },
+  "luxray": {
+   "especie": "Luxray",
+   "conjunts": 42,
+   "moviments": {
+    "voltswitch": 0.8136,
+    "supercellslam": 0.678,
+    "icefang": 0.4746,
+    "snarl": 0.4068,
+    "babydolleyes": 0.4068,
+    "thunderwave": 0.2712,
+    "crunch": 0.2712,
+    "discharge": 0.2034,
+    "playrough": 0.1356,
+    "wildcharge": 0.0678,
+    "electroweb": 0.0678,
+    "lightscreen": 0.0678,
+    "confuseray": 0.0678,
+    "faketears": 0.0678
+   },
+   "habilitats": {
+    "rivalry": 0.0667,
+    "intimidate": 0.8667,
+    "guts": 0.0667
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.6667,
+    "Air Balloon": 0.2,
+    "Shuca Berry": 0.0667,
+    "Leftovers": 0.0667
+   }
+  },
+  "lycanrocdusk": {
+   "especie": "Lycanroc-Dusk",
+   "conjunts": 53,
+   "moviments": {
+    "accelerock": 1.0,
+    "closecombat": 0.8,
+    "stealthrock": 0.76,
+    "endeavor": 0.52,
+    "taunt": 0.24,
+    "stoneedge": 0.16,
+    "psychicfangs": 0.08,
+    "suckerpunch": 0.04,
+    "rockslide": 0.04,
+    "protect": 0.04,
+    "drillrun": 0.04,
+    "swordsdance": 0.04,
+    "ironhead": 0.04,
+    "counter": 0.04
+   },
+   "habilitats": {
+    "toughclaws": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.7097,
+    "Life Orb": 0.2903
+   }
+  },
+  "machamp": {
+   "especie": "Machamp",
+   "conjunts": 81,
+   "moviments": {
+    "dynamicpunch": 1.0,
+    "bulletpunch": 0.7591,
+    "stoneedge": 0.6715,
+    "icepunch": 0.4964,
+    "knockoff": 0.2336,
+    "drainpunch": 0.2044,
+    "payback": 0.0876,
+    "rocktomb": 0.0292,
+    "rockblast": 0.0292,
+    "darkestlariat": 0.0292,
+    "superpower": 0.0292,
+    "protect": 0.0292
+   },
+   "habilitats": {
+    "guts": 0.3333,
+    "noguard": 0.3333,
+    "steadfast": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.375,
+    "Life Orb": 0.25,
+    "Black Belt": 0.125,
+    "Quick Claw": 0.125,
+    "Air Balloon": 0.125
+   }
+  },
+  "malamar": {
+   "especie": "Malamar",
+   "conjunts": 65,
+   "moviments": {
+    "superpower": 0.8529,
+    "batonpass": 0.6765,
+    "doubleteam": 0.5882,
+    "hypnosis": 0.2941,
+    "substitute": 0.2647,
+    "psychocut": 0.2353,
+    "knockoff": 0.2353,
+    "acupressure": 0.1176,
+    "trickroom": 0.0882,
+    "lightscreen": 0.0882,
+    "rest": 0.0882,
+    "sleeptalk": 0.0882,
+    "topsyturvy": 0.0588,
+    "zenheadbutt": 0.0588,
+    "throatchop": 0.0588,
+    "calmmind": 0.0588
+   },
+   "habilitats": {
+    "contrary": 0.3333,
+    "suctioncups": 0.3333,
+    "infiltrator": 0.3333
+   },
+   "mega": 0.3231,
+   "formes_mega": {
+    "Malamar-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Malamarite": 0.4884,
+    "Leftovers": 0.4419,
+    "Sitrus Berry": 0.0465,
+    "Mental Herb": 0.0233
+   }
+  },
+  "mamoswine": {
+   "especie": "Mamoswine",
+   "conjunts": 406,
+   "moviments": {
+    "earthquake": 1.0,
+    "iceshard": 1.0,
+    "iciclecrash": 0.6516,
+    "stealthrock": 0.3439,
+    "iciclespear": 0.187,
+    "rocktomb": 0.1086,
+    "endeavor": 0.0724,
+    "highhorsepower": 0.0543,
+    "protect": 0.0362,
+    "freezedry": 0.0302,
+    "rockslide": 0.0241,
+    "smackdown": 0.0181,
+    "rockblast": 0.0121,
+    "trailblaze": 0.0121,
+    "superpower": 0.006,
+    "roar": 0.006
+   },
+   "habilitats": {
+    "oblivious": 0.3333,
+    "snowcloak": 0.3333,
+    "thickfat": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.8059,
+    "Life Orb": 0.1235,
+    "Leftovers": 0.0588,
+    "Sitrus Berry": 0.0059,
+    "Air Balloon": 0.0059
+   }
+  },
+  "manectric": {
+   "especie": "Manectric",
+   "conjunts": 38,
+   "moviments": {
+    "thunderbolt": 1.0,
+    "flamethrower": 0.8767,
+    "voltswitch": 0.6575,
+    "snarl": 0.5479,
+    "overheat": 0.274,
+    "thunderwave": 0.1644,
+    "risingvoltage": 0.1644,
+    "icefang": 0.0548,
+    "chargebeam": 0.0548,
+    "discharge": 0.0548,
+    "protect": 0.0548
+   },
+   "habilitats": {
+    "static": 0.2778,
+    "lightningrod": 0.4444,
+    "minus": 0.2778
+   },
+   "mega": 0.7632,
+   "formes_mega": {
+    "Manectric-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Manectite": 0.9667,
+    "Focus Sash": 0.0333
+   }
+  },
+  "maushold": {
+   "especie": "Maushold",
+   "conjunts": 56,
+   "moviments": {
+    "populationbomb": 1.0,
+    "tidyup": 1.0,
+    "bite": 0.7308,
+    "encore": 0.3462,
+    "batonpass": 0.1154,
+    "thunderwave": 0.1154,
+    "nastyplot": 0.0385,
+    "flamethrower": 0.0385,
+    "substitute": 0.0385,
+    "shadowclaw": 0.0385,
+    "bulletseed": 0.0385,
+    "superfang": 0.0385,
+    "trailblaze": 0.0385
+   },
+   "habilitats": {
+    "friendguard": 0.3333,
+    "cheekpouch": 0.3333,
+    "technician": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Wide Lens": 1.0
+   }
+  },
+  "mausholdfour": {
+   "especie": "Maushold-Four",
+   "conjunts": 134,
+   "moviments": {
+    "populationbomb": 1.0,
+    "tidyup": 1.0,
+    "bite": 0.4286,
+    "encore": 0.375,
+    "bulletseed": 0.125,
+    "batonpass": 0.125,
+    "taunt": 0.1071,
+    "superfang": 0.1071,
+    "trailblaze": 0.0536,
+    "beatup": 0.0536,
+    "playrough": 0.0357,
+    "crunch": 0.0357,
+    "protect": 0.0179,
+    "seedbomb": 0.0179,
+    "thunderwave": 0.0179
+   },
+   "habilitats": {
+    "friendguard": 0.2564,
+    "cheekpouch": 0.4872,
+    "technician": 0.2564
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.375,
+    "Life Orb": 0.25,
+    "Wide Lens": 0.25,
+    "Focus Sash": 0.125
+   }
+  },
+  "mawile": {
+   "especie": "Mawile",
+   "conjunts": 606,
+   "moviments": {
+    "playrough": 1.0,
+    "suckerpunch": 1.0,
+    "swordsdance": 0.5264,
+    "firefang": 0.2613,
+    "ironhead": 0.2267,
+    "psychicfangs": 0.2152,
+    "knockoff": 0.196,
+    "thunderpunch": 0.1768,
+    "icepunch": 0.0307,
+    "brickbreak": 0.0231,
+    "rockslide": 0.0154,
+    "protect": 0.0077,
+    "assurance": 0.0038,
+    "stealthrock": 0.0038,
+    "doubleedge": 0.0038,
+    "stoneedge": 0.0038
+   },
+   "habilitats": {
+    "hypercutter": 0.0063,
+    "intimidate": 0.9874,
+    "sheerforce": 0.0063
+   },
+   "mega": 0.9191,
+   "formes_mega": {
+    "Mawile-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Mawilite": 0.9982,
+    "Life Orb": 0.0018
+   }
+  },
+  "medicham": {
+   "especie": "Medicham",
+   "conjunts": 22,
+   "moviments": {
+    "closecombat": 0.6486,
+    "fakeout": 0.6486,
+    "zenheadbutt": 0.5405,
+    "psychocut": 0.4324,
+    "bulletpunch": 0.4324,
+    "drainpunch": 0.3243,
+    "blazekick": 0.2162,
+    "highjumpkick": 0.2162,
+    "bulkup": 0.2162,
+    "icepunch": 0.1081,
+    "trailblaze": 0.1081,
+    "rocktomb": 0.1081
+   },
+   "habilitats": {
+    "purepower": 0.5,
+    "telepathy": 0.5
+   },
+   "mega": 0.7727,
+   "formes_mega": {
+    "Medicham-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Medichamite": 0.8947,
+    "Life Orb": 0.1053
+   }
+  },
+  "meganium": {
+   "especie": "Meganium",
+   "conjunts": 409,
+   "moviments": {
+    "weatherball": 1.0,
+    "solarbeam": 1.0,
+    "dazzlinggleam": 0.7241,
+    "synthesis": 0.3374,
+    "earthpower": 0.3023,
+    "trailblaze": 0.1265,
+    "ancientpower": 0.0633,
+    "leechseed": 0.0492,
+    "gigadrain": 0.0422,
+    "substitute": 0.0351,
+    "protect": 0.0141,
+    "earthquake": 0.0141,
+    "encore": 0.007,
+    "bittermalice": 0.007
+   },
+   "habilitats": {
+    "overgrow": 0.5,
+    "leafguard": 0.5
+   },
+   "mega": 0.8704,
+   "formes_mega": {
+    "Meganium-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Meganiumite": 1.0
+   }
+  },
+  "meowscarada": {
+   "especie": "Meowscarada",
+   "conjunts": 2958,
+   "moviments": {
+    "flowertrick": 1.0,
+    "tripleaxel": 1.0,
+    "knockoff": 0.6102,
+    "uturn": 0.5991,
+    "suckerpunch": 0.1719,
+    "thunderpunch": 0.1649,
+    "lowkick": 0.1076,
+    "playrough": 0.0643,
+    "throatchop": 0.0442,
+    "brickbreak": 0.0211,
+    "toxicspikes": 0.0201,
+    "foulplay": 0.0181,
+    "aurasphere": 0.0181,
+    "powergem": 0.0151,
+    "trick": 0.0141,
+    "taunt": 0.0121
+   },
+   "habilitats": {
+    "overgrow": 0.002,
+    "protean": 0.998
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.7217,
+    "Focus Sash": 0.23,
+    "Choice Scarf": 0.035,
+    "Leftovers": 0.0083,
+    "Sitrus Berry": 0.0033,
+    "Pecha Berry": 0.0017
+   }
+  },
+  "meowstic": {
+   "especie": "Meowstic",
+   "conjunts": 98,
+   "moviments": {
+    "reflect": 0.9644,
+    "lightscreen": 0.9012,
+    "alluringvoice": 0.6324,
+    "yawn": 0.5059,
+    "thunderwave": 0.332,
+    "psychicterrain": 0.1265,
+    "nastyplot": 0.0949,
+    "psychic": 0.0791,
+    "gravity": 0.0474,
+    "expandingforce": 0.0474,
+    "darkpulse": 0.0474,
+    "batonpass": 0.0474,
+    "energyball": 0.0316,
+    "shadowball": 0.0158,
+    "magicroom": 0.0158,
+    "faketears": 0.0158
+   },
+   "habilitats": {
+    "keeneye": 0.3333,
+    "infiltrator": 0.3333,
+    "prankster": 0.3333
+   },
+   "mega": 0.051,
+   "formes_mega": {
+    "Meowstic-M-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Meowsticite": 0.3125,
+    "Focus Sash": 0.1875,
+    "Life Orb": 0.1875,
+    "Light Clay": 0.125,
+    "Sitrus Berry": 0.0625,
+    "Leftovers": 0.0625
+   }
+  },
+  "metagross": {
+   "especie": "Metagross",
+   "conjunts": 2790,
+   "moviments": {
+    "psychicfangs": 0.9913,
+    "bulletpunch": 0.9515,
+    "earthquake": 0.5041,
+    "icepunch": 0.4118,
+    "thunderpunch": 0.3923,
+    "bodypress": 0.1974,
+    "irondefense": 0.1898,
+    "meteormash": 0.1,
+    "hammerarm": 0.0805,
+    "ironhead": 0.0559,
+    "rockslide": 0.0381,
+    "grassknot": 0.0127,
+    "agility": 0.0093,
+    "explosion": 0.0076,
+    "zenheadbutt": 0.0076,
+    "steelroller": 0.0068
+   },
+   "habilitats": {
+    "clearbody": 0.5,
+    "lightmetal": 0.5
+   },
+   "mega": 0.8627,
+   "formes_mega": {
+    "Metagross-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Metagrossite": 0.9877,
+    "Sitrus Berry": 0.007,
+    "Life Orb": 0.0012,
+    "Leftovers": 0.0008,
+    "Air Balloon": 0.0008,
+    "Normal Gem": 0.0008
+   }
+  },
+  "milotic": {
+   "especie": "Milotic",
+   "conjunts": 228,
+   "moviments": {
+    "scald": 1.0,
+    "recover": 0.652,
+    "icebeam": 0.4053,
+    "coil": 0.3436,
+    "hypnosis": 0.326,
+    "mirrorcoat": 0.2291,
+    "dragontail": 0.2115,
+    "haze": 0.1762,
+    "surf": 0.0705,
+    "flipturn": 0.0705,
+    "alluringvoice": 0.0617,
+    "protect": 0.0529,
+    "raindance": 0.0441,
+    "drainingkiss": 0.0352,
+    "breakingswipe": 0.0352,
+    "muddywater": 0.0264
+   },
+   "habilitats": {
+    "marvelscale": 0.0877,
+    "competitive": 0.7456,
+    "cutecharm": 0.1667
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.7727,
+    "Sitrus Berry": 0.1648,
+    "Rocky Helmet": 0.0398,
+    "Life Orb": 0.017,
+    "Grassy Seed": 0.0057
+   }
+  },
+  "mimikyu": {
+   "especie": "Mimikyu",
+   "conjunts": 5815,
+   "moviments": {
+    "playrough": 1.0,
+    "shadowsneak": 1.0,
+    "swordsdance": 0.7883,
+    "shadowclaw": 0.7056,
+    "curse": 0.097,
+    "trickroom": 0.0703,
+    "drainpunch": 0.0571,
+    "woodhammer": 0.0406,
+    "willowisp": 0.0113,
+    "protect": 0.0073,
+    "destinybond": 0.0062,
+    "substitute": 0.0051,
+    "trick": 0.0044,
+    "lightscreen": 0.0033,
+    "painsplit": 0.0029,
+    "thunderwave": 0.0018
+   },
+   "habilitats": {
+    "disguise": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.9747,
+    "Lum Berry": 0.0087,
+    "Red Card": 0.0049,
+    "Rocky Helmet": 0.004,
+    "Leftovers": 0.0023,
+    "Sitrus Berry": 0.0017
+   }
+  },
+  "morpeko": {
+   "especie": "Morpeko",
+   "conjunts": 21,
+   "moviments": {
+    "aurawheel": 1.0,
+    "batonpass": 0.4706,
+    "protect": 0.4706,
+    "fakeout": 0.3529,
+    "knockoff": 0.2353,
+    "crunch": 0.1176,
+    "endure": 0.1176,
+    "thunder": 0.1176,
+    "firefang": 0.1176,
+    "reversal": 0.1176,
+    "endeavor": 0.1176
+   },
+   "habilitats": {
+    "hungerswitch": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 1.0
+   }
+  },
+  "mudsdale": {
+   "especie": "Mudsdale",
+   "conjunts": 35,
+   "moviments": {
+    "stealthrock": 1.0,
+    "earthquake": 0.9492,
+    "bodypress": 0.678,
+    "roar": 0.5424,
+    "rocktomb": 0.2712,
+    "fissure": 0.1356,
+    "bodyslam": 0.0678,
+    "rest": 0.0678,
+    "smackdown": 0.0678,
+    "rockslide": 0.0678
+   },
+   "habilitats": {
+    "owntempo": 0.0813,
+    "stamina": 0.8374,
+    "innerfocus": 0.0813
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.5,
+    "Leftovers": 0.4167,
+    "Passho Berry": 0.0417,
+    "Rocky Helmet": 0.0417
+   }
+  },
+  "musharna": {
+   "especie": "Musharna",
+   "conjunts": 25,
+   "moviments": {
+    "trickroom": 1.0,
+    "yawn": 1.0,
+    "healingwish": 0.8667,
+    "psychic": 0.6667,
+    "moonblast": 0.0667
+   },
+   "habilitats": {
+    "forewarn": 0.3333,
+    "synchronize": 0.3333,
+    "telepathy": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.9444,
+    "Leftovers": 0.0556
+   }
+  },
+  "ninetales": {
+   "especie": "Ninetales",
+   "conjunts": 37,
+   "moviments": {
+    "solarbeam": 0.8,
+    "memento": 0.5333,
+    "weatherball": 0.5333,
+    "flamethrower": 0.3556,
+    "willowisp": 0.2667,
+    "fireblast": 0.1778,
+    "encore": 0.1778,
+    "darkpulse": 0.1778,
+    "mysticalfire": 0.0889,
+    "psyshock": 0.0889,
+    "healingwish": 0.0889,
+    "overheat": 0.0889,
+    "faketears": 0.0889,
+    "calmmind": 0.0889,
+    "heatwave": 0.0889,
+    "scorchingsands": 0.0889
+   },
+   "habilitats": {
+    "flashfire": 0.119,
+    "drought": 0.881
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.4,
+    "Air Balloon": 0.4,
+    "Focus Sash": 0.2
+   }
+  },
+  "ninetalesalola": {
+   "especie": "Ninetales-Alola",
+   "conjunts": 1100,
+   "moviments": {
+    "auroraveil": 1.0,
+    "blizzard": 0.6942,
+    "freezedry": 0.5947,
+    "encore": 0.4774,
+    "moonblast": 0.3461,
+    "nastyplot": 0.0418,
+    "mistyterrain": 0.0398,
+    "snowscape": 0.0318,
+    "painsplit": 0.0298,
+    "batonpass": 0.0219,
+    "darkpulse": 0.0139,
+    "agility": 0.0119,
+    "safeguard": 0.0119,
+    "calmmind": 0.008,
+    "roar": 0.008,
+    "hypnosis": 0.008
+   },
+   "habilitats": {
+    "snowcloak": 0.0046,
+    "snowwarning": 0.9954
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Light Clay": 0.325,
+    "Focus Sash": 0.2,
+    "Leftovers": 0.125,
+    "Life Orb": 0.1,
+    "Air Balloon": 0.1,
+    "Sitrus Berry": 0.075
+   }
+  },
+  "noivern": {
+   "especie": "Noivern",
+   "conjunts": 32,
+   "moviments": {
+    "dracometeor": 1.0,
+    "uturn": 0.7179,
+    "taunt": 0.6154,
+    "airslash": 0.6154,
+    "switcheroo": 0.4103,
+    "dragontail": 0.2051,
+    "tailwind": 0.1026,
+    "hurricane": 0.1026,
+    "flamethrower": 0.1026,
+    "superfang": 0.1026
+   },
+   "habilitats": {
+    "frisk": 0.3333,
+    "infiltrator": 0.3333,
+    "telepathy": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 1.0
+   }
+  },
+  "orthworm": {
+   "especie": "Orthworm",
+   "conjunts": 215,
+   "moviments": {
+    "shedtail": 1.0,
+    "stealthrock": 0.6835,
+    "bodypress": 0.6582,
+    "heavyslam": 0.3038,
+    "metalburst": 0.2911,
+    "irondefense": 0.1899,
+    "spikes": 0.0506,
+    "ironhead": 0.0506,
+    "rest": 0.0253,
+    "sandtomb": 0.0253,
+    "mudslap": 0.0253,
+    "irontail": 0.0253,
+    "coil": 0.0253,
+    "rocktomb": 0.0253,
+    "mudshot": 0.0127,
+    "protect": 0.0127
+   },
+   "habilitats": {
+    "eartheater": 0.5,
+    "sandveil": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.8141,
+    "Leftovers": 0.1538,
+    "Focus Sash": 0.0192,
+    "Chesto Berry": 0.0064,
+    "Rocky Helmet": 0.0064
+   }
+  },
+  "overqwil": {
+   "especie": "Overqwil",
+   "conjunts": 130,
+   "moviments": {
+    "minimize": 0.7778,
+    "substitute": 0.5972,
+    "swordsdance": 0.4861,
+    "crunch": 0.3889,
+    "toxicspikes": 0.25,
+    "poisonjab": 0.1944,
+    "throatchop": 0.1667,
+    "barbbarrage": 0.1667,
+    "liquidation": 0.1389,
+    "toxic": 0.0972,
+    "acupressure": 0.0972,
+    "rest": 0.0833,
+    "spite": 0.0694,
+    "destinybond": 0.0556,
+    "chillingwater": 0.0556,
+    "painsplit": 0.0556
+   },
+   "habilitats": {
+    "poisonpoint": 0.0306,
+    "swiftswim": 0.0306,
+    "intimidate": 0.9388
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.7143,
+    "Life Orb": 0.2024,
+    "Sitrus Berry": 0.0476,
+    "Focus Sash": 0.0119,
+    "Leppa Berry": 0.0119,
+    "Air Balloon": 0.0119
+   }
+  },
+  "palafin": {
+   "especie": "Palafin",
+   "conjunts": 484,
+   "moviments": {
+    "flipturn": 1.0,
+    "wavecrash": 0.8432,
+    "jetpunch": 0.8072,
+    "closecombat": 0.5296,
+    "icepunch": 0.1542,
+    "drainpunch": 0.1542,
+    "bulkup": 0.1131,
+    "liquidation": 0.0154,
+    "outrage": 0.0103,
+    "waterfall": 0.0103,
+    "taunt": 0.0103,
+    "protect": 0.0103,
+    "aquajet": 0.0103,
+    "aquatail": 0.0051,
+    "aurasphere": 0.0051,
+    "zenheadbutt": 0.0051
+   },
+   "habilitats": {
+    "zerotohero": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.5189,
+    "Lum Berry": 0.1792,
+    "Leftovers": 0.1226,
+    "Sitrus Berry": 0.0755,
+    "Eject Button": 0.0472,
+    "Mystic Water": 0.0283
+   }
+  },
+  "pawmot": {
+   "especie": "Pawmot",
+   "conjunts": 686,
+   "moviments": {
+    "revivalblessing": 1.0,
+    "doubleshock": 0.9021,
+    "closecombat": 0.5719,
+    "icepunch": 0.5549,
+    "machpunch": 0.4391,
+    "nuzzle": 0.0885,
+    "fakeout": 0.0545,
+    "encore": 0.0306,
+    "firepunch": 0.0306,
+    "thunderpunch": 0.0136,
+    "voltswitch": 0.0102,
+    "protect": 0.0102,
+    "knockoff": 0.0102,
+    "wish": 0.0102,
+    "lowkick": 0.0068,
+    "doubleedge": 0.0034
+   },
+   "habilitats": {
+    "voltabsorb": 0.3333,
+    "naturalcure": 0.3333,
+    "ironfist": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.8459,
+    "Leppa Berry": 0.0525,
+    "Air Balloon": 0.0492,
+    "Life Orb": 0.0459,
+    "Sitrus Berry": 0.0066
+   }
+  },
+  "pelipper": {
+   "especie": "Pelipper",
+   "conjunts": 2015,
+   "moviments": {
+    "hurricane": 1.0,
+    "surf": 0.8339,
+    "uturn": 0.7527,
+    "weatherball": 0.4293,
+    "icebeam": 0.4152,
+    "tailwind": 0.182,
+    "hydropump": 0.0583,
+    "roost": 0.0371,
+    "protect": 0.0159,
+    "quickattack": 0.0071,
+    "blizzard": 0.0071,
+    "airslash": 0.0071,
+    "muddywater": 0.0053,
+    "knockoff": 0.0053,
+    "soak": 0.0035,
+    "icywind": 0.0018
+   },
+   "habilitats": {
+    "keeneye": 0.0017,
+    "drizzle": 0.9966,
+    "raindish": 0.0017
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.4651,
+    "Damp Rock": 0.1628,
+    "Life Orb": 0.1395,
+    "Sitrus Berry": 0.0775,
+    "Eject Button": 0.0698,
+    "Leftovers": 0.0388
+   }
+  },
+  "persianalola": {
+   "especie": "Persian-Alola",
+   "conjunts": 25,
+   "moviments": {
+    "foulplay": 1.0,
+    "partingshot": 1.0,
+    "taunt": 0.4545,
+    "fakeout": 0.3636,
+    "thunderwave": 0.2727,
+    "knockoff": 0.1818,
+    "burningjealousy": 0.0909,
+    "switcheroo": 0.0909
+   },
+   "habilitats": {
+    "furcoat": 0.3333,
+    "technician": 0.3333,
+    "rattled": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Rocky Helmet": 0.6364,
+    "Leftovers": 0.3636
+   }
+  },
+  "pidgeot": {
+   "especie": "Pidgeot",
+   "conjunts": 25,
+   "moviments": {
+    "hurricane": 1.0,
+    "hyperbeam": 0.7,
+    "heatwave": 0.5,
+    "tailwind": 0.3,
+    "substitute": 0.2,
+    "roost": 0.2,
+    "airslash": 0.2,
+    "agility": 0.1
+   },
+   "habilitats": {
+    "keeneye": 0.3333,
+    "tangledfeet": 0.3333,
+    "bigpecks": 0.3333
+   },
+   "mega": 0.96,
+   "formes_mega": {
+    "Pidgeot-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Pidgeotite": 1.0
+   }
+  },
+  "pikachu": {
+   "especie": "Pikachu",
+   "conjunts": 39,
+   "moviments": {
+    "risingvoltage": 0.9231,
+    "quickattack": 0.6154,
+    "alluringvoice": 0.3846,
+    "thunderbolt": 0.3846,
+    "endeavor": 0.3077,
+    "surf": 0.2308,
+    "fakeout": 0.2308,
+    "volttackle": 0.2308,
+    "playrough": 0.1538,
+    "irontail": 0.1538,
+    "protect": 0.0769,
+    "feint": 0.0769,
+    "endure": 0.0769,
+    "nuzzle": 0.0769,
+    "trailblaze": 0.0769
+   },
+   "habilitats": {
+    "static": 0.5,
+    "lightningrod": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 1.0
+   }
+  },
+  "pincurchin": {
+   "especie": "Pincurchin",
+   "conjunts": 53,
+   "moviments": {
+    "memento": 1.0,
+    "risingvoltage": 0.6207,
+    "spikes": 0.4138,
+    "suckerpunch": 0.3448,
+    "discharge": 0.2759,
+    "thunderwave": 0.2759,
+    "scald": 0.2069,
+    "painsplit": 0.1379,
+    "endure": 0.1379,
+    "electroweb": 0.069,
+    "zingzap": 0.069,
+    "liquidation": 0.069,
+    "supercellslam": 0.069,
+    "protect": 0.069,
+    "selfdestruct": 0.069,
+    "thunder": 0.069
+   },
+   "habilitats": {
+    "lightningrod": 0.0794,
+    "electricsurge": 0.9206
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Air Balloon": 0.3125,
+    "Rocky Helmet": 0.25,
+    "Focus Sash": 0.125,
+    "Life Orb": 0.125,
+    "Electric Seed": 0.0625,
+    "Shuca Berry": 0.0625
+   }
+  },
+  "pinsir": {
+   "especie": "Pinsir",
+   "conjunts": 48,
+   "moviments": {
+    "quickattack": 0.7907,
+    "substitute": 0.5116,
+    "guillotine": 0.5116,
+    "bodyslam": 0.4651,
+    "swordsdance": 0.4186,
+    "earthquake": 0.3256,
+    "flail": 0.186,
+    "detect": 0.186,
+    "rocktomb": 0.1395,
+    "stormthrow": 0.1395,
+    "thrash": 0.093,
+    "lunge": 0.0465,
+    "feint": 0.0465,
+    "gigaimpact": 0.0465,
+    "closecombat": 0.0465,
+    "attract": 0.0465
+   },
+   "habilitats": {
+    "hypercutter": 0.1515,
+    "moldbreaker": 0.4697,
+    "moxie": 0.3788
+   },
+   "mega": 0.8958,
+   "formes_mega": {
+    "Pinsir-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Pinsirite": 1.0
+   }
+  },
+  "politoed": {
+   "especie": "Politoed",
+   "conjunts": 186,
+   "moviments": {
+    "surf": 0.5511,
+    "perishsong": 0.5511,
+    "icebeam": 0.4978,
+    "protect": 0.4978,
+    "encore": 0.4267,
+    "whirlpool": 0.3556,
+    "weatherball": 0.2667,
+    "hydropump": 0.2133,
+    "haze": 0.1422,
+    "icywind": 0.1244,
+    "chillingwater": 0.0711,
+    "hypnosis": 0.0533,
+    "muddywater": 0.0533,
+    "earthpower": 0.0533,
+    "endeavor": 0.0533,
+    "psychic": 0.0533
+   },
+   "habilitats": {
+    "waterabsorb": 0.0174,
+    "damp": 0.0174,
+    "drizzle": 0.9653
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Eject Button": 0.6991,
+    "Rocky Helmet": 0.1593,
+    "Leftovers": 0.0531,
+    "Sitrus Berry": 0.0442,
+    "Life Orb": 0.0177,
+    "Wacan Berry": 0.0088
+   }
+  },
+  "polteageist": {
+   "especie": "Polteageist",
+   "conjunts": 134,
+   "moviments": {
+    "shellsmash": 1.0,
+    "shadowball": 0.7849,
+    "storedpower": 0.7094,
+    "batonpass": 0.4981,
+    "gigadrain": 0.2113,
+    "strengthsap": 0.1057,
+    "willowisp": 0.0604,
+    "protect": 0.0302,
+    "hex": 0.0151,
+    "psyshock": 0.0151,
+    "substitute": 0.0151
+   },
+   "habilitats": {
+    "weakarmor": 0.6575,
+    "cursedbody": 0.3425
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "White Herb": 0.5333,
+    "Focus Sash": 0.4333,
+    "Sitrus Berry": 0.0333
+   }
+  },
+  "polteageistantique": {
+   "especie": "Polteageist-Antique",
+   "conjunts": 75,
+   "moviments": {
+    "shellsmash": 1.0,
+    "shadowball": 0.9929,
+    "batonpass": 0.8794,
+    "strengthsap": 0.2553,
+    "storedpower": 0.1418,
+    "gigadrain": 0.0284,
+    "memento": 0.0284,
+    "hyperbeam": 0.0284
+   },
+   "habilitats": {
+    "weakarmor": 0.35,
+    "cursedbody": 0.65
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "White Herb": 0.8947,
+    "Focus Sash": 0.0702,
+    "Wise Glasses": 0.0175,
+    "Sitrus Berry": 0.0175
+   }
+  },
+  "primarina": {
+   "especie": "Primarina",
+   "conjunts": 6768,
+   "moviments": {
+    "moonblast": 1.0,
+    "sparklingaria": 0.9578,
+    "aquajet": 0.6822,
+    "encore": 0.2395,
+    "calmmind": 0.1822,
+    "surf": 0.0938,
+    "flipturn": 0.0653,
+    "hypervoice": 0.0204,
+    "rest": 0.015,
+    "protect": 0.0142,
+    "drainingkiss": 0.0131,
+    "energyball": 0.0123,
+    "psychicnoise": 0.0104,
+    "icebeam": 0.0092,
+    "substitute": 0.0069,
+    "perishsong": 0.0061
+   },
+   "habilitats": {
+    "torrent": 0.5,
+    "liquidvoice": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.662,
+    "Leftovers": 0.2932,
+    "Focus Sash": 0.0109,
+    "Chesto Berry": 0.0086,
+    "Lum Berry": 0.0065,
+    "Air Balloon": 0.0062
+   }
+  },
+  "pyroar": {
+   "especie": "Pyroar",
+   "conjunts": 143,
+   "moviments": {
+    "flamethrower": 1.0,
+    "overheat": 0.9483,
+    "hypervoice": 0.3448,
+    "yawn": 0.2931,
+    "substitute": 0.1897,
+    "darkpulse": 0.1897,
+    "protect": 0.1379,
+    "willowisp": 0.0862,
+    "scorchingsands": 0.069,
+    "taunt": 0.0517,
+    "fireblast": 0.0517,
+    "sunnyday": 0.0345,
+    "solarbeam": 0.0345,
+    "heatwave": 0.0172,
+    "flamecharge": 0.0172,
+    "flareblitz": 0.0172
+   },
+   "habilitats": {
+    "rivalry": 0.0469,
+    "unnerve": 0.9061,
+    "moxie": 0.0469
+   },
+   "mega": 0.8462,
+   "formes_mega": {
+    "Pyroar-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Pyroarite": 1.0
+   }
+  },
+  "quaquaval": {
+   "especie": "Quaquaval",
+   "conjunts": 135,
+   "moviments": {
+    "aquastep": 1.0,
+    "closecombat": 0.8791,
+    "aquajet": 0.3297,
+    "tripleaxel": 0.2418,
+    "icespinner": 0.1978,
+    "swordsdance": 0.1978,
+    "knockoff": 0.1538,
+    "bulkup": 0.1099,
+    "bravebird": 0.1099,
+    "batonpass": 0.044,
+    "uturn": 0.044,
+    "roost": 0.044,
+    "brickbreak": 0.044,
+    "flipturn": 0.022,
+    "wavecrash": 0.022,
+    "upperhand": 0.022
+   },
+   "habilitats": {
+    "torrent": 0.0725,
+    "moxie": 0.9275
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.6562,
+    "Focus Sash": 0.2344,
+    "Sitrus Berry": 0.0469,
+    "Leftovers": 0.0469,
+    "Psychic Seed": 0.0156
+   }
+  },
+  "raichu": {
+   "especie": "Raichu",
+   "conjunts": 1254,
+   "moviments": {
+    "zapcannon": 1.0,
+    "focusblast": 0.8057,
+    "fakeout": 0.2591,
+    "nastyplot": 0.2352,
+    "alluringvoice": 0.2308,
+    "grassknot": 0.2134,
+    "substitute": 0.1829,
+    "voltswitch": 0.1677,
+    "volttackle": 0.0719,
+    "protect": 0.0414,
+    "surf": 0.0392,
+    "encore": 0.0327,
+    "playrough": 0.0218,
+    "thunderbolt": 0.0174,
+    "dazzlinggleam": 0.0174,
+    "trailblaze": 0.0109
+   },
+   "habilitats": {
+    "static": 0.2821,
+    "lightningrod": 0.7179
+   },
+   "mega": 0.9083,
+   "formes_mega": {
+    "Raichu-Mega-Y": 0.9508,
+    "Raichu-Mega-X": 0.0492
+   },
+   "objectes_revelats": {
+    "Raichunite Y": 0.9426,
+    "Raichunite X": 0.0487,
+    "Life Orb": 0.0035,
+    "Focus Sash": 0.0035,
+    "Sitrus Berry": 0.0009,
+    "Air Balloon": 0.0009
+   }
+  },
+  "rampardos": {
+   "especie": "Rampardos",
+   "conjunts": 24,
+   "moviments": {
+    "rockslide": 1.0,
+    "headsmash": 0.7143,
+    "earthquake": 0.7143,
+    "thunderpunch": 0.2857,
+    "firepunch": 0.1429,
+    "swordsdance": 0.1429,
+    "doubleedge": 0.1429,
+    "zenheadbutt": 0.1429,
+    "crunch": 0.1429,
+    "superpower": 0.1429,
+    "stoneedge": 0.1429
+   },
+   "habilitats": {
+    "moldbreaker": 0.7059,
+    "sheerforce": 0.2941
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.8,
+    "Focus Sash": 0.2
+   }
+  },
+  "reuniclus": {
+   "especie": "Reuniclus",
+   "conjunts": 45,
+   "moviments": {
+    "trickroom": 0.7826,
+    "calmmind": 0.6522,
+    "recover": 0.3913,
+    "psychic": 0.3478,
+    "shadowball": 0.3043,
+    "storedpower": 0.2609,
+    "focusblast": 0.2174,
+    "acidarmor": 0.2174,
+    "psyshock": 0.2174,
+    "energyball": 0.087,
+    "flashcannon": 0.087,
+    "psychicterrain": 0.087,
+    "encore": 0.087,
+    "sunnyday": 0.087,
+    "expandingforce": 0.0435,
+    "knockoff": 0.0435
+   },
+   "habilitats": {
+    "overcoat": 0.303,
+    "magicguard": 0.303,
+    "regenerator": 0.3939
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.6957,
+    "Colbur Berry": 0.1304,
+    "Life Orb": 0.1304,
+    "Focus Sash": 0.0435
+   }
+  },
+  "rhyperior": {
+   "especie": "Rhyperior",
+   "conjunts": 33,
+   "moviments": {
+    "earthquake": 1.0,
+    "protect": 0.8571,
+    "metalburst": 0.5714,
+    "stoneedge": 0.4762,
+    "horndrill": 0.1905,
+    "rockwrecker": 0.1905,
+    "stealthrock": 0.1905,
+    "rockblast": 0.0952,
+    "rockslide": 0.0952,
+    "swordsdance": 0.0952,
+    "doubleedge": 0.0952
+   },
+   "habilitats": {
+    "lightningrod": 0.3333,
+    "solidrock": 0.3333,
+    "reckless": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.5385,
+    "Focus Sash": 0.2308,
+    "Passho Berry": 0.0769,
+    "Leftovers": 0.0769,
+    "Rocky Helmet": 0.0769
+   }
+  },
+  "rillaboom": {
+   "especie": "Rillaboom",
+   "conjunts": 914,
+   "moviments": {
+    "grassyglide": 1.0,
+    "uturn": 0.5969,
+    "drumbeating": 0.5573,
+    "highhorsepower": 0.4356,
+    "knockoff": 0.2942,
+    "woodhammer": 0.2885,
+    "fakeout": 0.1867,
+    "swordsdance": 0.1301,
+    "drainpunch": 0.0537,
+    "superpower": 0.0537,
+    "leechseed": 0.0339,
+    "taunt": 0.0311,
+    "earthquake": 0.017,
+    "bulkup": 0.0113,
+    "endeavor": 0.0085,
+    "protect": 0.0085
+   },
+   "habilitats": {
+    "overgrow": 0.0054,
+    "grassysurge": 0.9946
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.6088,
+    "Grassy Seed": 0.2479,
+    "Leftovers": 0.0413,
+    "Eject Button": 0.0413,
+    "Sitrus Berry": 0.022,
+    "Miracle Seed": 0.011
+   }
+  },
+  "roserade": {
+   "especie": "Roserade",
+   "conjunts": 28,
+   "moviments": {
+    "gigadrain": 0.7458,
+    "protect": 0.7458,
+    "leechseed": 0.6102,
+    "sludgebomb": 0.5424,
+    "toxic": 0.339,
+    "sleeppowder": 0.2712,
+    "shadowball": 0.2034,
+    "trailblaze": 0.1356,
+    "dazzlinggleam": 0.1356,
+    "leafstorm": 0.0678,
+    "toxicspikes": 0.0678,
+    "spikes": 0.0678,
+    "energyball": 0.0678
+   },
+   "habilitats": {
+    "naturalcure": 0.2778,
+    "poisonpoint": 0.4444,
+    "technician": 0.2778
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.7059,
+    "Life Orb": 0.1765,
+    "White Herb": 0.0588,
+    "Focus Sash": 0.0588
+   }
+  },
+  "rotomheat": {
+   "especie": "Rotom-Heat",
+   "conjunts": 700,
+   "moviments": {
+    "overheat": 1.0,
+    "voltswitch": 0.7951,
+    "thunderbolt": 0.7564,
+    "willowisp": 0.3905,
+    "nastyplot": 0.2674,
+    "trick": 0.1583,
+    "rest": 0.1091,
+    "painsplit": 0.102,
+    "darkpulse": 0.0457,
+    "foulplay": 0.0281,
+    "thunderwave": 0.0281,
+    "lightscreen": 0.0141,
+    "substitute": 0.0141,
+    "protect": 0.0106,
+    "reflect": 0.007,
+    "hex": 0.007
+   },
+   "habilitats": {
+    "levitate": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.3884,
+    "Sitrus Berry": 0.2355,
+    "Chesto Berry": 0.186,
+    "Rocky Helmet": 0.0702,
+    "Life Orb": 0.0372,
+    "Choice Scarf": 0.0289
+   }
+  },
+  "rotommow": {
+   "especie": "Rotom-Mow",
+   "conjunts": 68,
+   "moviments": {
+    "thunderbolt": 1.0,
+    "voltswitch": 0.9485,
+    "leafstorm": 0.7835,
+    "trick": 0.701,
+    "willowisp": 0.3299,
+    "nastyplot": 0.0825,
+    "darkpulse": 0.0825,
+    "discharge": 0.0412
+   },
+   "habilitats": {
+    "levitate": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.3571,
+    "White Herb": 0.2857,
+    "Choice Scarf": 0.1429,
+    "Yache Berry": 0.0714,
+    "Air Balloon": 0.0714,
+    "Leftovers": 0.0714
+   }
+  },
+  "rotomwash": {
+   "especie": "Rotom-Wash",
+   "conjunts": 1346,
+   "moviments": {
+    "hydropump": 1.0,
+    "voltswitch": 0.962,
+    "willowisp": 0.7319,
+    "thunderbolt": 0.5562,
+    "painsplit": 0.1775,
+    "trick": 0.0942,
+    "discharge": 0.0707,
+    "nastyplot": 0.0616,
+    "lightscreen": 0.0507,
+    "thunderwave": 0.0453,
+    "shadowball": 0.0199,
+    "protect": 0.0163,
+    "foulplay": 0.0145,
+    "hex": 0.0127,
+    "rest": 0.0127,
+    "darkpulse": 0.0127
+   },
+   "habilitats": {
+    "levitate": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.5961,
+    "Sitrus Berry": 0.3471,
+    "Rocky Helmet": 0.0155,
+    "Chesto Berry": 0.0129,
+    "Choice Scarf": 0.0103,
+    "Life Orb": 0.009
+   }
+  },
+  "runerigus": {
+   "especie": "Runerigus",
+   "conjunts": 28,
+   "moviments": {
+    "trickroom": 0.9032,
+    "earthquake": 0.4516,
+    "memento": 0.3871,
+    "willowisp": 0.3871,
+    "poltergeist": 0.3226,
+    "bodypress": 0.2581,
+    "stealthrock": 0.2581,
+    "destinybond": 0.1935,
+    "irondefense": 0.1935,
+    "nightshade": 0.129,
+    "rest": 0.0645,
+    "amnesia": 0.0645,
+    "meanlook": 0.0645,
+    "protect": 0.0645,
+    "curse": 0.0645,
+    "phantomforce": 0.0645
+   },
+   "habilitats": {
+    "wanderingspirit": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.4375,
+    "Sitrus Berry": 0.4375,
+    "Rindo Berry": 0.0625,
+    "Life Orb": 0.0625
+   }
+  },
+  "sableye": {
+   "especie": "Sableye",
+   "conjunts": 303,
+   "moviments": {
+    "willowisp": 0.6776,
+    "reflect": 0.5527,
+    "lightscreen": 0.5111,
+    "recover": 0.4577,
+    "foulplay": 0.4279,
+    "encore": 0.3566,
+    "taunt": 0.1486,
+    "metalburst": 0.1486,
+    "knockoff": 0.0654,
+    "calmmind": 0.0594,
+    "thunderwave": 0.0594,
+    "raindance": 0.0535,
+    "swagger": 0.0475,
+    "icywind": 0.0475,
+    "sunnyday": 0.0416,
+    "disable": 0.0357
+   },
+   "habilitats": {
+    "keeneye": 0.3333,
+    "stall": 0.3333,
+    "prankster": 0.3333
+   },
+   "mega": 0.2211,
+   "formes_mega": {
+    "Sableye-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Sablenite": 0.6979,
+    "Focus Sash": 0.125,
+    "Leftovers": 0.0625,
+    "Light Clay": 0.0312,
+    "Rocky Helmet": 0.0312,
+    "Sitrus Berry": 0.0208
+   }
+  },
+  "salamence": {
+   "especie": "Salamence",
+   "conjunts": 2902,
+   "moviments": {
+    "doubleedge": 1.0,
+    "earthquake": 0.8044,
+    "dragondance": 0.7334,
+    "dracometeor": 0.3596,
+    "roost": 0.269,
+    "hypervoice": 0.0835,
+    "fireblast": 0.0808,
+    "dragonclaw": 0.063,
+    "flamethrower": 0.0586,
+    "outrage": 0.024,
+    "substitute": 0.0204,
+    "temperflare": 0.0204,
+    "bodyslam": 0.0195,
+    "thrash": 0.0178,
+    "hurricane": 0.0178,
+    "dragonpulse": 0.0124
+   },
+   "habilitats": {
+    "intimidate": 0.9941,
+    "moxie": 0.0059
+   },
+   "mega": 0.8184,
+   "formes_mega": {
+    "Salamence-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Salamencite": 0.9806,
+    "Life Orb": 0.0103,
+    "Rocky Helmet": 0.0041,
+    "Leftovers": 0.0029,
+    "Yache Berry": 0.0012,
+    "Focus Sash": 0.0008
+   }
+  },
+  "salazzle": {
+   "especie": "Salazzle",
+   "conjunts": 60,
+   "moviments": {
+    "toxic": 0.7939,
+    "flamethrower": 0.5191,
+    "protect": 0.3359,
+    "substitute": 0.2748,
+    "toxicspikes": 0.2137,
+    "fakeout": 0.2137,
+    "sludgewave": 0.2137,
+    "endeavor": 0.1832,
+    "sludgebomb": 0.1832,
+    "taunt": 0.1527,
+    "thunderwave": 0.1221,
+    "encore": 0.1221,
+    "dragonpulse": 0.0916,
+    "overheat": 0.0916,
+    "nastyplot": 0.0916,
+    "willowisp": 0.0916
+   },
+   "habilitats": {
+    "corrosion": 0.5,
+    "oblivious": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.5312,
+    "Leftovers": 0.2188,
+    "Air Balloon": 0.2188,
+    "Passho Berry": 0.0312
+   }
+  },
+  "samurotthisui": {
+   "especie": "Samurott-Hisui",
+   "conjunts": 785,
+   "moviments": {
+    "ceaselessedge": 1.0,
+    "suckerpunch": 0.5901,
+    "sacredsword": 0.5194,
+    "razorshell": 0.3251,
+    "encore": 0.1731,
+    "aquajet": 0.159,
+    "aquacutter": 0.1519,
+    "swordsdance": 0.1166,
+    "flipturn": 0.0777,
+    "icebeam": 0.0283,
+    "taunt": 0.0212,
+    "vacuumwave": 0.0106,
+    "protect": 0.0106,
+    "copycat": 0.0071,
+    "bulldoze": 0.0071,
+    "icywind": 0.0035
+   },
+   "habilitats": {
+    "torrent": 0.5,
+    "sharpness": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.7179,
+    "Life Orb": 0.1385,
+    "Leftovers": 0.0667,
+    "Sitrus Berry": 0.0462,
+    "Lum Berry": 0.0154,
+    "Black Glasses": 0.0103
+   }
+  },
+  "sceptile": {
+   "especie": "Sceptile",
+   "conjunts": 242,
+   "moviments": {
+    "shedtail": 0.8789,
+    "dragonpulse": 0.7099,
+    "earthpower": 0.6873,
+    "leafstorm": 0.5183,
+    "energyball": 0.338,
+    "gigadrain": 0.1577,
+    "leechseed": 0.1014,
+    "leafblade": 0.0789,
+    "focusblast": 0.0676,
+    "swordsdance": 0.0563,
+    "earthquake": 0.0563,
+    "dragonclaw": 0.0451,
+    "substitute": 0.0338,
+    "vacuumwave": 0.0338,
+    "solarbeam": 0.0338,
+    "rockslide": 0.0338
+   },
+   "habilitats": {
+    "overgrow": 0.5,
+    "unburden": 0.5
+   },
+   "mega": 0.6074,
+   "formes_mega": {
+    "Sceptile-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Sceptilite": 0.7861,
+    "Sitrus Berry": 0.0909,
+    "Electric Seed": 0.0374,
+    "White Herb": 0.0321,
+    "Oran Berry": 0.016,
+    "Life Orb": 0.016
+   }
+  },
+  "scizor": {
+   "especie": "Scizor",
+   "conjunts": 858,
+   "moviments": {
+    "bulletpunch": 1.0,
+    "swordsdance": 0.685,
+    "uturn": 0.6092,
+    "knockoff": 0.3634,
+    "roost": 0.2954,
+    "closecombat": 0.2065,
+    "brickbreak": 0.0784,
+    "bugbite": 0.068,
+    "irondefense": 0.0601,
+    "dualwingbeat": 0.0523,
+    "curse": 0.0444,
+    "batonpass": 0.0288,
+    "trailblaze": 0.0235,
+    "thief": 0.0157,
+    "defog": 0.0131,
+    "pounce": 0.0131
+   },
+   "habilitats": {
+    "swarm": 0.3333,
+    "technician": 0.3333,
+    "lightmetal": 0.3333
+   },
+   "mega": 0.3986,
+   "formes_mega": {
+    "Scizor-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Scizorite": 0.5866,
+    "Life Orb": 0.1801,
+    "Rocky Helmet": 0.1132,
+    "Leftovers": 0.0686,
+    "Sitrus Berry": 0.036,
+    "Occa Berry": 0.0051
+   }
+  },
+  "scolipede": {
+   "especie": "Scolipede",
+   "conjunts": 553,
+   "moviments": {
+    "irondefense": 0.7404,
+    "batonpass": 0.6999,
+    "protect": 0.5842,
+    "swordsdance": 0.509,
+    "earthquake": 0.3297,
+    "substitute": 0.321,
+    "leechlife": 0.269,
+    "gunkshot": 0.1157,
+    "skittersmack": 0.1157,
+    "poisonjab": 0.0983,
+    "toxic": 0.0781,
+    "rest": 0.0607,
+    "rockslide": 0.0174,
+    "megahorn": 0.0145,
+    "rocktomb": 0.0116,
+    "xscissor": 0.0058
+   },
+   "habilitats": {
+    "poisonpoint": 0.0092,
+    "swarm": 0.007,
+    "speedboost": 0.9838
+   },
+   "mega": 0.2532,
+   "formes_mega": {
+    "Scolipede-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Scolipite": 0.4965,
+    "Sitrus Berry": 0.2482,
+    "Focus Sash": 0.1206,
+    "Leftovers": 0.1099,
+    "Life Orb": 0.0071,
+    "Payapa Berry": 0.0035
+   }
+  },
+  "scovillain": {
+   "especie": "Scovillain",
+   "conjunts": 284,
+   "moviments": {
+    "protect": 1.0,
+    "leechseed": 0.8817,
+    "flamethrower": 0.5705,
+    "gigadrain": 0.4862,
+    "substitute": 0.2593,
+    "overheat": 0.2204,
+    "leafstorm": 0.0778,
+    "burningjealousy": 0.0713,
+    "fireblast": 0.0583,
+    "ragepowder": 0.0389,
+    "ingrain": 0.0324,
+    "flareblitz": 0.0324,
+    "firespin": 0.0259,
+    "growth": 0.0194,
+    "energyball": 0.0194,
+    "superfang": 0.0194
+   },
+   "habilitats": {
+    "chlorophyll": 0.0243,
+    "insomnia": 0.0243,
+    "moody": 0.9513
+   },
+   "mega": 0.7359,
+   "formes_mega": {
+    "Scovillain-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Scovillainite": 0.8642,
+    "Leftovers": 0.1193,
+    "Life Orb": 0.0123,
+    "Focus Sash": 0.0041
+   }
+  },
+  "scrafty": {
+   "especie": "Scrafty",
+   "conjunts": 76,
+   "moviments": {
+    "drainpunch": 0.9682,
+    "dragondance": 0.7643,
+    "knockoff": 0.6369,
+    "fakeout": 0.2803,
+    "bulkup": 0.2293,
+    "poisonjab": 0.2038,
+    "ironhead": 0.1274,
+    "crunch": 0.1019,
+    "thunderpunch": 0.1019,
+    "icepunch": 0.0764,
+    "swordsdance": 0.0764,
+    "detect": 0.0764,
+    "taunt": 0.051,
+    "brickbreak": 0.051,
+    "torment": 0.051,
+    "protect": 0.051
+   },
+   "habilitats": {
+    "shedskin": 0.0392,
+    "moxie": 0.0392,
+    "intimidate": 0.9216
+   },
+   "mega": 0.75,
+   "formes_mega": {
+    "Scrafty-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Scraftinite": 0.9048,
+    "Leftovers": 0.0635,
+    "Sitrus Berry": 0.0159,
+    "Eject Button": 0.0159
+   }
+  },
+  "serperior": {
+   "especie": "Serperior",
+   "conjunts": 147,
+   "moviments": {
+    "leafstorm": 1.0,
+    "glare": 0.7365,
+    "dragonpulse": 0.491,
+    "leechseed": 0.3177,
+    "substitute": 0.2599,
+    "taunt": 0.231,
+    "protect": 0.2166,
+    "reflect": 0.1011,
+    "lightscreen": 0.0866,
+    "gigadrain": 0.0722,
+    "synthesis": 0.0289,
+    "shadowball": 0.0144,
+    "nastyplot": 0.0144,
+    "hypervoice": 0.0144,
+    "grassyterrain": 0.0144,
+    "coil": 0.0144
+   },
+   "habilitats": {
+    "overgrow": 0.5,
+    "contrary": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.6774,
+    "Focus Sash": 0.1452,
+    "Occa Berry": 0.0645,
+    "Life Orb": 0.0645,
+    "Kebia Berry": 0.0161,
+    "Shell Bell": 0.0161
+   }
+  },
+  "sharpedo": {
+   "especie": "Sharpedo",
+   "conjunts": 127,
+   "moviments": {
+    "protect": 1.0,
+    "crunch": 0.9431,
+    "destinybond": 0.6179,
+    "earthquake": 0.3415,
+    "icefang": 0.2439,
+    "aquajet": 0.2276,
+    "liquidation": 0.1789,
+    "darkpulse": 0.0976,
+    "substitute": 0.0813,
+    "waterfall": 0.0488,
+    "closecombat": 0.0325,
+    "psychicfangs": 0.0325,
+    "icebeam": 0.0163,
+    "flipturn": 0.0163,
+    "hydropump": 0.0163,
+    "avalanche": 0.0163
+   },
+   "habilitats": {
+    "roughskin": 0.0459,
+    "speedboost": 0.9541
+   },
+   "mega": 0.4173,
+   "formes_mega": {
+    "Sharpedo-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Sharpedonite": 0.6235,
+    "Focus Sash": 0.3059,
+    "Life Orb": 0.0706
+   }
+  },
+  "simipour": {
+   "especie": "Simipour",
+   "conjunts": 28,
+   "moviments": {
+    "hydropump": 1.0,
+    "icebeam": 0.8372,
+    "flipturn": 0.5581,
+    "scald": 0.2791,
+    "surf": 0.186,
+    "nastyplot": 0.186,
+    "grassknot": 0.186,
+    "fakeout": 0.093,
+    "attract": 0.093,
+    "focusblast": 0.093,
+    "protect": 0.093,
+    "icywind": 0.093,
+    "stuffcheeks": 0.093,
+    "recycle": 0.093
+   },
+   "habilitats": {
+    "gluttony": 0.5,
+    "torrent": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.5,
+    "Life Orb": 0.3333,
+    "Sitrus Berry": 0.1667
+   }
+  },
+  "simisage": {
+   "especie": "Simisage",
+   "conjunts": 32,
+   "moviments": {
+    "fakeout": 1.0,
+    "seedbomb": 0.8627,
+    "rockslide": 0.8627,
+    "gunkshot": 0.3922,
+    "bulletseed": 0.3137,
+    "lowkick": 0.1569,
+    "leechseed": 0.0784,
+    "taunt": 0.0784,
+    "substitute": 0.0784,
+    "nastyplot": 0.0784,
+    "focusblast": 0.0784
+   },
+   "habilitats": {
+    "gluttony": 0.5,
+    "overgrow": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.4706,
+    "Focus Sash": 0.2941,
+    "Sitrus Berry": 0.1176,
+    "Bright Powder": 0.0588,
+    "Leftovers": 0.0588
+   }
+  },
+  "simisear": {
+   "especie": "Simisear",
+   "conjunts": 27,
+   "moviments": {
+    "scorchingsands": 1.0,
+    "attract": 0.4878,
+    "nastyplot": 0.4878,
+    "fireblast": 0.3902,
+    "rockslide": 0.3902,
+    "flamethrower": 0.3902,
+    "willowisp": 0.1951,
+    "fakeout": 0.1951,
+    "flareblitz": 0.1951,
+    "crunch": 0.0976,
+    "grassknot": 0.0976
+   },
+   "habilitats": {
+    "gluttony": 0.5,
+    "blaze": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.9,
+    "Shuca Berry": 0.1
+   }
+  },
+  "sinistcha": {
+   "especie": "Sinistcha",
+   "conjunts": 90,
+   "moviments": {
+    "trickroom": 0.9176,
+    "matchagotcha": 0.8941,
+    "shadowball": 0.8706,
+    "strengthsap": 0.5882,
+    "calmmind": 0.3294,
+    "protect": 0.0941,
+    "substitute": 0.0706,
+    "lifedew": 0.0706,
+    "stunspore": 0.0471,
+    "ragepowder": 0.0235,
+    "irondefense": 0.0235,
+    "energyball": 0.0235,
+    "hex": 0.0235,
+    "memento": 0.0235
+   },
+   "habilitats": {
+    "hospitality": 0.5,
+    "heatproof": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Rocky Helmet": 0.463,
+    "Leftovers": 0.3333,
+    "Sitrus Berry": 0.0926,
+    "Kasib Berry": 0.037,
+    "Grassy Seed": 0.0185,
+    "Big Root": 0.0185
+   }
+  },
+  "sinistchamasterpiece": {
+   "especie": "Sinistcha-Masterpiece",
+   "conjunts": 24,
+   "moviments": {
+    "matchagotcha": 1.0,
+    "strengthsap": 0.9231,
+    "calmmind": 0.8205,
+    "shadowball": 0.6154,
+    "irondefense": 0.1026,
+    "lifedew": 0.1026,
+    "substitute": 0.1026
+   },
+   "habilitats": {
+    "hospitality": 0.5,
+    "heatproof": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.5455,
+    "Leftovers": 0.1818,
+    "Life Orb": 0.1818,
+    "Kasib Berry": 0.0909
+   }
+  },
+  "sirfetchd": {
+   "especie": "Sirfetch’d",
+   "conjunts": 86,
+   "moviments": {
+    "meteorassault": 0.9474,
+    "closecombat": 0.807,
+    "leafblade": 0.5965,
+    "firstimpression": 0.5263,
+    "nightslash": 0.3509,
+    "quickattack": 0.2456,
+    "bravebird": 0.1404,
+    "swordsdance": 0.0702,
+    "slash": 0.0351,
+    "quickguard": 0.0351,
+    "throatchop": 0.0351,
+    "protect": 0.0351,
+    "brickbreak": 0.0351,
+    "steelwing": 0.0351,
+    "knockoff": 0.0351,
+    "dualwingbeat": 0.0351
+   },
+   "habilitats": {
+    "steadfast": 0.5,
+    "scrappy": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Life Orb": 0.6667,
+    "Focus Sash": 0.2222,
+    "Leek": 0.1111
+   }
+  },
+  "skarmory": {
+   "especie": "Skarmory",
+   "conjunts": 310,
+   "moviments": {
+    "stealthrock": 0.8603,
+    "roost": 0.4396,
+    "bodypress": 0.4019,
+    "bravebird": 0.383,
+    "whirlwind": 0.3705,
+    "irondefense": 0.27,
+    "spikes": 0.27,
+    "swordsdance": 0.2323,
+    "drillrun": 0.1821,
+    "ironhead": 0.157,
+    "taunt": 0.157,
+    "curse": 0.0628,
+    "drillpeck": 0.0565,
+    "tailwind": 0.0502,
+    "rockslide": 0.0188,
+    "nightslash": 0.0188
+   },
+   "habilitats": {
+    "keeneye": 0.0529,
+    "sturdy": 0.7196,
+    "weakarmor": 0.2275
+   },
+   "mega": 0.2581,
+   "formes_mega": {
+    "Skarmory-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Skarmorite": 0.3306,
+    "Red Card": 0.2273,
+    "Rocky Helmet": 0.1818,
+    "Leftovers": 0.157,
+    "Sitrus Berry": 0.095,
+    "Quick Claw": 0.0041
+   }
+  },
+  "skeledirge": {
+   "especie": "Skeledirge",
+   "conjunts": 664,
+   "moviments": {
+    "torchsong": 1.0,
+    "willowisp": 0.7085,
+    "slackoff": 0.6347,
+    "shadowball": 0.5129,
+    "yawn": 0.2399,
+    "hex": 0.2103,
+    "protect": 0.0849,
+    "earthpower": 0.0554,
+    "alluringvoice": 0.0406,
+    "burnup": 0.0369,
+    "encore": 0.0258,
+    "substitute": 0.0221,
+    "firespin": 0.0148,
+    "overheat": 0.0074,
+    "flareblitz": 0.0037
+   },
+   "habilitats": {
+    "blaze": 0.5,
+    "unaware": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.3619,
+    "Leftovers": 0.3573,
+    "Air Balloon": 0.2088,
+    "Rocky Helmet": 0.0278,
+    "Shuca Berry": 0.0162,
+    "Kasib Berry": 0.0116
+   }
+  },
+  "slowbro": {
+   "especie": "Slowbro",
+   "conjunts": 217,
+   "moviments": {
+    "scald": 0.9899,
+    "slackoff": 0.6364,
+    "calmmind": 0.4141,
+    "icebeam": 0.2828,
+    "irondefense": 0.2828,
+    "bodypress": 0.2525,
+    "yawn": 0.1818,
+    "trickroom": 0.1616,
+    "psychic": 0.1616,
+    "surf": 0.1111,
+    "storedpower": 0.101,
+    "amnesia": 0.0707,
+    "flamethrower": 0.0505,
+    "expandingforce": 0.0404,
+    "psyshock": 0.0303,
+    "psychicnoise": 0.0303
+   },
+   "habilitats": {
+    "oblivious": 0.0641,
+    "owntempo": 0.0641,
+    "regenerator": 0.8718
+   },
+   "mega": 0.5484,
+   "formes_mega": {
+    "Slowbro-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Slowbronite": 0.8207,
+    "Leftovers": 0.1517,
+    "Sitrus Berry": 0.0138,
+    "Life Orb": 0.0069,
+    "Rocky Helmet": 0.0069
+   }
+  },
+  "slowbrogalar": {
+   "especie": "Slowbro-Galar",
+   "conjunts": 56,
+   "moviments": {
+    "shellsidearm": 0.9091,
+    "icebeam": 0.6818,
+    "flamethrower": 0.2727,
+    "calmmind": 0.2273,
+    "psychic": 0.2273,
+    "bellydrum": 0.1818,
+    "slackoff": 0.1818,
+    "trickroom": 0.1818,
+    "irondefense": 0.1364,
+    "storedpower": 0.1364,
+    "surf": 0.1364,
+    "icepunch": 0.0909,
+    "fireblast": 0.0909,
+    "yawn": 0.0909,
+    "sludgebomb": 0.0455,
+    "protect": 0.0455
+   },
+   "habilitats": {
+    "quickdraw": 0.3333,
+    "owntempo": 0.3333,
+    "regenerator": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.1667,
+    "Leftovers": 0.1667,
+    "Shell Bell": 0.1667,
+    "Quick Claw": 0.1667,
+    "Focus Sash": 0.1667,
+    "Life Orb": 0.1667
+   }
+  },
+  "slowking": {
+   "especie": "Slowking",
+   "conjunts": 61,
+   "moviments": {
+    "chillyreception": 0.8926,
+    "yawn": 0.7603,
+    "scald": 0.595,
+    "trickroom": 0.4628,
+    "slackoff": 0.3306,
+    "icebeam": 0.1653,
+    "psychic": 0.1653,
+    "fireblast": 0.0992,
+    "surf": 0.0661,
+    "whirlpool": 0.0661,
+    "blizzard": 0.0661,
+    "futuresight": 0.0661,
+    "fling": 0.0331,
+    "psychicnoise": 0.0331,
+    "flamethrower": 0.0331,
+    "thunderwave": 0.0331
+   },
+   "habilitats": {
+    "oblivious": 0.0741,
+    "owntempo": 0.0741,
+    "regenerator": 0.8519
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.45,
+    "Leftovers": 0.325,
+    "Rocky Helmet": 0.1,
+    "Life Orb": 0.05,
+    "Iron Ball": 0.025,
+    "Colbur Berry": 0.025
+   }
+  },
+  "slowkinggalar": {
+   "especie": "Slowking-Galar",
+   "conjunts": 368,
+   "moviments": {
+    "sludgebomb": 0.5573,
+    "chillyreception": 0.5387,
+    "flamethrower": 0.4954,
+    "trickroom": 0.4892,
+    "icebeam": 0.3839,
+    "slackoff": 0.2353,
+    "yawn": 0.1734,
+    "sludgewave": 0.1424,
+    "fireblast": 0.1362,
+    "futuresight": 0.13,
+    "toxic": 0.1053,
+    "psychic": 0.0929,
+    "eeriespell": 0.0743,
+    "toxicspikes": 0.0743,
+    "thunderwave": 0.0619,
+    "psychicnoise": 0.0557
+   },
+   "habilitats": {
+    "curiousmedicine": 0.0204,
+    "owntempo": 0.0204,
+    "regenerator": 0.9591
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.3352,
+    "Leftovers": 0.3239,
+    "Shuca Berry": 0.1648,
+    "Focus Sash": 0.0682,
+    "Life Orb": 0.0341,
+    "Rocky Helmet": 0.0341
+   }
+  },
+  "slurpuff": {
+   "especie": "Slurpuff",
+   "conjunts": 62,
+   "moviments": {
+    "stickyweb": 1.0,
+    "yawn": 1.0,
+    "mistyexplosion": 0.3636,
+    "dazzlinggleam": 0.2314,
+    "endeavor": 0.1653,
+    "calmmind": 0.1653,
+    "drainingkiss": 0.1653,
+    "flamethrower": 0.1322,
+    "playrough": 0.0992,
+    "surf": 0.0661,
+    "cottonguard": 0.0661,
+    "lightscreen": 0.0661,
+    "charm": 0.0331,
+    "energyball": 0.0331,
+    "sunnyday": 0.0331,
+    "endure": 0.0331
+   },
+   "habilitats": {
+    "sweetveil": 0.5,
+    "unburden": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.4762,
+    "Red Card": 0.3333,
+    "Focus Sash": 0.119,
+    "Grassy Seed": 0.0476,
+    "Oran Berry": 0.0238
+   }
+  },
+  "sneasler": {
+   "especie": "Sneasler",
+   "conjunts": 1139,
+   "moviments": {
+    "closecombat": 1.0,
+    "direclaw": 1.0,
+    "fakeout": 0.9346,
+    "swordsdance": 0.3824,
+    "throatchop": 0.2025,
+    "acrobatics": 0.09,
+    "uturn": 0.0654,
+    "firepunch": 0.0389,
+    "fling": 0.0266,
+    "rockslide": 0.0245,
+    "nightslash": 0.0204,
+    "shadowclaw": 0.0204,
+    "protect": 0.0184,
+    "toxicspikes": 0.0164,
+    "taunt": 0.0143,
+    "switcheroo": 0.0123
+   },
+   "habilitats": {
+    "pressure": 0.3008,
+    "unburden": 0.0813,
+    "poisontouch": 0.6179
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "White Herb": 0.3496,
+    "Psychic Seed": 0.2266,
+    "Normal Gem": 0.1484,
+    "Focus Sash": 0.0879,
+    "Air Balloon": 0.0488,
+    "Grassy Seed": 0.043
+   }
+  },
+  "snorlax": {
+   "especie": "Snorlax",
+   "conjunts": 209,
+   "moviments": {
+    "earthquake": 0.806,
+    "yawn": 0.6247,
+    "rest": 0.272,
+    "bodyslam": 0.262,
+    "icepunch": 0.2519,
+    "fissure": 0.2015,
+    "smackdown": 0.1612,
+    "protect": 0.1511,
+    "encore": 0.1511,
+    "curse": 0.1411,
+    "selfdestruct": 0.131,
+    "rockslide": 0.0907,
+    "heavyslam": 0.0806,
+    "zenheadbutt": 0.0806,
+    "sleeptalk": 0.0705,
+    "supercellslam": 0.0705
+   },
+   "habilitats": {
+    "immunity": 0.3333,
+    "thickfat": 0.3333,
+    "gluttony": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.5556,
+    "Sitrus Berry": 0.2564,
+    "Chesto Berry": 0.1197,
+    "Life Orb": 0.0342,
+    "Chople Berry": 0.0085,
+    "Lum Berry": 0.0085
+   }
+  },
+  "spiritomb": {
+   "especie": "Spiritomb",
+   "conjunts": 66,
+   "moviments": {
+    "trickroom": 0.898,
+    "willowisp": 0.8163,
+    "toxic": 0.4898,
+    "destinybond": 0.4354,
+    "foulplay": 0.2993,
+    "memento": 0.1633,
+    "hex": 0.1633,
+    "painsplit": 0.0816,
+    "icywind": 0.0816,
+    "poltergeist": 0.0816,
+    "curse": 0.0544,
+    "taunt": 0.0544,
+    "skillswap": 0.0544,
+    "nastyplot": 0.0544,
+    "darkpulse": 0.0544,
+    "trick": 0.0544
+   },
+   "habilitats": {
+    "pressure": 0.7368,
+    "infiltrator": 0.2632
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Roseli Berry": 0.3871,
+    "Leftovers": 0.3548,
+    "Sitrus Berry": 0.129,
+    "Rocky Helmet": 0.0968,
+    "Mental Herb": 0.0323
+   }
+  },
+  "staraptor": {
+   "especie": "Staraptor",
+   "conjunts": 837,
+   "moviments": {
+    "closecombat": 1.0,
+    "bravebird": 1.0,
+    "roost": 0.5304,
+    "finalgambit": 0.2971,
+    "uturn": 0.1853,
+    "blazekick": 0.115,
+    "dualwingbeat": 0.0671,
+    "substitute": 0.0639,
+    "whirlwind": 0.0415,
+    "protect": 0.0288,
+    "tailwind": 0.0256,
+    "bulkup": 0.0224,
+    "doubleedge": 0.016,
+    "rest": 0.016,
+    "featherdance": 0.0128,
+    "sleeptalk": 0.0128
+   },
+   "habilitats": {
+    "intimidate": 0.9932,
+    "reckless": 0.0068
+   },
+   "mega": 0.6691,
+   "formes_mega": {
+    "Staraptor-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Staraptite": 0.9912,
+    "Life Orb": 0.0071,
+    "Choice Scarf": 0.0018
+   }
+  },
+  "starmie": {
+   "especie": "Starmie",
+   "conjunts": 888,
+   "moviments": {
+    "liquidation": 1.0,
+    "aquajet": 0.7205,
+    "flipturn": 0.4411,
+    "icespinner": 0.3808,
+    "zenheadbutt": 0.3562,
+    "psychocut": 0.3041,
+    "minimize": 0.0795,
+    "icebeam": 0.0767,
+    "bulkup": 0.0575,
+    "surf": 0.0575,
+    "waterfall": 0.0521,
+    "recover": 0.0521,
+    "rapidspin": 0.0521,
+    "substitute": 0.0466,
+    "thunderbolt": 0.0438,
+    "scald": 0.0411
+   },
+   "habilitats": {
+    "illuminate": 0.3333,
+    "naturalcure": 0.3333,
+    "analytic": 0.3333
+   },
+   "mega": 0.8288,
+   "formes_mega": {
+    "Starmie-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Starminite": 0.9671,
+    "Focus Sash": 0.0145,
+    "Leftovers": 0.0092,
+    "Life Orb": 0.0079,
+    "Colbur Berry": 0.0013
+   }
+  },
+  "steelix": {
+   "especie": "Steelix",
+   "conjunts": 39,
+   "moviments": {
+    "earthquake": 1.0,
+    "heavyslam": 0.5714,
+    "bodypress": 0.4286,
+    "protect": 0.3571,
+    "stealthrock": 0.2857,
+    "irondefense": 0.2143,
+    "curse": 0.1429,
+    "rest": 0.1429,
+    "headsmash": 0.1429,
+    "stoneedge": 0.1429,
+    "earthpower": 0.0714,
+    "gyroball": 0.0714,
+    "sleeptalk": 0.0714,
+    "dragontail": 0.0714,
+    "rockblast": 0.0714,
+    "substitute": 0.0714
+   },
+   "habilitats": {
+    "rockhead": 0.2564,
+    "sturdy": 0.4872,
+    "sheerforce": 0.2564
+   },
+   "mega": 0.5128,
+   "formes_mega": {
+    "Steelix-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Steelixite": 0.6667,
+    "Leftovers": 0.2,
+    "Chesto Berry": 0.0333,
+    "Sitrus Berry": 0.0333,
+    "Air Balloon": 0.0333,
+    "Rocky Helmet": 0.0333
+   }
+  },
+  "swampert": {
+   "especie": "Swampert",
+   "conjunts": 2112,
+   "moviments": {
+    "earthquake": 1.0,
+    "icepunch": 0.763,
+    "wavecrash": 0.746,
+    "flipturn": 0.6194,
+    "stealthrock": 0.1509,
+    "yawn": 0.1387,
+    "bulkup": 0.0341,
+    "poisonjab": 0.0304,
+    "protect": 0.028,
+    "liquidation": 0.0219,
+    "counter": 0.0158,
+    "mirrorcoat": 0.0122,
+    "substitute": 0.0122,
+    "roar": 0.0122,
+    "raindance": 0.0122,
+    "earthpower": 0.0122
+   },
+   "habilitats": {
+    "torrent": 0.5,
+    "damp": 0.5
+   },
+   "mega": 0.7367,
+   "formes_mega": {
+    "Swampert-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Swampertite": 0.9175,
+    "Sitrus Berry": 0.0495,
+    "Leftovers": 0.0242,
+    "Rindo Berry": 0.0041,
+    "Focus Sash": 0.0035,
+    "Choice Scarf": 0.0006
+   }
+  },
+  "sylveon": {
+   "especie": "Sylveon",
+   "conjunts": 514,
+   "moviments": {
+    "hypervoice": 1.0,
+    "yawn": 0.6392,
+    "protect": 0.4275,
+    "wish": 0.3882,
+    "mysticalfire": 0.3373,
+    "hyperbeam": 0.1922,
+    "quickattack": 0.1843,
+    "shadowball": 0.1608,
+    "detect": 0.149,
+    "psychic": 0.0824,
+    "moonblast": 0.0627,
+    "calmmind": 0.0549,
+    "batonpass": 0.0157,
+    "psyshock": 0.0157,
+    "substitute": 0.0118,
+    "mistyterrain": 0.0039
+   },
+   "habilitats": {
+    "cutecharm": 0.5455,
+    "pixilate": 0.4545
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.8106,
+    "Sitrus Berry": 0.1189,
+    "Life Orb": 0.0485,
+    "Rocky Helmet": 0.0132,
+    "Fairy Feather": 0.0044,
+    "Choice Scarf": 0.0044
+   }
+  },
+  "talonflame": {
+   "especie": "Talonflame",
+   "conjunts": 87,
+   "moviments": {
+    "bravebird": 0.7843,
+    "tailwind": 0.7059,
+    "flareblitz": 0.6797,
+    "acrobatics": 0.2876,
+    "uturn": 0.2353,
+    "swordsdance": 0.2353,
+    "roost": 0.2092,
+    "willowisp": 0.183,
+    "dualwingbeat": 0.1046,
+    "protect": 0.0784,
+    "taunt": 0.0784,
+    "blazekick": 0.0523,
+    "overheat": 0.0523,
+    "steelwing": 0.0523,
+    "upperhand": 0.0523,
+    "thief": 0.0261
+   },
+   "habilitats": {
+    "flamebody": 0.7222,
+    "galewings": 0.2778
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.3913,
+    "Focus Sash": 0.2609,
+    "Life Orb": 0.1739,
+    "Rocky Helmet": 0.0435,
+    "Quick Claw": 0.0435,
+    "Sharp Beak": 0.0435
+   }
+  },
+  "taurospaldeablaze": {
+   "especie": "Tauros-Paldea-Blaze",
+   "conjunts": 76,
+   "moviments": {
+    "closecombat": 1.0,
+    "flareblitz": 0.8317,
+    "ragingbull": 0.5941,
+    "stoneedge": 0.4356,
+    "willowisp": 0.2772,
+    "earthquake": 0.2376,
+    "rocktomb": 0.1584,
+    "wildcharge": 0.1188,
+    "bodypress": 0.1188,
+    "bulkup": 0.0792,
+    "endeavor": 0.0396
+   },
+   "habilitats": {
+    "intimidate": 0.9177,
+    "angerpoint": 0.0412,
+    "cudchew": 0.0412
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.44,
+    "Rocky Helmet": 0.28,
+    "Choice Scarf": 0.12,
+    "Life Orb": 0.12,
+    "Shuca Berry": 0.04
+   }
+  },
+  "tinkaton": {
+   "especie": "Tinkaton",
+   "conjunts": 198,
+   "moviments": {
+    "gigatonhammer": 1.0,
+    "playrough": 0.868,
+    "stealthrock": 0.7273,
+    "encore": 0.3988,
+    "thunderwave": 0.2111,
+    "knockoff": 0.1525,
+    "bulldoze": 0.129,
+    "swordsdance": 0.0587,
+    "woodhammer": 0.0352,
+    "brickbreak": 0.0352,
+    "rocktomb": 0.0352,
+    "fakeout": 0.0352,
+    "icehammer": 0.0235,
+    "drainingkiss": 0.0235,
+    "screech": 0.0117,
+    "flashcannon": 0.0117
+   },
+   "habilitats": {
+    "moldbreaker": 0.966,
+    "owntempo": 0.017,
+    "pickpocket": 0.017
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Air Balloon": 0.8,
+    "Focus Sash": 0.0774,
+    "Life Orb": 0.0581,
+    "Sitrus Berry": 0.0194,
+    "Rocky Helmet": 0.0129,
+    "Shuca Berry": 0.0065
+   }
+  },
+  "torkoal": {
+   "especie": "Torkoal",
+   "conjunts": 372,
+   "moviments": {
+    "stealthrock": 1.0,
+    "yawn": 1.0,
+    "lavaplume": 0.3966,
+    "willowisp": 0.1681,
+    "rapidspin": 0.1613,
+    "bodypress": 0.121,
+    "solarbeam": 0.0874,
+    "eruption": 0.0605,
+    "weatherball": 0.0605,
+    "clearsmog": 0.0605,
+    "burningjealousy": 0.0538,
+    "heatwave": 0.0471,
+    "overheat": 0.0403,
+    "flamethrower": 0.0403,
+    "earthpower": 0.0336,
+    "ancientpower": 0.0336
+   },
+   "habilitats": {
+    "whitesmoke": 0.0091,
+    "drought": 0.9819,
+    "shellarmor": 0.0091
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Heat Rock": 0.3667,
+    "Eject Button": 0.2,
+    "Sitrus Berry": 0.1667,
+    "Leftovers": 0.1,
+    "Air Balloon": 0.0667,
+    "Shuca Berry": 0.0333
+   }
+  },
+  "torterra": {
+   "especie": "Torterra",
+   "conjunts": 26,
+   "moviments": {
+    "shellsmash": 1.0,
+    "headlongrush": 0.5957,
+    "earthquake": 0.3404,
+    "bulletseed": 0.2553,
+    "rockslide": 0.1702,
+    "rockblast": 0.1702,
+    "zenheadbutt": 0.1702,
+    "smackdown": 0.1702,
+    "protect": 0.1702,
+    "substitute": 0.1702,
+    "woodhammer": 0.1702,
+    "seedbomb": 0.0851,
+    "stoneedge": 0.0851,
+    "rocktomb": 0.0851,
+    "stealthrock": 0.0851,
+    "leechseed": 0.0851
+   },
+   "habilitats": {
+    "overgrow": 0.5,
+    "shellarmor": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.5,
+    "White Herb": 0.3571,
+    "Leftovers": 0.1429
+   }
+  },
+  "toucannon": {
+   "especie": "Toucannon",
+   "conjunts": 62,
+   "moviments": {
+    "beakblast": 1.0,
+    "rockblast": 0.913,
+    "bulletseed": 0.6087,
+    "encore": 0.3478,
+    "tailwind": 0.3478,
+    "uturn": 0.1739,
+    "temperflare": 0.1304,
+    "roost": 0.087,
+    "brickbreak": 0.0435,
+    "airslash": 0.0435,
+    "hurricane": 0.0435,
+    "bravebird": 0.0435,
+    "knockoff": 0.0435,
+    "facade": 0.0435
+   },
+   "habilitats": {
+    "keeneye": 0.3333,
+    "skilllink": 0.3333,
+    "sheerforce": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.4167,
+    "Sitrus Berry": 0.3333,
+    "Red Card": 0.1667,
+    "Rocky Helmet": 0.0833
+   }
+  },
+  "toxapex": {
+   "especie": "Toxapex",
+   "conjunts": 695,
+   "moviments": {
+    "toxic": 0.9231,
+    "infestation": 0.8252,
+    "recover": 0.7879,
+    "banefulbunker": 0.7646,
+    "haze": 0.2587,
+    "toxicspikes": 0.1422,
+    "liquidation": 0.0559,
+    "chillingwater": 0.0443,
+    "poisonjab": 0.0373,
+    "surf": 0.035,
+    "stockpile": 0.0256,
+    "lightscreen": 0.021,
+    "irondefense": 0.0163,
+    "icebeam": 0.0117,
+    "protect": 0.0093,
+    "gunkshot": 0.007
+   },
+   "habilitats": {
+    "merciless": 0.0096,
+    "limber": 0.0096,
+    "regenerator": 0.9808
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.8314,
+    "Sitrus Berry": 0.0613,
+    "Rocky Helmet": 0.0517,
+    "Shuca Berry": 0.0192,
+    "Red Card": 0.0115,
+    "Air Balloon": 0.0096
+   }
+  },
+  "toxtricity": {
+   "especie": "Toxtricity",
+   "conjunts": 46,
+   "moviments": {
+    "overdrive": 1.0,
+    "boomburst": 1.0,
+    "nuzzle": 0.3571,
+    "shiftgear": 0.2143,
+    "hypervoice": 0.2143,
+    "voltswitch": 0.2143,
+    "sludgewave": 0.2143,
+    "protect": 0.2143,
+    "toxic": 0.0714,
+    "toxicspikes": 0.0714,
+    "drainpunch": 0.0714,
+    "discharge": 0.0714
+   },
+   "habilitats": {
+    "punkrock": 0.3333,
+    "plus": 0.3333,
+    "technician": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Air Balloon": 0.7692,
+    "Life Orb": 0.1538,
+    "Focus Sash": 0.0385,
+    "Choice Scarf": 0.0385
+   }
+  },
+  "trevenant": {
+   "especie": "Trevenant",
+   "conjunts": 25,
+   "moviments": {
+    "protect": 0.9655,
+    "leechseed": 0.8966,
+    "curse": 0.4138,
+    "willowisp": 0.3448,
+    "substitute": 0.3448,
+    "hornleech": 0.2759,
+    "phantomforce": 0.1379,
+    "trickroom": 0.1379,
+    "poltergeist": 0.1379,
+    "suckerpunch": 0.069,
+    "woodhammer": 0.069,
+    "skittersmack": 0.069,
+    "drainpunch": 0.069,
+    "shadowball": 0.069
+   },
+   "habilitats": {
+    "naturalcure": 0.3333,
+    "frisk": 0.3333,
+    "harvest": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.9375,
+    "Leftovers": 0.0625
+   }
+  },
+  "tsareena": {
+   "especie": "Tsareena",
+   "conjunts": 23,
+   "moviments": {
+    "tropkick": 1.0,
+    "tripleaxel": 0.9333,
+    "highjumpkick": 0.5333,
+    "uturn": 0.4,
+    "knockoff": 0.4,
+    "powerwhip": 0.2667,
+    "playrough": 0.1333,
+    "rapidspin": 0.1333,
+    "trailblaze": 0.1333
+   },
+   "habilitats": {
+    "leafguard": 0.3333,
+    "queenlymajesty": 0.3333,
+    "sweetveil": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.4286,
+    "Life Orb": 0.2857,
+    "Leftovers": 0.1429,
+    "Rocky Helmet": 0.1429
+   }
+  },
+  "typhlosion": {
+   "especie": "Typhlosion",
+   "conjunts": 22,
+   "moviments": {
+    "eruption": 1.0,
+    "endeavor": 0.5517,
+    "flamethrower": 0.4138,
+    "quickattack": 0.2759,
+    "focusblast": 0.2759,
+    "solarbeam": 0.2759,
+    "burnup": 0.1379,
+    "thunderpunch": 0.1379,
+    "shadowball": 0.1379,
+    "endure": 0.1379,
+    "lavaplume": 0.1379
+   },
+   "habilitats": {
+    "blaze": 0.5,
+    "flashfire": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.75,
+    "Red Card": 0.25
+   }
+  },
+  "typhlosionhisui": {
+   "especie": "Typhlosion-Hisui",
+   "conjunts": 25,
+   "moviments": {
+    "eruption": 1.0,
+    "infernalparade": 0.8571,
+    "shadowball": 0.7143,
+    "burnup": 0.2857,
+    "hex": 0.2857,
+    "quickattack": 0.1429,
+    "overheat": 0.1429,
+    "focusblast": 0.1429
+   },
+   "habilitats": {
+    "blaze": 0.5,
+    "frisk": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "White Herb": 0.5,
+    "Focus Sash": 0.5
+   }
+  },
+  "tyranitar": {
+   "especie": "Tyranitar",
+   "conjunts": 473,
+   "moviments": {
+    "knockoff": 0.9156,
+    "stoneedge": 0.4864,
+    "dragondance": 0.412,
+    "stealthrock": 0.4006,
+    "earthquake": 0.3147,
+    "icepunch": 0.2747,
+    "rocktomb": 0.1888,
+    "rockslide": 0.1831,
+    "crunch": 0.103,
+    "taunt": 0.0744,
+    "superpower": 0.0572,
+    "rockblast": 0.0572,
+    "protect": 0.0572,
+    "icebeam": 0.0515,
+    "firepunch": 0.0458,
+    "roar": 0.0401
+   },
+   "habilitats": {
+    "sandstream": 0.983,
+    "unnerve": 0.017
+   },
+   "mega": 0.3298,
+   "formes_mega": {
+    "Tyranitar-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Tyranitarite": 0.5954,
+    "Leftovers": 0.1374,
+    "Sitrus Berry": 0.1183,
+    "Life Orb": 0.0573,
+    "Rocky Helmet": 0.0229,
+    "Chople Berry": 0.0191
+   }
+  },
+  "umbreon": {
+   "especie": "Umbreon",
+   "conjunts": 614,
+   "moviments": {
+    "foulplay": 1.0,
+    "wish": 0.6966,
+    "yawn": 0.6859,
+    "protect": 0.5894,
+    "toxic": 0.3429,
+    "moonlight": 0.1929,
+    "detect": 0.0938,
+    "calmmind": 0.0831,
+    "batonpass": 0.0643,
+    "curse": 0.0509,
+    "snarl": 0.0455,
+    "payback": 0.0322,
+    "roar": 0.0295,
+    "darkpulse": 0.0134,
+    "lightscreen": 0.0134,
+    "alluringvoice": 0.0107
+   },
+   "habilitats": {
+    "synchronize": 0.5,
+    "innerfocus": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.9463,
+    "Sitrus Berry": 0.0338,
+    "Rocky Helmet": 0.0119,
+    "Eject Button": 0.004,
+    "Roseli Berry": 0.002,
+    "Red Card": 0.002
+   }
+  },
+  "vanilluxe": {
+   "especie": "Vanilluxe",
+   "conjunts": 534,
+   "moviments": {
+    "blizzard": 1.0,
+    "freezedry": 0.9644,
+    "iceshard": 0.8361,
+    "auroraveil": 0.3135,
+    "taunt": 0.1568,
+    "sheercold": 0.0998,
+    "explosion": 0.095,
+    "chillingwater": 0.0238,
+    "flashcannon": 0.0238,
+    "selfdestruct": 0.0095,
+    "frostbreath": 0.0048,
+    "protect": 0.0048
+   },
+   "habilitats": {
+    "icebody": 0.0063,
+    "snowwarning": 0.9856,
+    "weakarmor": 0.0081
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Never-Melt Ice": 0.5,
+    "Light Clay": 0.1429,
+    "Focus Sash": 0.0714,
+    "Occa Berry": 0.0714,
+    "Mental Herb": 0.0714,
+    "Leftovers": 0.0714
+   }
+  },
+  "vaporeon": {
+   "especie": "Vaporeon",
+   "conjunts": 106,
+   "moviments": {
+    "scald": 0.7511,
+    "calmmind": 0.5415,
+    "yawn": 0.4017,
+    "acidarmor": 0.3668,
+    "wish": 0.3668,
+    "protect": 0.3144,
+    "flipturn": 0.2969,
+    "batonpass": 0.2445,
+    "rest": 0.2096,
+    "icebeam": 0.2096,
+    "aquaring": 0.1048,
+    "whirlpool": 0.0699,
+    "hydropump": 0.0349,
+    "storedpower": 0.0349,
+    "raindance": 0.0175,
+    "detect": 0.0175
+   },
+   "habilitats": {
+    "waterabsorb": 0.5,
+    "hydration": 0.5
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.5738,
+    "Chesto Berry": 0.2131,
+    "Sitrus Berry": 0.1639,
+    "Rocky Helmet": 0.0328,
+    "Focus Sash": 0.0164
+   }
+  },
+  "venusaur": {
+   "especie": "Venusaur",
+   "conjunts": 771,
+   "moviments": {
+    "earthpower": 0.8137,
+    "sludgebomb": 0.6145,
+    "gigadrain": 0.5946,
+    "synthesis": 0.3869,
+    "sludgewave": 0.3414,
+    "solarbeam": 0.3044,
+    "leechseed": 0.2589,
+    "sleeppowder": 0.2333,
+    "weatherball": 0.2248,
+    "toxic": 0.0512,
+    "protect": 0.0455,
+    "growth": 0.0313,
+    "energyball": 0.0284,
+    "leafstorm": 0.0256,
+    "substitute": 0.0199,
+    "sunnyday": 0.0171
+   },
+   "habilitats": {
+    "overgrow": 0.5,
+    "chlorophyll": 0.5
+   },
+   "mega": 0.5901,
+   "formes_mega": {
+    "Venusaur-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Venusaurite": 0.6884,
+    "Life Orb": 0.2905,
+    "Leftovers": 0.0091,
+    "Focus Sash": 0.0061,
+    "Sitrus Berry": 0.0045,
+    "Lum Berry": 0.0015
+   }
+  },
+  "victreebel": {
+   "especie": "Victreebel",
+   "conjunts": 291,
+   "moviments": {
+    "strengthsap": 0.9209,
+    "gigadrain": 0.9069,
+    "suckerpunch": 0.4569,
+    "sludgebomb": 0.4148,
+    "toxicspikes": 0.4007,
+    "encore": 0.3515,
+    "sleeppowder": 0.1054,
+    "sludgewave": 0.0984,
+    "knockoff": 0.0914,
+    "poisonjab": 0.0914,
+    "acidspray": 0.0281,
+    "powerwhip": 0.0211,
+    "toxic": 0.0211,
+    "swordsdance": 0.0141,
+    "wrap": 0.0141,
+    "leafblade": 0.0141
+   },
+   "habilitats": {
+    "chlorophyll": 0.5,
+    "gluttony": 0.5
+   },
+   "mega": 0.9485,
+   "formes_mega": {
+    "Victreebel-Mega": 1.0
+   },
+   "objectes_revelats": {
+    "Victreebelite": 0.9857,
+    "Life Orb": 0.0071,
+    "Sitrus Berry": 0.0071
+   }
+  },
+  "vileplume": {
+   "especie": "Vileplume",
+   "conjunts": 61,
+   "moviments": {
+    "leechseed": 1.0,
+    "strengthsap": 0.9369,
+    "gigadrain": 0.6486,
+    "acidspray": 0.3604,
+    "sludgebomb": 0.2162,
+    "toxic": 0.1441,
+    "sludgewave": 0.1441,
+    "moonblast": 0.1441,
+    "sleeppowder": 0.1081,
+    "protect": 0.0721,
+    "energyball": 0.036,
+    "synthesis": 0.036,
+    "stunspore": 0.036
+   },
+   "habilitats": {
+    "chlorophyll": 0.2083,
+    "effectspore": 0.7917
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.7778,
+    "Sitrus Berry": 0.0833,
+    "Life Orb": 0.0833,
+    "Rocky Helmet": 0.0556
+   }
+  },
+  "vivillon": {
+   "especie": "Vivillon",
+   "conjunts": 66,
+   "moviments": {
+    "sleeppowder": 1.0,
+    "hurricane": 1.0,
+    "quiverdance": 0.8235,
+    "substitute": 0.4706,
+    "bugbuzz": 0.1765,
+    "tailwind": 0.0588,
+    "airslash": 0.0294,
+    "lightscreen": 0.0294,
+    "uturn": 0.0294
+   },
+   "habilitats": {
+    "shielddust": 0.3333,
+    "compoundeyes": 0.3333,
+    "friendguard": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.5556,
+    "Focus Sash": 0.3889,
+    "Shell Bell": 0.0278,
+    "Red Card": 0.0278
+   }
+  },
+  "vivillonfancy": {
+   "especie": "Vivillon-Fancy",
+   "conjunts": 23,
+   "moviments": {
+    "sleeppowder": 1.0,
+    "quiverdance": 0.9846,
+    "substitute": 0.8615,
+    "hurricane": 0.8,
+    "gigadrain": 0.0615
+   },
+   "habilitats": {
+    "shielddust": 0.3333,
+    "compoundeyes": 0.3333,
+    "friendguard": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.8824,
+    "Focus Sash": 0.1176
+   }
+  },
+  "vivillonicysnow": {
+   "especie": "Vivillon-Icy Snow",
+   "conjunts": 32,
+   "moviments": {
+    "sleeppowder": 1.0,
+    "quiverdance": 1.0,
+    "hurricane": 0.8539,
+    "substitute": 0.764,
+    "drainingkiss": 0.0899
+   },
+   "habilitats": {
+    "shielddust": 0.3333,
+    "compoundeyes": 0.3333,
+    "friendguard": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Leftovers": 0.8182,
+    "Focus Sash": 0.1818
+   }
+  },
+  "volcarona": {
+   "especie": "Volcarona",
+   "conjunts": 829,
+   "moviments": {
+    "quiverdance": 1.0,
+    "fierydance": 1.0,
+    "gigadrain": 0.5858,
+    "bugbuzz": 0.384,
+    "morningsun": 0.1962,
+    "flamethrower": 0.1514,
+    "psychic": 0.1065,
+    "substitute": 0.0561,
+    "willowisp": 0.0448,
+    "mysticalfire": 0.028,
+    "fireblast": 0.0252,
+    "overheat": 0.0196,
+    "airslash": 0.0056,
+    "uturn": 0.0028,
+    "whirlwind": 0.0028
+   },
+   "habilitats": {
+    "flamebody": 0.9662,
+    "swarm": 0.0338
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.5481,
+    "Leftovers": 0.2494,
+    "Lum Berry": 0.0469,
+    "Focus Sash": 0.0469,
+    "Life Orb": 0.0444,
+    "Rocky Helmet": 0.0272
+   }
+  },
+  "weavile": {
+   "especie": "Weavile",
+   "conjunts": 119,
+   "moviments": {
+    "knockoff": 1.0,
+    "tripleaxel": 0.7059,
+    "iceshard": 0.5098,
+    "icespinner": 0.2549,
+    "swordsdance": 0.2549,
+    "fakeout": 0.2157,
+    "taunt": 0.1765,
+    "lowkick": 0.1373,
+    "reversal": 0.1373,
+    "nightslash": 0.098,
+    "iciclecrash": 0.098,
+    "poisonjab": 0.0784,
+    "brickbreak": 0.0588,
+    "throatchop": 0.0196,
+    "thief": 0.0196,
+    "fling": 0.0196
+   },
+   "habilitats": {
+    "pressure": 0.9451,
+    "pickpocket": 0.0549
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.4795,
+    "Life Orb": 0.4521,
+    "Choice Scarf": 0.0411,
+    "King's Rock": 0.0137,
+    "Lum Berry": 0.0137
+   }
+  },
+  "whimsicott": {
+   "especie": "Whimsicott",
+   "conjunts": 355,
+   "moviments": {
+    "moonblast": 0.7849,
+    "leechseed": 0.7209,
+    "tailwind": 0.6395,
+    "memento": 0.6395,
+    "encore": 0.4012,
+    "substitute": 0.1453,
+    "taunt": 0.0988,
+    "cottonguard": 0.0698,
+    "protect": 0.0581,
+    "endeavor": 0.0523,
+    "trickroom": 0.0523,
+    "gigadrain": 0.0465,
+    "energyball": 0.0465,
+    "lightscreen": 0.0349,
+    "sunnyday": 0.0291,
+    "uturn": 0.0233
+   },
+   "habilitats": {
+    "prankster": 0.3333,
+    "infiltrator": 0.3333,
+    "chlorophyll": 0.3333
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.698,
+    "Leftovers": 0.2349,
+    "Sitrus Berry": 0.0336,
+    "Life Orb": 0.0134,
+    "Red Card": 0.0067,
+    "Occa Berry": 0.0067
+   }
+  },
+  "wyrdeer": {
+   "especie": "Wyrdeer",
+   "conjunts": 22,
+   "moviments": {
+    "psychic": 1.0,
+    "psyshieldbash": 0.8889,
+    "earthpower": 0.5926,
+    "energyball": 0.5926,
+    "thunderbolt": 0.4444,
+    "earthquake": 0.2963,
+    "lunge": 0.1481
+   },
+   "habilitats": {
+    "intimidate": 0.7917,
+    "frisk": 0.1042,
+    "sapsipper": 0.1042
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Sitrus Berry": 0.9167,
+    "Leftovers": 0.0833
+   }
+  },
+  "zoroarkhisui": {
+   "especie": "Zoroark-Hisui",
+   "conjunts": 293,
+   "moviments": {
+    "bittermalice": 1.0,
+    "hypervoice": 0.5363,
+    "shadowball": 0.4308,
+    "nastyplot": 0.3604,
+    "icywind": 0.3604,
+    "flamethrower": 0.2198,
+    "substitute": 0.2022,
+    "sludgebomb": 0.1143,
+    "painsplit": 0.1143,
+    "focusblast": 0.1143,
+    "shadowsneak": 0.0791,
+    "hyperbeam": 0.0615,
+    "memento": 0.0615,
+    "taunt": 0.0527,
+    "grassknot": 0.044,
+    "curse": 0.044
+   },
+   "habilitats": {
+    "illusion": 1.0
+   },
+   "mega": 0.0,
+   "formes_mega": {},
+   "objectes_revelats": {
+    "Focus Sash": 0.5556,
+    "Life Orb": 0.2778,
+    "Air Balloon": 0.1111,
+    "Scope Lens": 0.0556
+   }
+  }
+ }
+}

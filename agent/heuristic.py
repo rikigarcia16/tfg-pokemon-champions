@@ -21,7 +21,7 @@ from poke_env.battle import AbstractBattle, Battle
 from poke_env.player import Player
 
 from . import dex
-from .estimator import View, best_damage, damage_fraction, view_opponent, view_own
+from .estimator import View, best_damage, damage_fraction, view_opponent, view_own, view_own_mega
 
 PROTECT_MOVES = {"protect", "detect", "spikyshield", "kingsshield", "banefulbunker", "silktrap",
                  "burningbulwark"}
@@ -162,22 +162,37 @@ class HeuristicAgent(Player):
         rivals = [view_opponent(p) for p in battle.teampreview_opponent_team]
         if not rivals:
             return self.random_teampreview(battle)
+        # Cada Pokémon es puntua amb la forma base i, si porta la seva megapedra, també amb la
+        # mega (l'agent megaevoluciona tan bon punt pot). Només un Pokémon per combat pot
+        # megaevolucionar: la puntuació mega només compta per al primer que es tria.
         scores = []
         for i, mon in enumerate(team, start=1):
-            mine = view_own(mon)
-            scores.append((sum(matchup(mine, r) for r in rivals) / len(rivals), i, mon))
-        scores.sort(reverse=True)
-        picked = scores[:3]
-        for _, _, mon in picked:
+            forms = [(view_own(mon), False)]
+            mega = view_own_mega(mon)
+            if mega is not None:
+                forms.append((mega, True))
+            for view, is_mega in forms:
+                scores.append((sum(matchup(view, r) for r in rivals) / len(rivals), i, mon, is_mega))
+        scores.sort(key=lambda x: -x[0])
+        picked, mega_taken = [], False
+        for s, i, mon, is_mega in scores:
+            if len(picked) == 3:
+                break
+            if any(p[1] == i for p in picked) or (is_mega and mega_taken):
+                continue
+            picked.append((s, i, mon, is_mega))
+            mega_taken |= is_mega
+        for _, _, mon, _ in picked:
             mon._selected_in_teampreview = True
+        rest = [i for i in range(1, len(team) + 1) if i not in {p[1] for p in picked}]
         self._record(battle, {
             "turn": 0,
             "type": "team preview",
-            "candidates": [{"action": m.species, "score": round(s, 3)} for s, _, m in scores],
-            "chosen": [m.species for _, _, m in picked],
+            "candidates": [{"action": m.species + (" (mega)" if g else ""), "score": round(s, 3)}
+                           for s, _, m, g in scores],
+            "chosen": [m.species + (" (mega)" if g else "") for _, _, m, g in picked],
         })
-        return "/team " + "".join(str(i) for _, i, _ in picked) + "".join(
-            str(i) for _, i, _ in scores[3:])
+        return "/team " + "".join(str(i) for _, i, _, _ in picked) + "".join(str(i) for i in rest)
 
     # --- Decisió de cada torn -------------------------------------------------------------
     def choose_move(self, battle: AbstractBattle):

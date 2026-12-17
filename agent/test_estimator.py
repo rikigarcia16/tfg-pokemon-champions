@@ -101,10 +101,11 @@ class EstatsIHabilitatsOfensives(unittest.TestCase):
         self.assertAlmostEqual(r, 0.5, delta=0.03)
 
     def test_guts_desconegut_es_una_esperanca(self):
-        # Rival cremat amb l'habilitat desconeguda: no el pitjor cas (×1,5), sinó la mitjana.
+        # Rival cremat amb l'habilitat desconeguda: no el pitjor cas (×1,5), sinó la mitjana
+        # (amb la probabilitat de la taula d'ús si n'hi ha; si no, uniforme).
         defensor = own("garchomp")
-        possibles = opponent("heracross").possible_abilities
-        p = possibles.count("guts") / len(possibles)
+        p = opponent("heracross").chance("guts")
+        self.assertTrue(0 < p < 1)
         esperat = p * 1.5 + (1 - p) * 0.5
         r = ratio(damage_fraction(opponent("heracross", status=Status.BRN), defensor, "closecombat"),
                   damage_fraction(opponent("heracross"), defensor, "closecombat"))
@@ -200,3 +201,55 @@ class FormesIMegues(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TaulaUs(unittest.TestCase):
+    """Habilitats del rival amb la taula d'ús (agent/data/us_rival.json)."""
+
+    def test_pesos_i_descartades(self):
+        v = dex_opponent("kingambit")
+        v.ability_weights = {"defiant": 0.6, "supremeoverlord": 0.3, "pressure": 0.1}
+        self.assertAlmostEqual(v.chance("defiant"), 0.6)
+        self.assertAlmostEqual(v.chance("pressure", ruled_out=("defiant",)), 0.25)
+        v.ability = "pressure"
+        self.assertEqual(v.chance("defiant"), 0.0)
+
+    def test_sense_pesos_uniforme(self):
+        v = dex_opponent("kingambit")
+        self.assertAlmostEqual(v.chance("defiant"), 1 / len(v.possible_abilities))
+        v.ability_weights = {"altra": 1.0}            # pesos que no toquen: uniforme
+        self.assertAlmostEqual(v.chance("defiant"), 1 / len(v.possible_abilities))
+
+    def test_la_taula_es_fa_servir(self):
+        from agent import rival
+        if not rival.usage("garchomp"):
+            self.skipTest("cal la taula: python -m aprenentatge.us_rival")
+        self.assertIsNotNone(opponent("garchomp").ability_weights)
+        self.assertIn("earthquake", rival.likely_moves("Garchomp", []))
+        self.assertEqual(rival.likely_moves("Garchomp", ["a", "b", "c", "d"]), [])
+        self.assertEqual(rival.likely_mega("Charizard"), "Charizard-Mega-Y")
+
+
+class Megues(unittest.TestCase):
+    def test_megapedra(self):
+        self.assertEqual(dex.mega_species("Charizard", "Charizardite Y"), "Charizard-Mega-Y")
+        self.assertEqual(dex.mega_species("Garchomp", "Garchompite Z"), "Garchomp-Mega-Z")
+        self.assertEqual(dex.mega_species("Floette-Eternal", "Floettite"), "Floette-Mega")
+        self.assertIsNone(dex.mega_species("Garchomp", "Leftovers"))
+        self.assertIsNone(dex.mega_species("Gengar", "Charizardite Y"))
+        self.assertIsNone(dex.mega_species("Charizard-Mega-Y", "Charizardite Y"))
+
+    def test_vista_propia_de_la_mega(self):
+        from .estimator import view_own, view_own_mega
+        mon = Pokemon(gen=9, species="charizard")
+        mon._item = "charizarditey"
+        mon._stats = {"hp": 153, "atk": 104, "def": 98, "spa": 161, "spd": 105, "spe": 152}
+        mon._max_hp = mon._current_hp = 153
+        mega = view_own_mega(mon)
+        base = view_own(mon)
+        self.assertEqual(mega.species, "Charizard-Mega-Y")
+        self.assertEqual(mega.ability, "drought")
+        self.assertEqual(mega.stats["spa"], base.stats["spa"] + 50)     # 159 − 109 de base
+        self.assertEqual(mega.stats["hp"], base.stats["hp"])
+        mon._item = "leftovers"
+        self.assertIsNone(view_own_mega(mon))

@@ -1,6 +1,6 @@
 # Precisió de les decisions (a l'estil de Lichess)
 
-Generat 2026-12-16 19:24 amb `python -m aprenentatge.precisio`. Partides que el model no ha vist en entrenar (validacio, prova): 3504 (7008 jugadors-partida).
+Generat 2026-12-17 11:20 amb `python -m aprenentatge.precisio`. Partides que el model no ha vist en entrenar (validacio, prova): 3504 (7008 jugadors-partida).
 
 Precisió mitjana 73.2; sense els torns de mala sort 74.6. Torns d'un jugador amb pèrdua i mala sort: 3.5%.
 

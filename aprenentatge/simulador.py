@@ -38,7 +38,7 @@ import xgboost as xgb
 from poke_env.battle import Status, Weather
 from scipy.optimize import linprog
 
-from agent import dex
+from agent import dex, rival
 from agent.estimator import (HYPOTHETICAL_STAB_BP, SP_ASSUMED, SPEED_NATURE_ASSUMED, View, _damage,
                              damage_fraction)
 from aprenentatge.caracteristiques import views
@@ -143,7 +143,8 @@ def view(b: Battle, key: str, mon: Mon) -> View:
         item=None if mon.item_lost or not mon.item else to_id(mon.item),
         ability=to_id(mon.ability) if mon.ability else None,
         possible_abilities=[to_id(a) for a in entry.get("abilities", [])],
-        moves=list(mon.moves), is_opponent=not exact)
+        moves=list(mon.moves), is_opponent=not exact,
+        ability_weights=None if exact else rival.ability_weights(mon.species))
 
 
 def _weather(b: Battle) -> dict:
@@ -159,40 +160,49 @@ def _speed(b: Battle, key: str) -> float:
     return -s if "trickroom" in b.pseudo else s
 
 
-def mega_form(mon: Mon, item: str | None = None) -> str | None:
-    """Espècie de la mega d'un Pokémon: la que es va veure (repeticions) o la que diu la pedra."""
+def mega_form(mon: Mon, item: str | None = None, guess: bool = False) -> str | None:
+    """Espècie de la mega d'un Pokémon: la que es va veure (repeticions), la que diu la pedra
+    o, amb guess (el rival, si no se li coneix l'objecte), la de la taula d'ús."""
     if "-Mega" in mon.species:
         return None
     final = getattr(mon, "final_species", "")
     if "-Mega" in final:
         return final
     if item:
-        item = to_id(item)
-        base = to_id(mon.species)
-        suffixes = ([item[-1]] if item.endswith(("itex", "itey", "itez")) else []) + [""]
-        for suffix in suffixes:
-            sp = dex.species(base + "mega" + suffix)
-            if sp:
-                return sp["name"]
+        form = dex.mega_species(mon.species, item)
+        if form:
+            return form
+    if guess and not item and not getattr(mon, "item_lost", False):
+        return rival.likely_mega(mon.species)
     return None
 
 
 def legal_actions(b: Battle, key: str, hypothetical_stab: bool | str = False) -> list[Action]:
     """Opcions d'un jugador: moviments coneguts de l'actiu (+ mega si pot) i canvis.
 
-    hypothetical_stab: True afegeix un atac STAB suposat si no se li coneixen 4 moviments;
-    "strict", només si no se li coneix cap moviment d'atac."""
+    Per al rival (hypothetical_stab no és False), moviments que encara no se li han vist:
+      "usage"  els més probables segons la taula d'ús fins a tenir-ne 4 (si l'espècie no hi
+               és, com True); també la mega si l'espècie megaevoluciona sovint
+      True     un atac STAB suposat si no se li coneixen 4 moviments
+      "strict" un atac STAB suposat només si no se li coneix cap moviment d'atac"""
     side = b.sides[key]
     act = side.active
     out = []
     if act is not None and not act.fainted:
         moves = [m for m in act.moves if dex.move(m)]
-        can_mega = not side.mega_used and mega_form(act, act.item) is not None
+        guess = hypothetical_stab == "usage"
+        if guess:
+            extra = rival.likely_moves(act.species, moves)
+            if extra or rival.usage(act.species):
+                moves = moves + extra
+            else:
+                hypothetical_stab = True
+        can_mega = not side.mega_used and mega_form(act, act.item, guess=guess) is not None
         for m in moves:
             out.append(Action("move", m))
             if can_mega:
                 out.append(Action("move", m, mega=True))
-        if hypothetical_stab:
+        if hypothetical_stab and hypothetical_stab != "usage":
             known_damage = any(dex.move(m)["category"] != "Status" for m in moves)
             if (not known_damage) if hypothetical_stab == "strict" else (len(moves) < 4 or not known_damage):
                 for t in _types(act.species):
@@ -408,7 +418,7 @@ def resolve(b: Battle, a1: Action, a2: Action, residual: bool = True) -> list[tu
     for key, a in acts.items():
         side = start.sides[key]
         if a.mega and not side.mega_used and side.active is not None:
-            form = mega_form(side.active, side.active.item)
+            form = mega_form(side.active, side.active.item, guess=True)
             if form:
                 side.active.species, side.active.mega, side.mega_used = form, True, True
     movers = [k for k, a in acts.items() if a.kind in ("move", "stab")]
@@ -504,7 +514,7 @@ def opponent_mix(W: np.ndarray, how: str) -> np.ndarray:
 
 def option_values(b: Battle, key: str, model, mine=None, theirs=None,
                   forced: bool = False, opponent: str = "nash",
-                  hypothetical_stab: bool | str = True) -> Evaluation | None:
+                  hypothetical_stab: bool | str = "usage") -> Evaluation | None:
     """Valor (Win% esperada, 0-100) de cada opció del jugador 'key' en l'estat b.
 
     forced=True: canvi forçat després d'un KO; el rival no actua i no hi ha final de torn."""

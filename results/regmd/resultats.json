@@ -1,39 +1,40 @@
 {
  "format": "gen9championsbssregmd",
+ "agent": "heuristic",
  "detall": [
   {
    "rival": "Aleatori",
    "equip_agent": "equip_a",
    "equip_rival": "equip_b",
    "combats": 50,
-   "victories": 49,
+   "victories": 46,
    "errors_agent": 0,
-   "segons": 4.2
+   "segons": 7.9
   },
   {
    "rival": "Aleatori",
    "equip_agent": "equip_b",
    "equip_rival": "equip_a",
    "combats": 50,
-   "victories": 47,
+   "victories": 48,
    "errors_agent": 0,
-   "segons": 3.7
+   "segons": 4.1
   },
   {
    "rival": "MaxPotencia",
    "equip_agent": "equip_a",
    "equip_rival": "equip_b",
    "combats": 50,
-   "victories": 44,
+   "victories": 40,
    "errors_agent": 0,
-   "segons": 3.7
+   "segons": 4.1
   },
   {
    "rival": "MaxPotencia",
    "equip_agent": "equip_b",
    "equip_rival": "equip_a",
    "combats": 50,
-   "victories": 43,
+   "victories": 49,
    "errors_agent": 0,
    "segons": 3.7
   },
@@ -42,39 +43,39 @@
    "equip_agent": "equip_a",
    "equip_rival": "equip_b",
    "combats": 50,
-   "victories": 42,
+   "victories": 34,
    "errors_agent": 0,
-   "segons": 3.8
+   "segons": 4.1
   },
   {
    "rival": "HeuristicPokeEnv",
    "equip_agent": "equip_b",
    "equip_rival": "equip_a",
    "combats": 50,
-   "victories": 33,
+   "victories": 41,
    "errors_agent": 0,
-   "segons": 3.8
+   "segons": 3.7
   }
  ],
  "resum": [
   {
    "rival": "Aleatori",
-   "victories": 96,
+   "victories": 94,
    "combats": 100,
-   "taxa": 0.96,
+   "taxa": 0.94,
    "ic95": [
-    0.9016278276739262,
-    0.984336949448152
+    0.8752303146877748,
+    0.9722142547333433
    ]
   },
   {
    "rival": "MaxPotencia",
-   "victories": 87,
+   "victories": 89,
    "combats": 100,
-   "taxa": 0.87,
+   "taxa": 0.89,
    "ic95": [
-    0.7901947810519012,
-    0.9224290614158575
+    0.8136853697209698,
+    0.9374586804477487
    ]
   },
   {

@@ -13,8 +13,9 @@ i l'atzar. Aquí, per a cada torn i jugador:
      amb aquestes dues Win% (precisio.move_accuracy)
 La sort ja no hi entra: es compara la mateixa situació amb opcions diferents.
 
-Què sap el jugador (i el càlcul): els seus moviments i Pokémon (tots els que es veuen a la
-partida, també més tard: ell els coneix), i del rival el que es veu en tota la partida.
+Què sap el jugador: els seus moviments, objectes i Pokémon (tots els que es veuen a la
+partida, també més tard: ell els coneix), i del rival només el que s'ha vist fins al torn;
+la resta del rival la suposa el simulador amb la taula d'ús (agent/data/us_rival.json).
 Només es jutgen les decisions amb dues opcions o més i on l'acció feta és entre les opcions.
 
 Validació: igual que per a la versió de Lichess, la precisió ha de pujar amb el rànquing
@@ -38,7 +39,7 @@ import numpy as np
 import pandas as pd
 
 from aprenentatge.parser import parse_log
-from aprenentatge.precisio import game_accuracy, load_model, move_accuracy
+from aprenentatge.precisio import band_by_result, game_accuracy, load_model, move_accuracy
 from aprenentatge.simulador import clone, option_values
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,7 +51,9 @@ _MODEL = None
 
 
 def turn_states(log: str):
-    """Estat complet a l'inici de cada torn, amb el que cada jugador sap de la seva part."""
+    """Estat a l'inici de cada torn. Cada Mon guarda dues versions del que se'n sap:
+    el que s'ha vist fins ara (moves_now, item_now) i el de tota la partida (el que en sap
+    el seu jugador). perspective() tria la que toca per a cada jugador."""
     snaps = []
 
     def on_turn(b):
@@ -62,22 +65,37 @@ def turn_states(log: str):
     for c in snaps:
         for key, pairs in c._orig.items():
             for cm, om in pairs:
-                cm.moves = list(om.moves)
-                cm.final_species = om.species
-                if not cm.item and om.item:
-                    cm.item = om.item
+                cm.moves_now, cm.item_now = list(cm.moves), cm.item
+                cm.moves_all, cm.item_all = list(om.moves), cm.item or om.item
+                cm.final_all = om.species
             seen = {id(om) for _, om in pairs}
             reserve = []
             for om in final.sides[key].mons:          # els que encara no han sortit
                 if id(om) not in seen:
                     r = copy.copy(om)
                     r.hp, r.status, r.fainted, r.mega = 1.0, "", False, False
-                    r.moves, r.final_species = list(om.moves), om.species
+                    r.moves = r.moves_now = r.moves_all = list(om.moves)
+                    r.item_now = r.item_all = om.item
+                    r.final_all = om.species
                     r.species = om.preview_species.rstrip("-*") or om.species.split("-Mega")[0]
                     reserve.append(r)
             c.sides[key].reserve = reserve
         del c._orig
     return final, snaps
+
+
+def perspective(st, key: str):
+    """L'estat tal com el veu el jugador 'key': de la seva part ho sap tot (moviments,
+    objectes, la mega que farà, els Pokémon que no han sortit); del rival, només el que
+    s'ha vist fins a aquest torn (la resta la suposa el simulador amb la taula d'ús)."""
+    s = clone(st)
+    for side_key, side in s.sides.items():
+        mine = side_key == key
+        for m in side.mons + side.reserve:
+            m.moves = list(m.moves_all if mine else m.moves_now)
+            m.item = m.item_all if mine else m.item_now
+            m.final_species = m.final_all if mine else ""
+    return s
 
 
 def evaluate_game(gid: str, log: str, model) -> list[dict]:
@@ -88,7 +106,7 @@ def evaluate_game(gid: str, log: str, model) -> list[dict]:
             accio = row.get(f"{key}_accio", "")
             if not accio or accio.startswith("cant"):
                 continue
-            ev = option_values(st, key, model)
+            ev = option_values(perspective(st, key), key, model)
             if ev is None or len(ev.actions) < 2:
                 continue
             chosen = next((i for i, a in enumerate(ev.actions)
@@ -216,6 +234,7 @@ def analyse(d: pd.DataFrame, n_errors: int) -> dict:
         "regressio": {f"{who}_{col}": regression(df, col) for who, df in (("tots", a), ("persones", humans))
                       for col in ("precisio", "encerts", "perdua_mitjana")},
         "per_franja": by_band.reset_index().to_dict("records"),
+        "per_franja_i_resultat": {col: band_by_result(a, col) for col in ("encerts", "precisio")},
         "guanyador_vs_perdedor": a.groupby("guanya")[["precisio", "perdua_mitjana", "encerts"]].mean().round(3)
                                    .reset_index().to_dict("records"),
         "bot_vs_persona": a.groupby("bot")[["precisio", "perdua_mitjana", "encerts"]].mean().round(3)
@@ -276,8 +295,15 @@ def main():
     ap = argparse.ArgumentParser(description="Precisió real de les decisions")
     ap.add_argument("--max", type=int, default=None, help="nombre màxim de partides (mostra aleatòria)")
     ap.add_argument("--processos", type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    ap.add_argument("--nomes-analisi", action="store_true",
+                    help="no tornar a simular: refer l'anàlisi amb aprenentatge/dades/qualitat/decisions.parquet")
     args = ap.parse_args()
-    d, n_err = run(args.max, args.processos)
+    if args.nomes_analisi:
+        d = pd.read_parquet(OUT_PRIVATE / "decisions.parquet")
+        prev = json.loads((RESULTS / "resultats.json").read_text(encoding="utf-8"))
+        n_err = prev.get("partides_amb_error", 0)
+    else:
+        d, n_err = run(args.max, args.processos)
     r = analyse(d, n_err)
     print(json.dumps({k: r[k] for k in ("partides", "decisions", "fraccio_millor_opcio", "perdua_mitjana")},
                      ensure_ascii=False))

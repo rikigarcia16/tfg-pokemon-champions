@@ -22,3 +22,6 @@ memoria/font/construir.log
 
 # Models entrenats (es regeneren amb python -m aprenentatge.entrenar_victoria)
 aprenentatge/models/
+
+# Guió de la reunió amb el tutor: només en local
+memoria/Reunio-tutor-2026-12.pdf

@@ -1,11 +1,12 @@
 {
-  "generat": "2026-12-19 14:29",
+  "generat": "2026-12-19 17:05",
   "partides": 3500,
   "decisions": 58974,
   "partides_amb_error": 0,
   "jugadors_partida": 6715,
   "opcions_mitjanes": 3.67,
   "fraccio_millor_opcio": 0.612,
+  "fraccio_millor_opcio_05": 0.6586,
   "perdua_mitjana": 2.674,
   "spearman": {
     "tots": {
@@ -376,13 +377,15 @@
       "bot": false,
       "precisio": 87.616,
       "perdua_mitjana": 3.093,
-      "encerts": 0.574
+      "encerts": 0.574,
+      "encerts_05": 0.623
     },
     {
       "bot": true,
       "precisio": 91.07,
       "perdua_mitjana": 2.172,
-      "encerts": 0.663
+      "encerts": 0.663,
+      "encerts_05": 0.706
     }
   ]
 }

@@ -1,0 +1,120 @@
+19-12-2026 · Informe de partida per als jugadors
+
+OBJECTIU
+Fer la primera versió de les explicacions per al jugador: una pàgina web que, a partir d'una
+partida, digui com ha anat, on s'ha decidit i què podia haver fet millor, separant la sort de
+les decisions. S'ha de generar sola en acabar cada combat contra l'agent. És el risc que quedava
+més obert ("les explicacions no ajuden els jugadors"): ara hi ha un producte per provar amb
+3–5 jugadors.
+
+
+1. QUÈ HI HA A L'INFORME (aprenentatge/informe_html.py)
+--------------------------------------------------------
+L'ordre està pensat per a un jugador: com ha anat → on s'ha decidit → què podia fer millor.
+  - Resum en frases (resultat, precisió contra la mitjana dels jugadors, moment clau, decisió
+    més costosa) i quatre xifres: precisió, millor opció (n de N), decisions marcades i sort.
+  - Probabilitat de guanyar torn a torn: línia, referència del 50%, decisions marcades amb el
+    color i el símbol (?! ? ??), moments clau numerats i la sort en una fila a part (▲ a favor,
+    ▼ en contra). Cada torn té un rètol (amb el ratolí o el teclat) i un clic hi porta.
+  - Moments clau: els 3 torns de canvi més gran (≥ 8 punts), desglossats en 4 parts que sumen
+    el canvi.
+  - Decisions marcades: opció triada, millor opció, el per què i totes les opcions amb la seva
+    probabilitat de guanyar; què s'esperava que fes el rival.
+  - Torn a torn (desplegable), equips i com es calcula, amb les limitacions.
+És un sol fitxer HTML sense recursos externs: mode clar i fosc, accessible amb el teclat, i
+s'imprimeix amb tots els torns oberts. Els noms que venen del log s'escapen (un nom com
+<script> no s'executa) i les dades de la gràfica passen < > & a \u003c \u003e \u0026.
+
+
+2. COM ES CALCULA (aprenentatge/informe.py)
+-------------------------------------------
+Narració: lector propi del log, torn a torn, amb paraules de jugador. Sort: crítics, fallades,
+paràlisis, retrocessos (no el de Fake Out, que és segur), confusió, descongelacions, efectes
+secundaris d'atacs (no l'estat que provoca un moviment d'estat) i d'habilitats (Static, Flame
+Body...).
+
+Decisions: aprenentatge.qualitat.evaluate_game (simulador d'un torn i el que s'ha après del
+rival). Marques: ?! 5–10 punts, ? 10–20, ?? més de 20. "La millor" amb una tolerància de 0,5
+punts; la mitjana dels jugadors també es calcula amb aquesta tolerància (encerts_05: el 62,6%
+de les decisions de les persones, a les 3.500 partides de prova).
+
+Per què (fins a 2 raons, per pes): probabilitat de KO, vida neta en acabar el torn (les curacions
+compten), estat al rival o a tu, millores d'estadístiques i trampes d'entrada. Si cap no explica
+la diferència: "ve de com queda la partida després del torn".
+
+Moments clau: canvi = previst + decisió + rival + atzar i altres
+  previst        = valor de la millor opció − probabilitat abans del torn
+  decisió        = valor de la triada − valor de la millor (mai positiu)
+  rival          = valor amb el que ha fet el rival − valor contra el que se n'esperava
+  atzar i altres = la resta (la sort i també els errors del simulador)
+Si el jugador no tenia alternatives, el torn es torna a valorar per tenir el previst i el rival.
+
+
+3. EQUIP COMPLET DEL JUGADOR (tools/showdown/tfg-equips.ts)
+-----------------------------------------------------------
+Problema: a les repeticions només hi ha els moviments que s'han fet servir. A la primera partida
+de prova, l'informe només va jutjar 3 decisions i la precisió va sortir 100.
+Solució: una extensió de xat del servidor (Chat.Handlers.onBattleEnd). En acabar cada combat on
+juga TFGAgent desa a showdown/logs/tfg/<sala>.json els equips complets (logData.p1team i p2team)
+i l'inputLog, d'on surten els 3 Pokémon triats (">p1 team 2, 1, 5"). 1_servidor.bat la copia a
+showdown/server/chat-plugins/ abans d'arrencar. L'informe espera el fitxer fins a 5 s.
+Només es fa servir l'equip del jugador: el de l'agent no, perquè el jugador no el coneixia.
+
+Prova (combat de 8 torns; el jugador és un programa que tria sempre el moviment més potent):
+  sense l'equip: 3 decisions jutjades, precisió 98,3; al torn 1, 3 opcions
+  amb l'equip:   7 decisions jutjades, precisió 86,5; al torn 1, 10 opcions
+                 (la millor era Dragon Dance amb megaevolució); 0 de 7 la millor opció
+
+
+4. AUTOMÀTIC EN ACABAR UN COMBAT (agent/play_vs_human.py)
+---------------------------------------------------------
+En acabar cada combat, l'agent desa el log a replays/<sala>.log i llança l'informe en un procés
+a part, que no atura l'agent: el desa a informes/<data>_<sala>.html i l'obre al navegador.
+Opcions: --sense-informe, --no-obrir i --agent valor|heuristic (per defecte, ara, valor).
+Comprovat amb dos combats al servidor local (un jugador de prova contra TFGAgent).
+
+
+5. EXEMPLE (figures 9 i 10 de la memòria)
+-----------------------------------------
+Partida pública de M-D de 32 torns, en mode anònim. Precisió 92 (mitjana 88) i 21 de 30
+decisions la millor opció. Marques: als torns 4 i 9, Baneful Bunker en lloc de Recover (?!,
+"Amb Recover acabaves el torn amb un 25% / 23% més de vida"); al torn 13, canviar a Golisopod
+en lloc de Toxic (?, 18 punts, "Toxic deixava el rival greument enverinat un 68% de les
+vegades"). Sort: 6 cops a favor i 2 en contra.
+Les figures es fan amb Edge sense finestra (captura a escala 2 i en mode clar), retallant per
+targetes: memoria/figures/fig_informe_resum.png i fig_informe_detall.png.
+
+
+6. ERRORS TROBATS EN REVISAR-LO
+-------------------------------
+  - "La millor opció" al costat d'una millor diferent (empats a menys de 0,5): unificat.
+  - "−5,0" al costat de "bona" (4,96 arrodonit): ara es trunca.
+  - "de Archaludon" → "d'Archaludon".
+  - Per què genèric quan la diferència era una curació, un estat o una millora: motius nous.
+  - Un canvi es mostrava com a "Dragonite-Mega" abans de megaevolucionar: ara, la forma base.
+  - Moments sense alternatives explicats de manera vaga: es tornen a valorar.
+  - "No tenies cap altra opció" a les repeticions públiques, quan només vol dir que no se'n
+    coneix cap altra: ara ho diu així.
+  - "El / rival: 96" partit en dues línies a la rajola de la precisió.
+
+
+7. PROVES
+---------
+aprenentatge/test_informe.py: 17 proves (narració, sort, frases, valoració, truncament,
+elisió, equips del servidor, equip complet, escapament del HTML, cap recurs extern, torns
+sense alternatives i punta a punta amb el model). En total, 132 proves.
+
+
+8. PRIVACITAT
+-------------
+Els informes porten els noms dels dos jugadors: informes/ no es versiona (.gitignore), igual
+que replays/ i showdown/logs/tfg/. Per a la memòria, --anonim (sense noms ni l'identificador
+de la partida, que portaria a la repetició pública). L'extensió només desa combats de TFGAgent.
+Cal dir-ho al consentiment informat de la prova amb jugadors.
+
+
+PENDENT
+-------
+  - Provar l'informe amb 3–5 jugadors: si l'entenen, si hi estan d'acord i si els ajuda.
+  - Mirar més d'un torn endavant per a les jugades que preparen els torns següents.
+  - Accés remot per a la prova amb jugadors.

@@ -2,6 +2,8 @@
 
 Agent que juga combats de **Pokémon Champions** (format `[Gen 9 Champions] BSS Reg M-D`,
 individuals, 6 trien 3) en un servidor local de Pokémon Showdown i explica cada decisió.
+En acabar cada combat contra l'agent, el jugador rep un **informe de la partida** amb la
+probabilitat de guanyar torn a torn i les seves decisions comparades amb les alternatives.
 El format es configura en un sol lloc: `agent/config.py`.
 
 Reg M-D està vigent del 2-12-2026 al 3-3-2027 i és Reg M-C sense prohibicions (24 Pokémon
@@ -39,6 +41,8 @@ pesen molt). A Windows, des de la carpeta del repositori:
 4. *Buscar un usuario* → `TFGAgent` → *Retar*, amb aquest format i equip. L'agent només
    accepta reptes del seu format: un repte a un altre format s'ignora sense avís.
 5. A la finestra de l'agent es veu el raonament de cada torn.
+6. En acabar cada combat s'obre al navegador l'**informe de la partida** (vegeu
+   [Informe de partida per al jugador](#informe-de-partida-per-al-jugador)).
 
 El client de Showdown (`client/`, `smogon/pokemon-showdown-client`, commit `702e90d`)
 es serveix en local perquè `http://localhost:8000` redirigeix a `localhost.psim.us`, que
@@ -68,17 +72,18 @@ poke-env, sense errors. En quatre execucions el resultat ha estat estable (94–
 ## Proves
 
 ```
-.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador -v
+.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador aprenentatge.test_informe -v
 ```
 
-115 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús, pantalles,
+132 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús, pantalles,
 Body Press, Foul Play, Knock Off, Last Respects, Weather Ball, Slow Start, el que s'aprèn del rival, la
 velocitat amb Tailwind, Trick Room i el temps, la velocitat apresa de l'ordre dels torns, els
 atacs amb prioritat del rival i l'estimador del 18-12 del rival de referència), la vista
 prèvia per trios, el lector de repeticions (estat per torn, accions, Il·lusió, finals de
 partida), les característiques del model (simetria, velocitat efectiva, avantatge de tipus), la
 precisió i el simulador d'un torn (ordre, precisió, Protect, trampes, megues, baixades pròpies,
-U-turn, dos torns, joc de suma zero). No cal el servidor.
+U-turn, dos torns, joc de suma zero) i l'informe de partida (narració i sort, frases del «per
+què», equips del servidor, escapament del HTML i una prova de punta a punta). No cal el servidor.
 
 ## Dades de partides públiques
 
@@ -133,7 +138,8 @@ que el model no ha vist i la valida amb el rànquing. Resultat: copiada tal qual
 qui guanya, no com de bé es juga** (amb el resultat i el rival fixats, el rànquing propi no
 hi té efecte), perquè a Pokémon el canvi d'un torn barreja les dues decisions i l'atzar.
 Detalls a [`results/precisio/resultats.md`](results/precisio/resultats.md). La versió que
-compara cada decisió amb les alternatives és a la secció següent.
+compara cada decisió amb les alternatives és a la secció següent, i la versió per al jugador,
+en una pàgina web, és l'[informe de partida](#informe-de-partida-per-al-jugador).
 
 ## Valor de cada opció: precisió real i agent amb el model
 
@@ -185,6 +191,42 @@ els jugadors trien la millor opció el 61% de les vegades, i cada 100 punts de r
 un 1,3% més sovint (± 0,4; entre persones, +1,6% ± 1,1). Amb `--aprendre`, a cada torn es fa
 servir també el que s'ha après del rival als torns anteriors (dany i velocitat;
 `results/qualitat_apren/`): surt el mateix, +1,2% ± 0,4.
+
+## Informe de partida per al jugador
+
+```
+.venv\Scripts\python.exe -m aprenentatge.informe gen9championsbssregmd-2723734843 --jugador p1
+```
+
+Genera una pàgina web (un sol fitxer HTML, sense cap recurs extern) i l'obre al navegador:
+
+- un resum en frases i quatre xifres: la precisió i les decisions que han estat la millor opció
+  (comparades amb la mitjana dels jugadors), les decisions marcades i la sort;
+- la probabilitat de guanyar torn a torn, amb les decisions marcades i la sort en una fila a part;
+- els tres moments clau, desglossats en el que ja s'esperava del torn, la decisió, la jugada
+  del rival i l'atzar (les quatre parts sumen el canvi);
+- cada decisió marcada (?! imprecisió, ? error, ?? errada greu, amb els llindars de 5, 10 i 20
+  punts) comparada amb les alternatives i amb el motiu, per exemple «Amb Recover acabaves el
+  torn amb un 25% més de vida que amb Baneful Bunker»;
+- el detall de cada torn, els equips i com es calcula.
+
+La sort (cops crítics, fallades, paràlisis, retrocessos, efectes secundaris...) no compta per
+a la nota: es jutja la decisió, no el resultat. Té mode clar i fosc i es pot fer servir amb el
+teclat. Opcions: `--jugador` (nom o `p1`/`p2`), `--sortida`, `--anonim` (sense noms ni
+identificador), `--no-obrir` i `--sense-aprendre`.
+
+**Automàtic contra l'agent.** `2_jugar_contra_agent.bat` (`python -m agent.play_vs_human`)
+genera l'informe en acabar cada combat i l'obre al navegador (`--sense-informe` i `--no-obrir`
+per evitar-ho). L'agent per defecte és ara el que fa servir el model (`--agent heuristic` per a
+l'altre). Les repeticions públiques només mostren els moviments que s'han fet servir, i l'informe
+compararia menys opcions de les que hi havia: per això `1_servidor.bat` copia l'extensió
+`tools/showdown/tfg-equips.ts` al servidor, que en acabar cada combat de `TFGAgent` desa els
+equips i els tres Pokémon triats per cada jugador a `showdown/logs/tfg/`. L'informe fa servir
+l'equip complet del jugador, però no el de l'agent, que el jugador no coneixia. En una partida
+de prova va jutjar 7 decisions en lloc de 3, i la precisió va passar d'un 98,3 inflat a 86,5.
+
+**Privacitat.** Els informes porten els noms dels jugadors: es desen a `informes/` i, com
+`replays/` i `showdown/logs/tfg/`, no es versionen. Per a exemples i figures, `--anonim`.
 
 ## Què porta el rival (taula d'ús)
 
@@ -300,6 +342,7 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `tools/export_dex.js` | Exporta espècies, moviments i taula de tipus del mod Champions |
 | `tools/validate.js` | Valida un equip contra un format: `node tools/validate.js <format> <fitxer>` |
 | `tools/megapedres.js` | Llista les megapedres de Champions i la forma que donen a cada espècie |
+| `tools/showdown/tfg-equips.ts` | Extensió del servidor: desa els equips dels combats de `TFGAgent` per a l'informe (la copia `1_servidor.bat`) |
 | `agent/config.py` | Format que juga l'agent |
 | `agent/data/champions_dex.json` | Dades de Champions exportades del simulador (`tools/export_dex.js`) |
 | `agent/dex.py` | Dades de Champions i fórmula d'estadístiques (punts en lloc d'EV) |
@@ -312,7 +355,7 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `agent/tournament.py` | Torneig reproduïble amb IC del 95% (Wilson) |
 | `agent/banc.py` | Banc de proves: tots els parells d'equips del metajoc contra cada rival |
 | `agent/resum_banc.py` | Taula resum de diverses execucions del banc (`results/banc_19-12/resum.md`) |
-| `agent/play_vs_human.py` | Demo contra un humà amb decisions narrades |
+| `agent/play_vs_human.py` | Jugar contra una persona: decisions narrades i informe de partida en acabar cada combat |
 | `agent/demo.py`, `agent/pilot.py` | Combat narrat contra el bot de poke-env i prova mínima amb jugadors aleatoris |
 | `agent/test_estimator.py` | Proves de l'estimador |
 | `results/` | Resultats dels torneigs (`resultats.json`: prova de concepte a M-C; `regmd/`: M-D) |
@@ -335,10 +378,14 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `aprenentatge/validar_ordre.py` | Qui es mou primer a les repeticions: encert del supòsit de velocitat |
 | `aprenentatge/model_accio.py` | Model del que tria un jugador entre les seves opcions |
 | `aprenentatge/test_simulador.py` | Proves del simulador |
+| `aprenentatge/informe.py` | Informe de partida: narració, sort, decisions, per què i moments clau |
+| `aprenentatge/informe_html.py` | Pàgina web de l'informe (un sol fitxer, mode clar i fosc) |
+| `aprenentatge/test_informe.py` | Proves de l'informe |
 | `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C); `teams/meta/`: 10 equips del metajoc |
 | `memoria/` | Memòria del TFG, figures i Product Vision Board |
 | `notes/` | Notes de treball de cada pas |
+| `informes/`, `replays/` | Informes i logs dels combats contra l'agent (no es versionen: hi surten noms) |
 
 ## Reproduir la prova de concepte (Reg M-C)
 
@@ -391,6 +438,9 @@ git -C showdown checkout cbdc851
   Band, Choice Specs i Assault Vest del rival només es tenen en compte si s'han revelat.
 - Els rivals de referència de poke-env decideixen amb les dades de moviments de gen9,
   no amb les de Champions.
+- L'informe de partida hereta els límits del simulador (un sol torn endavant: una jugada que
+  prepara els torns següents pot semblar pitjor del que és) i, a les repeticions públiques,
+  només coneix els moviments que s'han vist. Encara no s'ha provat amb jugadors.
 
 ## Llicència
 

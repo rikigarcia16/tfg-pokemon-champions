@@ -1,5 +1,5 @@
-# Codi d'altres i eines descarregades
-showdown/
+# Codi d'altres i eines descarregades (només la carpeta de l'arrel: tools/showdown/ sí que es versiona)
+/showdown/
 client/
 tools/node-*/
 .venv/
@@ -25,3 +25,6 @@ aprenentatge/models/
 
 # Guió de la reunió amb el tutor: només en local
 memoria/Reunio-tutor-2026-12.pdf
+
+# Informes de partida (hi surten noms de jugadors)
+informes/

@@ -1,6 +1,6 @@
 # Precisió real de les decisions (acció triada contra les alternatives)
 
-Generat 2026-12-19 15:03 amb `python -m aprenentatge.qualitat`. 3500 partides de validació i prova (no vistes pel model), 58974 decisions jutjades (3.7 opcions de mitjana), 6715 jugadors-partida amb 3 decisions o més. Partides amb error del simulador: 0.
+Generat 2026-12-19 17:05 amb `python -m aprenentatge.qualitat`. 3500 partides de validació i prova (no vistes pel model), 58974 decisions jutjades (3.7 opcions de mitjana), 6715 jugadors-partida amb 3 decisions o més. Partides amb error del simulador: 0.
 
 Els jugadors trien l'opció que el simulador considera millor el 61% de les vegades; pèrdua mitjana 2.7 punts de Win% per decisió.
 

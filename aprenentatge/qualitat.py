@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from aprenentatge.parser import parse_log
+from aprenentatge.parser import Mon, parse_log, to_id
 from aprenentatge.precisio import band_by_result, game_accuracy, load_model, move_accuracy
 from aprenentatge.simulador import clone, option_values
 
@@ -52,13 +52,45 @@ _MODEL = None
 LEARN = False          # --aprendre: el simulador fa servir el que s'aprèn dels cops vistos
 
 
-def turn_states(log: str, learn: bool = False):
+def _base(name: str) -> str:
+    return to_id(name.split("-Mega")[0])
+
+
+def apply_teams(b, teams: dict) -> None:
+    """Equips complets d'un o dos jugadors ({costat: [conjunts portats]}, com els desa el
+    servidor local per als combats de l'agent; aprenentatge/informe.py, server_teams): als
+    Pokémon que han sortit hi posa tots els moviments, l'objecte i l'habilitat del conjunt, i els
+    que portava i no han sortit s'afegeixen a l'equip (seran a la reserva de cada torn)."""
+    for key, sets in teams.items():
+        side = b.sides[key]
+        used = set()
+        for s in sets:
+            species = s.get("species") or s.get("name", "")
+            free = [m for m in side.mons if id(m) not in used]
+            m = next((m for m in free if to_id(species) in (_base(m.species), _base(m.preview_species))), None)
+            if m is None:         # canvis de forma durant el combat (Mimikyu-Busted, Palafin-Hero...)
+                root = to_id(species.split("-")[0])
+                m = next((m for m in free if to_id(m.species.split("-")[0]) == root), None)
+            if m is None:
+                m = Mon(species=species, preview_species=species)
+                side.mons.append(m)
+            used.add(id(m))
+            known = [to_id(x) for x in s.get("moves", []) if x]
+            m.moves = known + [x for x in m.moves if x not in known]
+            if not m.item and s.get("item"):
+                m.item = s["item"]
+            if not m.ability and s.get("ability"):
+                m.ability = s["ability"]
+
+
+def turn_states(log: str, learn: bool = False, teams: dict | None = None):
     """Estat a l'inici de cada torn. Cada Mon guarda dues versions del que se'n sap:
     el que s'ha vist fins ara (moves_now, item_now) i el de tota la partida (el que en sap
     el seu jugador). perspective() tria la que toca per a cada jugador.
 
     learn=True: cada estat porta també el que s'ha après dels cops vistos fins llavors
-    (agent/inferencia.py, atribut calibrador), que el simulador fa servir per corregir el dany."""
+    (agent/inferencia.py, atribut calibrador), que el simulador fa servir per corregir el dany.
+    teams: equips complets coneguts (apply_teams): el que en sap el seu jugador és tot l'equip."""
     snaps = []
     cal = tracker = None
     if learn:
@@ -85,6 +117,8 @@ def turn_states(log: str, learn: bool = False):
         snaps.append(c)
 
     final = parse_log(log, on_turn=on_turn, line_hook=None if tracker is None else tracker.before)
+    if teams:
+        apply_teams(final, teams)
     for c in snaps:
         for key, pairs in c._orig.items():
             for cm, om in pairs:
@@ -121,17 +155,23 @@ def perspective(st, key: str):
     return s
 
 
-def evaluate_game(gid: str, log: str, model, learn: bool | None = None) -> list[dict]:
+def evaluate_game(gid: str, log: str, model, learn: bool | None = None, detail=None,
+                  teams: dict | None = None) -> list[dict]:
     """Cada decisió de la partida comparada amb les alternatives. learn: corregir el dany amb
-    els cops vistos fins llavors (per defecte, el que digui --aprendre)."""
-    final, snaps = turn_states(log, learn=LEARN if learn is None else learn)
+    els cops vistos fins llavors (per defecte, el que digui --aprendre).
+
+    detail(estat, costat, avaluacio, triada, millor, fila) -> dict: camps que s'afegeixen a
+    cada decisió (l'informe de partida hi posa les alternatives i el perquè).
+    teams: equips complets coneguts (turn_states)."""
+    final, snaps = turn_states(log, learn=LEARN if learn is None else learn, teams=teams)
     out = []
     for st, row in zip(snaps, final.rows):
         for key in ("p1", "p2"):
             accio = row.get(f"{key}_accio", "")
             if not accio or accio.startswith("cant"):
                 continue
-            ev = option_values(perspective(st, key), key, model)
+            pst = perspective(st, key)
+            ev = option_values(pst, key, model)
             if ev is None or len(ev.actions) < 2:
                 continue
             chosen = next((i for i, a in enumerate(ev.actions)
@@ -141,7 +181,7 @@ def evaluate_game(gid: str, log: str, model, learn: bool | None = None) -> list[
             best = ev.best()
             v_best, v_chosen = float(ev.values[best]), float(ev.values[chosen])
             order = np.argsort(-ev.values)
-            out.append({
+            item = {
                 "id": gid, "torn": int(row["torn"]), "costat": key,
                 "opcions": len(ev.actions), "triada": ev.actions[chosen].label,
                 "millor": ev.actions[best].label, "valor_millor": round(v_best, 2),
@@ -149,7 +189,10 @@ def evaluate_game(gid: str, log: str, model, learn: bool | None = None) -> list[
                 "precisio": round(move_accuracy(v_best, v_chosen), 2),
                 "posicio": int(np.where(order == chosen)[0][0]) + 1,
                 "es_la_millor": chosen == best or abs(v_best - v_chosen) < 1e-9,
-            })
+            }
+            if detail is not None:
+                item.update(detail(pst, key, ev, chosen, best, row))
+            out.append(item)
     return out
 
 
@@ -219,7 +262,9 @@ def analyse(d: pd.DataFrame, n_errors: int) -> dict:
                     "rating_rival": info[f"rating_{opp}"], "guanya": info["guanyador"] == side,
                     "bot": bool(info[f"bot_{side}"]), "decisions": len(x),
                     "precisio": game_accuracy(list(x["precisio"]), [1.0] * len(x)),
-                    "perdua_mitjana": x["perdua"].mean(), "encerts": x["es_la_millor"].mean()})
+                    "perdua_mitjana": x["perdua"].mean(), "encerts": x["es_la_millor"].mean(),
+                    # com a l'informe de partida: la millor opció o una a menys de mig punt
+                    "encerts_05": (x["perdua"] < 0.5).mean()})
     a = pd.DataFrame(per)
     a = a[a["decisions"] >= 3]
     humans = a[~a["bot"]]
@@ -253,6 +298,7 @@ def analyse(d: pd.DataFrame, n_errors: int) -> dict:
         "jugadors_partida": int(len(a)),
         "opcions_mitjanes": round(float(d["opcions"].mean()), 2),
         "fraccio_millor_opcio": round(float(d["es_la_millor"].mean()), 4),
+        "fraccio_millor_opcio_05": round(float((d["perdua"] < 0.5).mean()), 4),
         "perdua_mitjana": round(float(d["perdua"].mean()), 3),
         "spearman": {name: {col: rho(df, col) for col in ("precisio", "perdua_mitjana", "encerts")}
                      for name, df in (("tots", a), ("guanyadors", a[a["guanya"]]),
@@ -263,7 +309,7 @@ def analyse(d: pd.DataFrame, n_errors: int) -> dict:
         "per_franja_i_resultat": {col: band_by_result(a, col) for col in ("encerts", "precisio")},
         "guanyador_vs_perdedor": a.groupby("guanya")[["precisio", "perdua_mitjana", "encerts"]].mean().round(3)
                                    .reset_index().to_dict("records"),
-        "bot_vs_persona": a.groupby("bot")[["precisio", "perdua_mitjana", "encerts"]].mean().round(3)
+        "bot_vs_persona": a.groupby("bot")[["precisio", "perdua_mitjana", "encerts", "encerts_05"]].mean().round(3)
                             .reset_index().to_dict("records"),
     }
     RESULTS.mkdir(parents=True, exist_ok=True)

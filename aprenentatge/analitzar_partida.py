@@ -63,7 +63,9 @@ def find_replay(arg: str) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
-def analyse(rec: dict, model=None, learn: bool = True) -> dict:
+def analyse(rec: dict, model=None, learn: bool = True, detail=None, teams: dict | None = None) -> dict:
+    """detail i teams: els mateixos que a qualitat.evaluate_game (camps de més per a cada
+    decisió; equips complets coneguts)."""
     b = parse_log(rec["log"])
     if not b.rows:
         raise SystemExit("La partida no té cap torn (es va acabar a la vista prèvia)")
@@ -76,7 +78,8 @@ def analyse(rec: dict, model=None, learn: bool = True) -> dict:
     model = model or load_model()
     win = win_p1(rows, model)
     res = analyse_game(rows, win, b.winner, b.ending)
-    res["decisions"] = evaluate_game(rec.get("id", ""), rec["log"], model, learn=learn)
+    res["decisions"] = evaluate_game(rec.get("id", ""), rec["log"], model, learn=learn, detail=detail,
+                                     teams=teams)
     for side in ("p1", "p2"):
         d = [x for x in res["decisions"] if x["costat"] == side]
         res["resum"][side]["decisions"] = {

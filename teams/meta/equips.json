@@ -1,0 +1,739 @@
+{
+  "format": "gen9championsbssregmd",
+  "equips": [
+    {
+      "nom": "meta01",
+      "especies": [
+        "Garchomp",
+        "Golisopod",
+        "Heatran",
+        "Latios",
+        "Mimikyu",
+        "Primarina"
+      ],
+      "jugadors": 5,
+      "partides": 27,
+      "rating_mediana": 1030.0,
+      "regulacions": [
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta01.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Garchomp-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Latios",
+          "conjunts_vistos": 14,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Heatran",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 2,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "meta02",
+      "especies": [
+        "Regice",
+        "Regidrago",
+        "Regieleki",
+        "Regigigas",
+        "Regirock",
+        "Registeel"
+      ],
+      "jugadors": 5,
+      "partides": 13,
+      "rating_mediana": 1063.0,
+      "regulacions": [
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta02.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Regigigas",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Regirock",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Regice",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Registeel",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Regieleki",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Regidrago",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 3,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "meta03",
+      "especies": [
+        "Gengar",
+        "Golisopod",
+        "Greninja",
+        "Heatran",
+        "Hippowdon",
+        "Latios"
+      ],
+      "jugadors": 5,
+      "partides": 7,
+      "rating_mediana": 1261.0,
+      "regulacions": [
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta03.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Gengar",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Gengar-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Greninja",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Heatran",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 2,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Latios",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 1,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "meta04",
+      "especies": [
+        "Charizard",
+        "Garchomp",
+        "Mawile",
+        "Meowscarada",
+        "Mimikyu",
+        "Primarina"
+      ],
+      "jugadors": 18,
+      "partides": 138,
+      "rating_mediana": 1114.5,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta04.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Charizard",
+          "conjunts_vistos": 112,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Charizard-Mega-Y",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Mawile",
+          "conjunts_vistos": 31,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Mawile-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 78,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 25,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Meowscarada",
+          "conjunts_vistos": 26,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 113,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "meta05",
+      "especies": [
+        "Baxcalibur",
+        "Garchomp",
+        "Gholdengo",
+        "Golisopod",
+        "Primarina",
+        "Salamence"
+      ],
+      "jugadors": 18,
+      "partides": 55,
+      "rating_mediana": 1161.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta05.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 39,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 16,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 35,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 21,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Baxcalibur",
+          "conjunts_vistos": 20,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 26,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "meta06",
+      "especies": [
+        "Aegislash",
+        "Basculegion",
+        "Dragonite",
+        "Hippowdon",
+        "Lucario",
+        "Mimikyu"
+      ],
+      "jugadors": 15,
+      "partides": 114,
+      "rating_mediana": 1273.0,
+      "regulacions": [
+        "M-C",
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta06.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Lucario",
+          "conjunts_vistos": 41,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Lucario-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Dragonite",
+          "conjunts_vistos": 70,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Dragonite-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 50,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 67,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Aegislash",
+          "conjunts_vistos": 33,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 53,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "meta07",
+      "especies": [
+        "Corviknight",
+        "Glimmora",
+        "Golisopod",
+        "Hippowdon",
+        "Indeedee",
+        "Primarina"
+      ],
+      "jugadors": 15,
+      "partides": 54,
+      "rating_mediana": 1135.5,
+      "regulacions": [
+        "M-C",
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta07.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 25,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Glimmora",
+          "conjunts_vistos": 32,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Glimmora-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 33,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Corviknight",
+          "conjunts_vistos": 17,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 19,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Indeedee",
+          "conjunts_vistos": 23,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "meta08",
+      "especies": [
+        "Garchomp",
+        "Gholdengo",
+        "Hippowdon",
+        "Metagross",
+        "Mimikyu",
+        "Primarina"
+      ],
+      "jugadors": 14,
+      "partides": 64,
+      "rating_mediana": 1211.5,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta08.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 38,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Garchomp-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Metagross",
+          "conjunts_vistos": 24,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Metagross-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 24,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 28,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 29,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 38,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        }
+      ]
+    },
+    {
+      "nom": "meta09",
+      "especies": [
+        "Basculegion",
+        "Charizard",
+        "Hatterene",
+        "Hippowdon",
+        "Hydreigon",
+        "Kangaskhan"
+      ],
+      "jugadors": 10,
+      "partides": 47,
+      "rating_mediana": 1182.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta09.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Charizard",
+          "conjunts_vistos": 26,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Charizard-Mega-Y",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Kangaskhan",
+          "conjunts_vistos": 22,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Kangaskhan-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 19,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hatterene",
+          "conjunts_vistos": 34,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Hydreigon",
+          "conjunts_vistos": 14,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "meta10",
+      "especies": [
+        "Gholdengo",
+        "Hippowdon",
+        "Lucario",
+        "Primarina",
+        "Rillaboom",
+        "Salamence"
+      ],
+      "jugadors": 8,
+      "partides": 33,
+      "rating_mediana": 1165.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\meta\\meta10.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Lucario",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Lucario-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 23,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 27,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 13,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 15,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Rillaboom",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    }
+  ]
+}

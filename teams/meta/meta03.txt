@@ -1,0 +1,59 @@
+Greninja @ Sitrus Berry
+Ability: Battle Bond
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Surf
+- Sludge Wave
+- Dark Pulse
+- Ice Beam
+
+Heatran @ Air Balloon
+Ability: Flash Fire
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Earth Power
+- Flamethrower
+- Overheat
+- Steel Beam
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- First Impression
+- Leech Life
+- Swords Dance
+- Sucker Punch
+
+Gengar @ Gengarite
+Ability: Cursed Body
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Sludge Bomb
+- Protect
+- Icy Wind
+- Shadow Ball
+
+Hippowdon @ Rocky Helmet
+Ability: Sand Stream
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Yawn
+- Earthquake
+- Stealth Rock
+- Slack Off
+
+Latios @ Leftovers
+Ability: Levitate
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Mystical Fire
+- Luster Purge
+- Draco Meteor
+- Aura Sphere

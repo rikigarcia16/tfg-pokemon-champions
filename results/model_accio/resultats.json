@@ -1,0 +1,114 @@
+{
+  "decisions_entrenament": 79962,
+  "arbres": 1183,
+  "prova": {
+    "A l'atzar": {
+      "decisions": 24919,
+      "encert_top1": 0.3986,
+      "log_versemblanca": 1.2466,
+      "p_triada_mitjana": 0.3036
+    },
+    "Millor valor (sempre la millor opció)": {
+      "decisions": 24919,
+      "encert_top1": 0.5918,
+      "log_versemblanca": 1.9887,
+      "p_triada_mitjana": 0.5832
+    },
+    "75% Nash + 25% a l'atzar (suposit actual)": {
+      "decisions": 24919,
+      "encert_top1": 0.5622,
+      "log_versemblanca": 1.1985,
+      "p_triada_mitjana": 0.4921
+    },
+    "Softmax del valor (T=12)": {
+      "decisions": 24919,
+      "encert_top1": 0.592,
+      "log_versemblanca": 1.0374,
+      "p_triada_mitjana": 0.4106
+    },
+    "XGBoost": {
+      "decisions": 24919,
+      "encert_top1": 0.675,
+      "log_versemblanca": 0.8281,
+      "p_triada_mitjana": 0.5984
+    }
+  },
+  "prova_persones": {
+    "A l'atzar": {
+      "decisions": 5552,
+      "encert_top1": 0.3559,
+      "log_versemblanca": 1.3081,
+      "p_triada_mitjana": 0.2871
+    },
+    "Millor valor (sempre la millor opció)": {
+      "decisions": 5552,
+      "encert_top1": 0.5049,
+      "log_versemblanca": 2.4343,
+      "p_triada_mitjana": 0.4983
+    },
+    "75% Nash + 25% a l'atzar (suposit actual)": {
+      "decisions": 5552,
+      "encert_top1": 0.478,
+      "log_versemblanca": 1.4508,
+      "p_triada_mitjana": 0.4261
+    },
+    "Softmax del valor (T=12)": {
+      "decisions": 5552,
+      "encert_top1": 0.5049,
+      "log_versemblanca": 1.1732,
+      "p_triada_mitjana": 0.367
+    },
+    "XGBoost": {
+      "decisions": 5552,
+      "encert_top1": 0.6219,
+      "log_versemblanca": 0.9514,
+      "p_triada_mitjana": 0.5391
+    }
+  },
+  "prova_bots": {
+    "A l'atzar": {
+      "decisions": 19367,
+      "encert_top1": 0.4108,
+      "log_versemblanca": 1.2289,
+      "p_triada_mitjana": 0.3084
+    },
+    "Millor valor (sempre la millor opció)": {
+      "decisions": 19367,
+      "encert_top1": 0.6168,
+      "log_versemblanca": 1.8609,
+      "p_triada_mitjana": 0.6075
+    },
+    "75% Nash + 25% a l'atzar (suposit actual)": {
+      "decisions": 19367,
+      "encert_top1": 0.5863,
+      "log_versemblanca": 1.1262,
+      "p_triada_mitjana": 0.511
+    },
+    "Softmax del valor (T=12)": {
+      "decisions": 19367,
+      "encert_top1": 0.6169,
+      "log_versemblanca": 0.9985,
+      "p_triada_mitjana": 0.4231
+    },
+    "XGBoost": {
+      "decisions": 19367,
+      "encert_top1": 0.6902,
+      "log_versemblanca": 0.7927,
+      "p_triada_mitjana": 0.6153
+    }
+  },
+  "importancia": {
+    "es_canvi": 0.5935,
+    "dif_millor": 0.0494,
+    "posicio": 0.0417,
+    "es_mega": 0.0284,
+    "opcions": 0.0239,
+    "eficacia": 0.0197,
+    "canvi_amenaca": 0.0188,
+    "estat": 0.0157,
+    "precisio": 0.014,
+    "pivota": 0.0129,
+    "repeteix": 0.0129,
+    "protect_seguit": 0.0117
+  }
+}

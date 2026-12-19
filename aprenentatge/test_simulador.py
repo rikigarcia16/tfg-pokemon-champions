@@ -204,6 +204,20 @@ class Values(unittest.TestCase):
         self.assertLessEqual(option_values(b, "p1", self.model).game_value, v1 + 1e-6)
         self.assertLessEqual(option_values(b, "p2", self.model).game_value, v2 + 1e-6)
 
+    def test_opponent_from_action_model(self):
+        from aprenentatge.model_accio import MODELS
+        if not (MODELS / "accio.json").exists():
+            self.skipTest("cal python -m aprenentatge.model_accio entrenar")
+        b = state([("Garchomp", ["earthquake", "swordsdance"]), ("Kangaskhan", []), ("Rotom-Wash", [])],
+                  [("Gengar", ["shadowball", "sludgebomb"]), ("Charizard", []), ("Tyranitar", [])])
+        ev = option_values(b, "p1", self.model, opponent="model")
+        self.assertAlmostEqual(ev.opponent_mix.sum(), 1.0)
+        self.assertTrue((ev.opponent_mix > 0).all())
+        # Gengar sencer davant de Garchomp: és més probable que ataqui que no pas que canviï
+        labels = [a.label for a in ev.opponent_actions]
+        attack = sum(p for a, p in zip(labels, ev.opponent_mix) if not a.startswith("canvi"))
+        self.assertGreater(attack, 0.5)
+
 
 if __name__ == "__main__":
     unittest.main()

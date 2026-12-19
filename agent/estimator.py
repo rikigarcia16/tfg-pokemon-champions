@@ -38,6 +38,13 @@ from . import dex, rival
 SP_ASSUMED = {"hp": 16, "atk": 32, "def": 8, "spa": 32, "spd": 8, "spe": 32}
 SPEED_NATURE_ASSUMED = 1.1
 RANDOM_ROLL_MEAN = 0.925
+SCREEN_BREAKERS = ("brickbreak", "psychicfangs", "ragingbull")
+_SCREEN_CONDITIONS = {"REFLECT": "reflect", "LIGHT_SCREEN": "lightscreen", "AURORA_VEIL": "auroraveil"}
+
+
+def screens_of(side_conditions) -> frozenset:
+    """Pantalles actives a partir de battle.side_conditions de poke-env."""
+    return frozenset(_SCREEN_CONDITIONS[c.name] for c in side_conditions if c.name in _SCREEN_CONDITIONS)
 UNKNOWN_BP = 60  # moviments de potència variable (Low Kick, Gyro Ball...)
 HYPOTHETICAL_STAB_BP = 90
 
@@ -83,6 +90,7 @@ class View:
     moves: list[str] = field(default_factory=list)
     is_opponent: bool = False
     ability_weights: dict[str, float] | None = None   # taula d'ús del rival (agent/rival.py)
+    screens: frozenset = frozenset()   # pantalles del seu costat: reflect, lightscreen, auroraveil
 
     @property
     def max_hp(self) -> int:
@@ -276,6 +284,11 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
         mods *= 1.1
     if not breaks and dfn.hp_frac >= 1.0:
         mods *= 1 - 0.5 * dfn.chance("multiscale")
+    # Pantalles (Showdown, data/moves.ts): ×0,5 en individuals, tret de cops crítics, Infiltrator
+    # i els moviments que les trenquen abans de fer mal.
+    screen = "reflect" if physical else "lightscreen"
+    if (screen in dfn.screens or "auroraveil" in dfn.screens) and move_id not in SCREEN_BREAKERS:
+        mods *= 1 - 0.5 * (1 - att.chance("infiltrator"))
     return damage * mods / dfn.max_hp
 
 

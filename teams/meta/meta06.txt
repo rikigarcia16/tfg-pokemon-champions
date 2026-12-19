@@ -1,0 +1,59 @@
+Hippowdon @ Leftovers
+Ability: Sand Stream
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Stealth Rock
+- Yawn
+- Earthquake
+- Slack Off
+
+Lucario @ Lucarionite Z
+Ability: Justified
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Nasty Plot
+- Flash Cannon
+- Dark Pulse
+- Vacuum Wave
+
+Dragonite @ Dragoninite
+Ability: Inner Focus
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Draco Meteor
+- Flamethrower
+- Thunderbolt
+- Extreme Speed
+
+Mimikyu @ Life Orb
+Ability: Disguise
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Shadow Sneak
+- Play Rough
+- Swords Dance
+- Wood Hammer
+
+Aegislash @ Focus Sash
+Ability: Stance Change
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Poltergeist
+- Shadow Sneak
+- Swords Dance
+- Close Combat
+
+Basculegion @ Sitrus Berry
+Ability: Mold Breaker
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Last Respects
+- Flip Turn
+- Wave Crash
+- Aqua Jet

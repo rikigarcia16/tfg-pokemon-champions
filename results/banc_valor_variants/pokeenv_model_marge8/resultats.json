@@ -1,0 +1,1571 @@
+{
+ "format": "gen9championsbssregmd",
+ "agent": "valor",
+ "opcions_agent": {
+  "opponent": "model",
+  "margin": 8.0
+ },
+ "equips": [
+  "meta01",
+  "meta02",
+  "meta03",
+  "meta04",
+  "meta05",
+  "meta06",
+  "meta07",
+  "meta08",
+  "meta09",
+  "meta10"
+ ],
+ "combats_per_parell": 6,
+ "resum": [
+  {
+   "rival": "MaxPotencia",
+   "victories": 481,
+   "combats": 540,
+   "taxa": 0.8907407407407407,
+   "ic95": [
+    0.8616162250343844,
+    0.914345010737208
+   ]
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "victories": 419,
+   "combats": 540,
+   "taxa": 0.7759259259259259,
+   "ic95": [
+    0.7388776967867463,
+    0.8090759720756577
+   ]
+  }
+ ],
+ "per_equip": {
+  "MaxPotencia": {
+   "meta01": {
+    "com_agent": 0.9444444444444444,
+    "com_rival": 0.2222222222222222
+   },
+   "meta02": {
+    "com_agent": 0.5370370370370371,
+    "com_rival": 0.03703703703703709
+   },
+   "meta03": {
+    "com_agent": 0.9444444444444444,
+    "com_rival": 0.07407407407407407
+   },
+   "meta04": {
+    "com_agent": 0.9629629629629629,
+    "com_rival": 0.14814814814814814
+   },
+   "meta05": {
+    "com_agent": 0.9444444444444444,
+    "com_rival": 0.09259259259259256
+   },
+   "meta06": {
+    "com_agent": 0.9074074074074074,
+    "com_rival": 0.01851851851851849
+   },
+   "meta07": {
+    "com_agent": 0.9074074074074074,
+    "com_rival": 0.18518518518518523
+   },
+   "meta08": {
+    "com_agent": 0.9814814814814815,
+    "com_rival": 0.16666666666666663
+   },
+   "meta09": {
+    "com_agent": 0.8333333333333334,
+    "com_rival": 0.01851851851851849
+   },
+   "meta10": {
+    "com_agent": 0.9444444444444444,
+    "com_rival": 0.12962962962962965
+   }
+  },
+  "HeuristicPokeEnv": {
+   "meta01": {
+    "com_agent": 0.9074074074074074,
+    "com_rival": 0.33333333333333337
+   },
+   "meta02": {
+    "com_agent": 0.4074074074074074,
+    "com_rival": 0.07407407407407407
+   },
+   "meta03": {
+    "com_agent": 0.8888888888888888,
+    "com_rival": 0.18518518518518523
+   },
+   "meta04": {
+    "com_agent": 0.8518518518518519,
+    "com_rival": 0.2592592592592593
+   },
+   "meta05": {
+    "com_agent": 0.8703703703703703,
+    "com_rival": 0.2592592592592593
+   },
+   "meta06": {
+    "com_agent": 0.7222222222222222,
+    "com_rival": 0.09259259259259256
+   },
+   "meta07": {
+    "com_agent": 0.7777777777777778,
+    "com_rival": 0.40740740740740744
+   },
+   "meta08": {
+    "com_agent": 0.8518518518518519,
+    "com_rival": 0.2962962962962963
+   },
+   "meta09": {
+    "com_agent": 0.7037037037037037,
+    "com_rival": 0.07407407407407407
+   },
+   "meta10": {
+    "com_agent": 0.7777777777777778,
+    "com_rival": 0.2592592592592593
+   }
+  }
+ },
+ "detall": [
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta01",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta01",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta01",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta01",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta01",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta01",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta01",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta01",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta01",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta02",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta02",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta02",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 2,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta02",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta02",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta02",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta02",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 2,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta02",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta02",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta03",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta03",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta03",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta03",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta03",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta03",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta03",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta03",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta03",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta04",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta04",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta04",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta04",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta04",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta04",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta04",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta04",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta04",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta05",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta05",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta05",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta05",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta05",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta05",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta05",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta05",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta05",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta06",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta06",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta06",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta06",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta06",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta06",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta06",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta06",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta06",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta07",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta07",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta07",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta07",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta07",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta07",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta07",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta07",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta07",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta08",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta08",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta08",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta08",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta08",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta08",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta08",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta08",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta08",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta09",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta09",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta09",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta09",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta09",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta09",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta09",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 2,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta09",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta09",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta10",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta10",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta10",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta10",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta10",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta10",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta10",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta10",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "MaxPotencia",
+   "equip_agent": "meta10",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta01",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta01",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta01",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta01",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta01",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta01",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta01",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta01",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta01",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta02",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta02",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta02",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 2,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta02",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta02",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta02",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta02",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 2,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta02",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta02",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta03",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta03",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta03",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta03",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta03",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta03",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta03",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta03",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta03",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta04",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta04",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta04",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta04",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta04",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta04",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta04",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta04",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta04",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta05",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta05",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta05",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta05",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta05",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta05",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta05",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta05",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta05",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta06",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta06",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta06",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta06",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta06",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta06",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta06",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta06",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta06",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta07",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta07",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta07",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta07",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta07",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta07",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta07",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta07",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta07",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta08",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta08",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta08",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta08",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta08",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta08",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta08",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta08",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta08",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta09",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta09",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta09",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta09",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta09",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta09",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta09",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta09",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 2,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta09",
+   "equip_rival": "meta10",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta10",
+   "equip_rival": "meta01",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta10",
+   "equip_rival": "meta02",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta10",
+   "equip_rival": "meta03",
+   "combats": 6,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta10",
+   "equip_rival": "meta04",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta10",
+   "equip_rival": "meta05",
+   "combats": 6,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta10",
+   "equip_rival": "meta06",
+   "combats": 6,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta10",
+   "equip_rival": "meta07",
+   "combats": 6,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta10",
+   "equip_rival": "meta08",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "HeuristicPokeEnv",
+   "equip_agent": "meta10",
+   "equip_rival": "meta09",
+   "combats": 6,
+   "victories": 6,
+   "errors_agent": 0
+  }
+ ]
+}

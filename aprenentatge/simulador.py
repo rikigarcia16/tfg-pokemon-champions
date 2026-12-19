@@ -144,7 +144,8 @@ def view(b: Battle, key: str, mon: Mon) -> View:
         ability=to_id(mon.ability) if mon.ability else None,
         possible_abilities=[to_id(a) for a in entry.get("abilities", [])],
         moves=list(mon.moves), is_opponent=not exact,
-        ability_weights=None if exact else rival.ability_weights(mon.species))
+        ability_weights=None if exact else rival.ability_weights(mon.species),
+        screens=frozenset(c for c in side.conditions if c in ("reflect", "lightscreen", "auroraveil")))
 
 
 def _weather(b: Battle) -> dict:
@@ -541,5 +542,9 @@ def option_values(b: Battle, key: str, model, mine=None, theirs=None,
     for (i, j, p), w in zip(index, win):
         W[i, j] += p * w
     strategy, value = solve_zero_sum(W)
-    mix = opponent_mix(W, opponent)
+    if opponent == "model" and len(theirs) > 1:
+        from aprenentatge.model_accio import predict_choice    # import tardà: model_accio importa aquest mòdul
+        mix = predict_choice(b, opp_key, theirs, 100 - W.T)
+    else:
+        mix = opponent_mix(W, "nash" if opponent == "model" else opponent)
     return Evaluation(mine, theirs, W, W @ mix, strategy, mix, value)

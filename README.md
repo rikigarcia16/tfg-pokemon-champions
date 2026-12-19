@@ -153,14 +153,17 @@ partida només hi suma 0,3 punts de precisió (amb la versió de Lichess en suma
 L'agent `agent/valor.py` fa servir el mateix simulador en directe. Reconstrueix l'estat amb el
 lector de repeticions alimentat amb els missatges del servidor i hi afegeix el que sap del
 seu equip. Fa el que diuen les regles de l'agent heurístic, llevat que el model hi vegi una
-opció que valgui 15 punts de Win% més.
+opció que valgui 4 punts de Win% més. Del rival espera l'equilibri de Nash (barrejat amb un
+25% a l'atzar); `--rival-esperat model` fa servir el model d'acció.
 
-Resultat a M-D (17-12-2026, amb megues i taula d'ús, 100 combats per rival, sense errors):
-95% contra l'aleatori, 87% contra el de màxima potència, 77% contra el bot heurístic de
-poke-env i **46% contra l'agent heurístic** (IC 95% 37–56%; heurístic contra heurístic amb
-els mateixos equips: 53%, a `results/regmd/mirall.json`). El 16-12, sense la taula, havia
-estat 57% contra 54%. És a dir, de moment juga com l'agent heurístic, no millor. Fer cas
-del model a totes les decisions el feia massa prudent: el 38% contra l'agent heurístic.
+Al banc de proves de 10 equips (18-12-2026, 540 combats per rival), l'agent amb el model
+**guanya l'agent heurístic**: 55,7% (IC 95% 52–60%; l'heurístic contra si mateix, 49,4%).
+Contra els altres rivals: 97,0% contra l'aleatori, 90,2% contra el de màxima potència i
+81,3% contra el bot heurístic de poke-env (l'agent heurístic: 95,2%, 93,3% i 81,7%).
+Esperar del rival el que faria una persona (model d'acció) no canvia res contra l'agent
+heurístic, però fa baixar al 74% contra el bot de poke-env, que no juga com una persona.
+Taula completa: `results/banc_valor_variants/resum.md`. Amb només 2 equips i 100 combats
+(17-12-2026) havia sortit un 46%, dins del soroll.
 
 Amb la taula d'ús, la precisió real (3.500 partides) dona: els jugadors trien la millor
 opció el 61% de les vegades, i cada 100 punts de rànquing ho fan un 1,2% més sovint (± 0,4;
@@ -181,6 +184,49 @@ rival els seus moviments probables (≥ 20%) i la mega si la fa almenys la meita
 vegades. Els punts d'estadística no es veuen mai a les repeticions: el supòsit de 128 punts
 es manté.
 
+## Equips del metajoc i banc de proves
+
+```
+.venv\Scripts\python.exe -m aprenentatge.equips_meta
+.venv\Scripts\python.exe -m agent.banc --agent heuristic --combats 6
+.venv\Scripts\python.exe -m agent.banc --agent valor --combats 6 --rival-esperat model
+```
+
+`equips_meta` tria 10 equips d'individuals reals a partir de la previsualització de les
+repeticions (només costats de persones, no bots): els 3 més jugats a M-D i 7 més de M-C,
+cadascun fet servir per 5–18 jugadors diferents i amb 3 Pokémon en comú com a màxim.
+Moviments, habilitat i megapedra són els que aquests jugadors van revelar; l'objecte i els
+punts (que no es veuen mai) segueixen regles fixes. Els escriu a `teams/meta/` amb la seva
+procedència (`equips.json`) i els valida amb el validador de Showdown.
+
+`agent.banc` juga cada equip contra tots els altres en tots dos sentits (90 parells; 6
+combats per parell = 540 per rival), de manera que la força dels equips es compensa:
+l'agent heurístic contra si mateix ha de donar el 50%. Escriu `results/banc_<agent>/`.
+
+## Validació de l'estimador de dany
+
+```
+.venv\Scripts\python.exe -m aprenentatge.validar_dany --max 6000
+```
+
+Compara el dany que preveu l'estimador amb el dany real de cada cop a les repeticions
+(sense crítics, cops múltiples ni Disguise/Focus Sash/Substitute), amb el supòsit de punts
+de l'agent i amb un repartiment ofensiu típic. Escriu `results/dany/`.
+
+## Què farà el rival (model d'acció)
+
+```
+.venv\Scripts\python.exe -m aprenentatge.model_accio extreure
+.venv\Scripts\python.exe -m aprenentatge.model_accio entrenar
+```
+
+Per a cada decisió de les repeticions, el simulador dona les opcions del jugador i el seu
+valor; un XGBoost aprèn quina tria la gent (5.000 partides d'entrenament, 80.000 decisions).
+`--rival-esperat model` fa que l'agent amb el model esperi del rival el que prediu aquest
+model en lloc del 75% Nash + 25% a l'atzar (no és el valor per defecte: contra el bot de
+poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
+(no es versiona) i `results/model_accio/`.
+
 ## Estructura
 
 | Ruta | Què hi ha |
@@ -191,6 +237,7 @@ es manté.
 | `requirements.txt` | Versions exactes dels paquets de Python |
 | `tools/export_dex.js` | Exporta espècies, moviments i taula de tipus del mod Champions |
 | `tools/validate.js` | Valida un equip contra un format: `node tools/validate.js <format> <fitxer>` |
+| `tools/megapedres.js` | Llista les megapedres de Champions i la forma que donen a cada espècie |
 | `agent/config.py` | Format que juga l'agent |
 | `agent/data/champions_dex.json` | Dades de Champions exportades del simulador (`tools/export_dex.js`) |
 | `agent/dex.py` | Dades de Champions i fórmula d'estadístiques (punts en lloc d'EV) |
@@ -199,6 +246,7 @@ es manté.
 | `agent/valor.py` | Agent que fa servir el model: segueix l'estat amb el lector i tria amb el simulador |
 | `agent/rival.py`, `agent/data/us_rival.json` | Què porta cada espècie (moviments, habilitats, megues), comptat a les repeticions |
 | `agent/tournament.py` | Torneig reproduïble amb IC del 95% (Wilson) |
+| `agent/banc.py` | Banc de proves: tots els parells d'equips del metajoc contra cada rival |
 | `agent/play_vs_human.py` | Demo contra un humà amb decisions narrades |
 | `agent/demo.py`, `agent/pilot.py` | Combat narrat contra el bot de poke-env i prova mínima amb jugadors aleatoris |
 | `agent/test_estimator.py` | Proves de l'estimador |
@@ -216,9 +264,12 @@ es manté.
 | `aprenentatge/simulador.py` | Simulador d'un torn i valor de cada opció (joc de suma zero) |
 | `aprenentatge/qualitat.py` | Precisió real: cada decisió comparada amb les alternatives |
 | `aprenentatge/us_rival.py` | Construeix la taula d'ús del rival |
+| `aprenentatge/equips_meta.py` | Equips del metajoc a partir de les repeticions (`teams/meta/`) |
+| `aprenentatge/validar_dany.py` | Dany previst per l'estimador contra el dany real de les repeticions |
+| `aprenentatge/model_accio.py` | Model del que tria un jugador entre les seves opcions |
 | `aprenentatge/test_simulador.py` | Proves del simulador |
 | `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
-| `teams/` | Equips de prova validats per a Reg M-D (i M-C) |
+| `teams/` | Equips de prova validats per a Reg M-D (i M-C); `teams/meta/`: 10 equips del metajoc |
 | `memoria/` | Memòria del TFG, figures i Product Vision Board |
 | `notes/` | Notes de treball de cada pas |
 

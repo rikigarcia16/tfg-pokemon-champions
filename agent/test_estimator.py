@@ -253,3 +253,30 @@ class Megues(unittest.TestCase):
         self.assertEqual(mega.stats["hp"], base.stats["hp"])
         mon._item = "leftovers"
         self.assertIsNone(view_own_mega(mon))
+
+
+class Pantalles(unittest.TestCase):
+    def setUp(self):
+        self.att = own("garchomp")
+        self.dfn = opponent("gholdengo", ability="goodasgold")
+
+    def dmg(self, move, screens=(), att=None):
+        self.dfn.screens = frozenset(screens)
+        return damage_fraction(att or self.att, self.dfn, move)
+
+    def test_reflect_divideix_els_fisics(self):
+        self.assertAlmostEqual(ratio(self.dmg("earthquake", ["reflect"]), self.dmg("earthquake")), 0.5, places=3)
+
+    def test_light_screen_no_afecta_els_fisics(self):
+        self.assertAlmostEqual(ratio(self.dmg("earthquake", ["lightscreen"]), self.dmg("earthquake")), 1.0, places=3)
+
+    def test_aurora_veil_divideix_els_dos(self):
+        self.assertAlmostEqual(ratio(self.dmg("earthpower", ["auroraveil"]), self.dmg("earthpower")), 0.5, places=3)
+
+    def test_brick_break_les_trenca(self):
+        self.dfn = opponent("kingambit")      # Gholdengo és Fantasma: immune a Brick Break
+        self.assertAlmostEqual(ratio(self.dmg("brickbreak", ["reflect"]), self.dmg("brickbreak")), 1.0, places=3)
+
+    def test_infiltrator_les_ignora(self):
+        att = own("crobat", ability="infiltrator")
+        self.assertAlmostEqual(ratio(self.dmg("bravebird", ["reflect"], att), self.dmg("bravebird", [], att)), 1.0, places=3)

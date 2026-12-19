@@ -30,14 +30,20 @@ from .estimator import view_own
 from .heuristic import HeuristicAgent
 
 log = logging.getLogger(__name__)
-# Marge per defecte: amb 60 combats contra l'agent heurístic, 2 → 32%, 4 → 48%, 8 → 52% i
-# 15 → 57% de victòries (heurístic contra heurístic: 54%). Fer cas del model en totes les
-# decisions (marge 0) dona el 38%. Vegeu notes/2026-12-16_valor_opcions.txt.
-MARGIN = 15.0
+# Marge i rival esperat per defecte, triats al banc de proves de 10 equips (540 combats per
+# valor i rival, results/banc_valor_variants/resum.md): amb l'equilibri de Nash i marge 4,
+# 55,7% contra l'agent heurístic (contra si mateix: 49,4%) i 81,3% contra el bot heurístic de
+# poke-env (l'agent heurístic: 81,7%). Amb el model d'acció com a rival esperat guanya el
+# mateix contra l'agent heurístic, però baixa al 73,9% contra el bot de poke-env amb marge 4.
+# El 16-12, amb 2 equips i 60 combats, el marge 15 semblava el millor (notes/2026-12-16_valor_opcions.txt).
+MARGIN = 4.0
 
 
 class ValueAgent(HeuristicAgent):
-    def __init__(self, *args, opponent: str = "nash", hypothetical_stab: bool | str = True,
+    # hypothetical_stab="usage": moviments no revelats del rival segons la taula d'ús
+    # (agent/rival.py). Fins al 18-12-2026 per defecte era True (un atac STAB suposat), i per
+    # això el torneig del 17-12 no feia servir la taula per als moviments del rival.
+    def __init__(self, *args, opponent: str = "nash", hypothetical_stab: bool | str = "usage",
                  switch_penalty: float = 0.0, margin: float | None = None, **kwargs):
         super().__init__(*args, **kwargs)
         self.opponent, self.hypothetical_stab = opponent, hypothetical_stab

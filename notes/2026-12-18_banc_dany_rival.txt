@@ -1,0 +1,173 @@
+18-12-2026 · Banc de proves amb equips reals, validació del dany i model del rival
+
+OBJECTIU
+Fer el TFG "el millor possible" començant per la base: (1) mesurar bé, amb equips reals i
+prou combats per veure diferències de 3–5 punts; (2) comprovar amb dades reals l'estimador
+de dany, del qual depèn tot l'agent; (3) saber què fan de veritat els jugadors, en lloc de
+suposar que el rival juga l'equilibri de Nash.
+
+
+1. EQUIPS DEL METAJOC (aprenentatge/equips_meta.py → teams/meta/)
+-----------------------------------------------------------------
+El full de càlcul de 30 equips que es va proposar era de VGC (dobles: Tailwind, Fake Out,
+Heat Wave), no d'individuals. S'han tret els equips de les nostres repeticions de BSS.
+
+- Equip = els 6 Pokémon de la previsualització. Només costats de persones (no bots).
+- Tria: els 3 equips de M-D amb més jugadors diferents (mínim 3) i 7 més per jugadors
+  diferents a M-C + M-D (mínim 5). Com a màxim 3 Pokémon en comú entre dos equips.
+- Conjunts: moviments, habilitat i megapedra són els que van revelar els jugadors que
+  porten aquell equip (si en falten, els de l'espècie i després la taula d'ús).
+  L'objecte i els punts no es veuen mai: objecte més vist que no sigui pedra (sense repetir)
+  o un de genèric; punts "2 PS / 32 atac o atac especial / 32 velocitat" si és ràpid
+  i "32 PS / 32 atac / 2 defensa" si és lent. La categoria (físic o especial) es decideix
+  amb la potència dels moviments que porta.
+- Els 10 equips passen el validador de Showdown a M-D. Un és l'equip dels sis Regis: és
+  estrany però real (5 jugadors), i es manté.
+
+
+2. BANC DE PROVES (agent/banc.py)
+--------------------------------
+Cada parell ordenat d'equips (10 × 9 = 90) juga N combats: l'agent amb el primer equip i
+el rival amb el segon. Com que tots dos porten tots els equips el mateix nombre de vegades,
+la força dels equips es compensa. Comprovació: l'agent heurístic contra si mateix → 270 de
+540 = 50,0% exacte.
+
+Abans, amb 2 equips (l'A guanya el 60–66% dels miralls) i 100 combats, els intervals eren
+de ±8 punts. Ara, amb 540 combats per rival, de ±3–4.
+
+Agent heurístic, sense pantalles (6 combats per parell = 540 per rival):
+  Aleatori 95,2% (93–97) · MaxPotencia 93,1% (91–95) · HeuristicPokeEnv 79,4% (76–83)
+  AgentHeuristic 50,0% (46–54)
+Contra el bot de poke-env, el 79% és més alt que el 75% amb els equips A i B: amb equips
+reals i variats l'agent rendeix una mica millor.
+
+Agent heurístic amb pantalles (secció 3), mateix banc:
+  Aleatori 95,2% · MaxPotencia 93,3% · HeuristicPokeEnv 81,7% (78–85) · AgentHeuristic 49,4%
+Les pantalles no hi fan gaire (+2 punts contra poke-env, dins del soroll).
+
+
+3. VALIDACIÓ DE L'ESTIMADOR DE DANY (aprenentatge/validar_dany.py → results/dany/)
+---------------------------------------------------------------------------------
+Per a cada cop a les repeticions (6.000 partides), el lector reconstrueix l'estat just
+abans i l'estimador preveu el dany. Es compara amb el que diu el |-damage|.
+Exclosos: crítics, cops múltiples, potència variable, Disguise, Ice Face, Focus Sash,
+Sturdy, Substitute. Els cops que debiliten no compten per a l'error (el dany real queda
+tallat), però sí per a l'encert de "debilita / no debilita".
+
+Resultat (33.840 cops):
+                      cops    error mitjà  biaix   ràtio mediana  ±10 pts  encert KO
+  sense pantalles   32.282      10,3       +1,3       1,004         66%       89%
+  amb pantalles      1.558      27,8      −25,9       0,508         23%       76%
+
+- El supòsit de punts del rival (128 punts, 32 a l'estadística ofensiva) NO té biaix: la
+  ràtio mediana és 1,00. Un repartiment "ofensiu típic" és pitjor (ràtio 0,87). Per tant,
+  la debilitat que arrossegàvem des del principi no era el problema.
+- L'error gran eren les pantalles: l'estimador no les tenia en compte i preveia el doble.
+
+Correcció: Reflect, Light Screen i Aurora Veil (×0,5 en individuals, a Champions com a la
+resta de jocs) a View.screens; no afecten Brick Break, Psychic Fangs ni Raging Bull, i
+Infiltrator les ignora. Les pantalles es llegeixen de battle.side_conditions (agent) i de
+side.conditions (simulador). 5 proves noves.
+
+Després de la correcció, amb pantalles: error 7,4 (abans 27,8), ràtio 0,986, encert KO 92%.
+
+El que queda d'error (10 punts de mitjana) ve dels punts reals del rival, l'objecte (Life
+Orb, Choice Band...) i els multiplicadors aleatoris del dany (85–100%). Un 21% dels KO
+reals no estaven previstos (cops que fan més mal del suposat): és on ajudaria deduir els
+punts i l'objecte del rival durant la partida.
+
+
+4. MODEL DEL QUE FA UN JUGADOR (aprenentatge/model_accio.py)
+------------------------------------------------------------
+Fins ara, el simulador suposava que el rival juga el 75% de l'equilibri de Nash + un 25%
+a l'atzar. Ara un XGBoost aprèn, de les repeticions, quina opció tria la gent.
+
+- Dades: 5.000 partides d'entrenament → 79.962 decisions; prova: 1.500 partides de
+  validació i prova → 24.919 decisions (no vistes).
+- Per a cada opció: el seu valor segons el simulador, la diferència amb la millor, el pes
+  a l'equilibri, el millor i el pitjor cas, el dany i si debilita, la prioritat, si és un
+  canvi, Protect, una millora, si repeteix l'últim moviment, el dany que rebria el Pokémon
+  al qual canvia, etc. Les probabilitats de les opcions d'una decisió sumen 1.
+
+Resultat a la prova (encert = l'opció més probable és la triada; −log p: com més baix,
+millor):
+                                        totes            persones
+                                     encert  −log p   encert  −log p
+  A l'atzar                           39,9%   1,247    35,6%   1,308
+  Sempre la millor opció              59,2%   1,989    50,5%   2,434
+  75% Nash + 25% atzar (abans)        56,2%   1,198    47,8%   1,451
+  Softmax del valor (T = 12)          59,2%   1,037    50,5%   1,173
+  XGBoost                             67,5%   0,828    62,2%   0,951
+
+- Endevina la tria de les persones el 62% de les vegades, quan el supòsit d'abans ho feia
+  el 48%. El −log p baixa d'1,45 a 0,95.
+- La característica més important, de lluny, és si l'opció és un canvi (59% del guany):
+  la gent canvia molt menys del que l'equilibri de Nash recomana.
+- Exemple: Gengar sencer davant de Garchomp. Nash esperava un 57% de canvi a Charizard; el
+  model dona un 24% i un 62% d'atacar.
+
+Ús: option_values(..., opponent="model") i, a l'agent, `--rival-esperat model`.
+
+
+5. AGENT AMB EL MODEL: VARIANTS CONTRA L'AGENT HEURÍSTIC
+-------------------------------------------------------
+540 combats per variant al banc de 10 equips, contra l'agent heurístic amb pantalles.
+Marge = punts de Win% que ha de guanyar una opció perquè l'agent deixi de fer el que diuen
+les regles de l'heurístic (0 = sempre l'opció de més valor). Taula: results/banc_valor_variants/resum.md
+
+                                            marge 0   marge 2   marge 4   marge 8   marge 15
+  Rival esperat: equilibri de Nash           51,3%       –       55,7%     54,3%     54,1%
+  Rival esperat: model d'acció               52,8%     53,1%     55,6%     55,6%     54,1%
+  Versió del 17-12 (Nash, marge 15, sense pantalles, atac STAB suposat): 53,1%
+  Referència: heurístic contra si mateix: 49,4%
+Interval de confiança del 95% d'una variant: ±4,2 punts (p. ex. 300/540 → 51,3–59,7%).
+
+Conclusions:
+- L'agent amb el model guanya l'heurístic. Per separat, només les variants de marge 4 i la
+  de model amb marge 8 tenen el límit inferior de l'interval per sobre del 50%, però les 10
+  queden per sobre del 50%. Les quatre de marge 4 i 8 sumen 1.194 de 2.160 = 55,3% (IC 53,2–57,3%).
+  Cal tenir en compte que el marge s'ha triat mirant aquests mateixos resultats.
+- El marge 4–8 és el millor. El 16-12, amb 2 equips i 60 combats, havia sortit el 15:
+  aquella mesura era massa sorollosa per triar.
+- Ara l'agent pot decidir sol (marge 0: 51–53%), quan el 16-12 en guanyava el 38%. Això ve
+  de les correccions (pantalles, taula d'ús, megues, equips variats), no del model d'acció:
+  amb Nash i marge 0 també dona el 51%.
+- Contra l'agent heurístic, el model d'acció no canvia el resultat de manera mesurable
+  (diferències ≤ 1,5 punts, dins del soroll). Contra els bots de poke-env, en canvi, fa mal
+  (secció 6).
+
+Detall important: fins avui, l'agent amb el model feia servir hypothetical_stab=True per
+defecte, és a dir, un atac STAB suposat en lloc de la taula d'ús per als moviments no
+revelats del rival. El torneig del 17-12 no feia servir, doncs, la taula per a aquests
+moviments. Ara el valor per defecte és "usage".
+
+Incidència: a mitja tarda el servidor de Showdown es va aturar i la prova de Nash amb
+marge 0 va fallar sense jugar; es va tornar a engegar i a repetir.
+
+
+6. AGENT AMB EL MODEL CONTRA TOTS ELS RIVALS: LA CONFIGURACIÓ PER DEFECTE
+------------------------------------------------------------------------
+Primer es va posar per defecte el model d'acció amb marge 4 i es va jugar el banc complet:
+94,8% / 86,7% / 73,9% / 55,6%. Contra el bot heurístic de poke-env, el 73,9% és molt pitjor
+que el 81,7% de l'agent heurístic (els intervals no es toquen). Per entendre-ho, es van jugar
+quatre variants més contra els dos bots de poke-env (540 combats per rival):
+
+                                  Aleatori  MaxPotencia  HeuristicPokeEnv  AgentHeuristic
+  Agent heurístic                   95,2%      93,3%          81,7%            49,4%
+  Nash, marge 4 (per defecte)       97,0%      90,2%          81,3%            55,7%
+  Nash, marge 15                      –        90,7%          78,7%            54,1%
+  Model d'acció, marge 4            94,8%      86,7%          73,9%            55,6%
+  Model d'acció, marge 8              –        89,1%          77,6%            55,6%
+  Model d'acció, marge 15             –        89,8%          79,3%            54,1%
+
+- El model d'acció espera del rival el que faria una persona. El bot de poke-env juga amb
+  regles fixes, molt diferent d'una persona, i com més decideix el
+  model (marge més baix), més es nota: del 79,3% al 73,9%. És el risc de modelar el rival:
+  si el rival real no s'assembla a les dades, la predicció fa més mal que bé.
+- Amb Nash i marge 4, l'agent amb el model guanya l'agent heurístic (55,7%) i juga igual
+  que ell contra el bot de poke-env (81,3% contra 81,7%). Contra el de màxima potència queda
+  una mica per sota (90,2% contra 93,3%; els intervals amb prou feines es toquen).
+- Per defecte: Nash i marge 4. El model d'acció es manté com a opció (--rival-esperat model)
+  i per a les explicacions, on el que interessa és què faria una persona.
+
+Taula completa: results/banc_valor_variants/resum.md.

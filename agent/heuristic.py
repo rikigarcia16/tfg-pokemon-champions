@@ -21,7 +21,9 @@ from poke_env.battle import AbstractBattle, Battle
 from poke_env.player import Player
 
 from . import dex
-from .estimator import View, best_damage, damage_fraction, view_opponent, view_own, view_own_mega
+from .estimator import (View, best_damage, damage_fraction, screens_of, view_opponent, view_own,
+                        view_own_mega)
+from .estimator import view_own as _view_own
 
 PROTECT_MOVES = {"protect", "detect", "spikyshield", "kingsshield", "banefulbunker", "silktrap",
                  "burningbulwark"}
@@ -210,6 +212,14 @@ class HeuristicAgent(Player):
         if opp_mon is None or battle.active_pokemon is None:
             return [], None
         opp = view_opponent(opp_mon, self._form(battle, opp_mon))
+        opp.screens = screens_of(battle.opponent_side_conditions)
+        mine = screens_of(battle.side_conditions)
+
+        def view_own(mon):       # els propis, amb les pantalles del seu costat
+            v = _view_own(mon)
+            v.screens = mine
+            return v
+
         candidates: list[Candidate] = []
         context = None
 

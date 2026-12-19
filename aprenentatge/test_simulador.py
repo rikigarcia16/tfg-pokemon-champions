@@ -97,6 +97,41 @@ class Resolve(unittest.TestCase):
         br = resolve(b, move("recover"), move("thunderwave"))
         self.assertAlmostEqual(br[0][1].sides["p1"].active.hp, 0.8)
 
+    def test_attacks_lower_own_stats(self):
+        b = state([("Garchomp", ["dracometeor", "closecombat"])], [("Kangaskhan", ["protect"])])
+        br = resolve(b, move("dracometeor"), move("protect"))
+        self.assertTrue(all(s.sides["p1"].boosts["spa"] == 0 for _, s in br))   # Protect: no hi ha atac
+        b.sides["p2"].active.moves = ["swordsdance"]
+        br = resolve(b, move("dracometeor"), move("swordsdance"))
+        hit = [s for _, s in br if s.sides["p2"].active.hp < 1]
+        self.assertTrue(hit and all(s.sides["p1"].boosts["spa"] == -2 for s in hit))
+        br = resolve(b, move("closecombat"), move("swordsdance"))
+        hit = [s for _, s in br if s.sides["p2"].active.hp < 1]
+        self.assertTrue(hit and all(s.sides["p1"].boosts["def"] == -1 and s.sides["p1"].boosts["spd"] == -1
+                                    for s in hit))
+
+    def test_pivot_switches_to_best_matchup(self):
+        # Meowscarada fa U-turn contra Heatran: entra Basculegion (aigua), no Mimikyu
+        b = state([("Meowscarada", ["uturn"]), ("Mimikyu", ["playrough"]), ("Basculegion", ["wavecrash"])],
+                  [("Heatran", ["flamethrower"])])
+        br = resolve(b, move("uturn"), move("flamethrower"))
+        hit = [s for _, s in br if s.sides["p2"].active.hp < 1]
+        self.assertTrue(hit)
+        for s in hit:
+            self.assertEqual(s.sides["p1"].active.species, "Basculegion")
+        # sense ningú al banc, es queda
+        b = state([("Meowscarada", ["uturn"])], [("Heatran", ["flamethrower"])])
+        br = resolve(b, move("uturn"), move("flamethrower"))
+        self.assertTrue(all(s.sides["p1"].active.species == "Meowscarada" for _, s in br))
+
+    def test_baton_pass_passes_boosts(self):
+        b = state([("Hatterene", ["batonpass"]), ("Garchomp", ["earthquake"])], [("Kangaskhan", ["protect"])])
+        b.sides["p1"].boosts["spa"] = 2
+        br = resolve(b, move("batonpass"), move("protect"))
+        for _, s in br:
+            self.assertEqual(s.sides["p1"].active.species, "Garchomp")
+            self.assertEqual(s.sides["p1"].boosts["spa"], 2)
+
     def test_priority_moves_first(self):
         # Garchomp a 1 PS: si Kangaskhan mou primer (Extreme Speed), Garchomp no ataca
         b = state([("Garchomp", ["earthquake"]), ("Charizard", [])], [("Kangaskhan", ["extremespeed"])])
@@ -218,6 +253,19 @@ class Values(unittest.TestCase):
         attack = sum(p for a, p in zip(labels, ev.opponent_mix) if not a.startswith("canvi"))
         self.assertGreater(attack, 0.5)
 
+    def test_two_turns(self):
+        from aprenentatge.simulador import option_values_deep
+        b = state([("Garchomp", ["earthquake", "swordsdance"]), ("Kangaskhan", []), ("Rotom-Wash", [])],
+                  [("Gengar", ["shadowball"]), ("Charizard", []), ("Tyranitar", [])])
+        one = option_values(b, "p1", self.model)
+        last = len(one.actions) - 1
+        ev = option_values_deep(b, "p1", self.model, top_mine=1, extra_rows=[last])
+        self.assertTrue(((ev.values >= 0) & (ev.values <= 100)).all())
+        self.assertEqual(sorted(ev.deep_rows), sorted({int(np.argmax(one.values)), last}))
+        # les files que no es miren a dos torns es queden igual
+        others = [i for i in range(len(one.actions)) if i not in ev.deep_rows]
+        np.testing.assert_allclose(ev.values[others], one.values[others])
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -258,3 +306,28 @@ class FromReplay(unittest.TestCase):
             self.assertGreaterEqual(x["valor_millor"], x["valor_triada"])
             self.assertTrue(0 <= x["precisio"] <= 100)
         self.assertIn("swordsdance", {x["triada"] for x in d if x["torn"] == 1 and x["costat"] == "p1"})
+
+
+class SlowStart(unittest.TestCase):
+    """El lector segueix Slow Start (|-start| i |-end|) i el simulador en fa servir l'efecte."""
+
+    def test_lector_i_vista(self):
+        from aprenentatge.simulador import _switch, view
+        b = Battle()
+        for line in ("|player|p1|a|", "|player|p2|b|", "|poke|p1|Regigigas, L50|", "|poke|p1|Regice, L50|",
+                     "|poke|p2|Garchomp, L50|", "|start", "|switch|p1a: Regigigas|Regigigas, L50|100/100",
+                     "|switch|p2a: Garchomp|Garchomp, L50|100/100", "|-start|p1a: Regigigas|ability: Slow Start",
+                     "|turn|1"):
+            b.feed(line)
+        side = b.sides["p1"]
+        self.assertIn("slowstart", side.volatiles)
+        self.assertTrue(view(b, "p1", side.active).slow_start)
+        b.feed("|-end|p1a: Regigigas|Slow Start")
+        self.assertFalse(view(b, "p1", side.active).slow_start)
+        # torna a començar quan entra (també al simulador)
+        regice, gigas = Mon(species="Regice", preview_species="Regice"), side.active
+        side.mons.append(regice)
+        _switch(b, "p1", regice)
+        self.assertNotIn("slowstart", side.volatiles)
+        _switch(b, "p1", gigas)
+        self.assertIn("slowstart", side.volatiles)

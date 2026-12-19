@@ -18,16 +18,20 @@ Reg M-D (afegit el 6-12-2026, després de dues revisions amb dades de 499 partid
   - Mold Breaker, Teravolt i Turboblaze ignoren les immunitats i Multiscale del defensor.
   - La forma actual del rival (megues) arriba de l'agent, perquè poke-env no actualitza
     mon.species i les habilitats de les megues de poke-env no són les de Champions.
-No es modelen: bloqueig dels objectes Choice del rival, Weakness Policy, Unaware,
-Slow Start, Adrenaline Orb, Mirror Herb ni la mega del torn en què es megaevoluciona.
+  - Body Press, Foul Play, Knock Off, Last Respects i Weather Ball, i Slow Start (Atac i
+    Velocitat ×0,5 els 5 primers torns al camp).
+No es modelen: bloqueig dels objectes Choice del rival, Weakness Policy, Unaware, els
+terrenys (excepte la recuperació de Grassy Terrain al simulador), Adrenaline Orb, Mirror Herb
+ni la mega del torn en què es megaevoluciona.
 """
 
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 
-from poke_env.battle import Pokemon, Status, Weather
+from poke_env.battle import Effect, Pokemon, Status, Weather
 
 from . import dex, rival
 
@@ -46,6 +50,10 @@ def screens_of(side_conditions) -> frozenset:
     """Pantalles actives a partir de battle.side_conditions de poke-env."""
     return frozenset(_SCREEN_CONDITIONS[c.name] for c in side_conditions if c.name in _SCREEN_CONDITIONS)
 UNKNOWN_BP = 60  # moviments de potència variable (Low Kick, Gyro Ball...)
+MOVES_SINCE_19_12 = ("lastrespects", "knockoff", "bodypress", "foulplay", "weatherball")
+# Habilitats que doblen la velocitat amb un temps (noms de poke-env.Weather).
+SPEED_WEATHER = {"chlorophyll": {"SUNNYDAY", "DESOLATELAND"}, "swiftswim": {"RAINDANCE", "PRIMORDIALSEA"},
+                 "sandrush": {"SANDSTORM"}, "slushrush": {"SNOWSCAPE", "SNOW", "HAIL"}}
 HYPOTHETICAL_STAB_BP = 90
 
 TYPE_ITEMS = {
@@ -70,6 +78,12 @@ MOLD_BREAKERS = ("moldbreaker", "teravolt", "turboblaze")
 POISONED = (Status.PSN, Status.TOX)
 
 
+def is_mega(species: str) -> bool:
+    """Forma mega ("Gengar-Mega", "gengarmega", "Charizard-Mega-Y"...)."""
+    sid = dex.to_id(species)
+    return sid not in ("meganium", "yanmega") and bool(re.search(r"mega[xyz]?$", sid))
+
+
 def boost_mult(stage: int) -> float:
     return (2 + stage) / 2 if stage >= 0 else 2 / (2 - stage)
 
@@ -91,6 +105,18 @@ class View:
     is_opponent: bool = False
     ability_weights: dict[str, float] | None = None   # taula d'ús del rival (agent/rival.py)
     screens: frozenset = frozenset()   # pantalles del seu costat: reflect, lightscreen, auroraveil
+    # Correcció apresa durant el combat (agent/inferencia.py): (físic, especial). off_mult
+    # multiplica el dany que fa; def_mult, el que rep. 1 si no se n'ha vist cap cop.
+    off_mult: tuple = (1.0, 1.0)
+    def_mult: tuple = (1.0, 1.0)
+    fainted_allies: int = 0            # companys debilitats (Last Respects)
+    item_lost: bool = False            # ja no porta objecte (Knock Off no fa més mal)
+    tailwind: bool = False             # Tailwind al seu costat (velocitat ×2)
+    # Slow Start actiu (Regigigas): Atac i Velocitat ×0,5 els 5 primers torns al camp.
+    slow_start: bool = False
+    # L'estimador tal com era el 18-12-2026 (per a l'agent de referència del banc de proves):
+    # sense els moviments especials, Tailwind ni les habilitats de velocitat amb el temps.
+    classic: bool = False
 
     @property
     def max_hp(self) -> int:
@@ -115,12 +141,31 @@ class View:
                 return self.ability_weights.get(ability_id, 0.0) / total if ability_id in candidates else 0.0
         return candidates.count(ability_id) / len(candidates) if candidates else 0.0
 
-    def speed(self) -> float:
+    def likely(self, ability_id: str) -> bool:
+        """La té segur o, si és del rival i no se sap, és la més probable (≥ 50%)."""
+        return self.chance(ability_id) >= 0.5
+
+    def speed(self, weather: dict | None = None) -> float:
+        """Velocitat efectiva: millores, Choice Scarf, paràlisi, Tailwind i les habilitats que
+        la doblen amb el temps (Chlorophyll, Swift Swim, Sand Rush, Slush Rush). Trick Room no
+        hi entra: inverteix l'ordre, no la velocitat."""
         spe = self.stats["spe"] * boost_mult(self.boosts.get("spe", 0))
         if self.item == "choicescarf":
             spe *= 1.5
         if self.status == Status.PAR:
             spe *= 0.5
+        if self.classic:
+            return spe
+        if self.slow_start:
+            spe *= 0.5
+        if weather:
+            names = {getattr(w, "name", str(w)).upper() for w in weather}
+            for ability, kinds in SPEED_WEATHER.items():
+                if names & kinds and self.likely(ability):
+                    spe *= 2
+                    break
+        if self.tailwind:
+            spe *= 2
         return spe
 
 
@@ -154,6 +199,24 @@ def _known(value: str | None) -> str | None:
     return None if value in (None, "", "unknown_item") else value
 
 
+def slow_start_active(mon: Pokemon, ability: str | None, possible: list[str] | None = None) -> bool:
+    """Slow Start a la meitat de l'Atac i la Velocitat: al camp, fins que Showdown diu que s'acaba
+    (|-end|...|Slow Start); al banc i a la vista prèvia es compta com a actiu, perquè torna a
+    començar cada vegada que entra (showdown/data/abilities.ts)."""
+    if not (ability == "slowstart" or (ability is None and possible == ["slowstart"])):
+        return False
+    return Effect.SLOW_START in mon.effects if mon.active else True
+
+
+def at_preview(v: View | None) -> View | None:
+    """A la vista prèvia encara no ha entrat cap Pokémon, i Slow Start hi és sempre (poke-env ja
+    marca com a actiu el primer de l'equip abans que entri, i slow_start_active no ho veuria)."""
+    if v is not None and not v.classic and (v.ability == "slowstart" or (
+            v.ability is None and v.possible_abilities == ["slowstart"])):
+        v.slow_start = True
+    return v
+
+
 def view_own(mon: Pokemon) -> View:
     # Dels propis, poke-env ja actualitza l'espècie amb els detalls de cada |request|.
     entry = _species_entry(mon)
@@ -169,8 +232,10 @@ def view_own(mon: Pokemon) -> View:
         boosts=dict(mon.boosts),
         status=mon.status,
         item=_known(mon.item),
+        item_lost=mon.item == "",
         ability=_ability(mon, entry),
         moves=list(mon.moves),
+        slow_start=slow_start_active(mon, _ability(mon, entry)),
     )
 
 
@@ -190,6 +255,7 @@ def view_own_mega(mon: Pokemon) -> View | None:
         v.stats[s] += entry["baseStats"][s] - base[s]
     v.species, v.types = entry["name"], entry["types"]
     v.ability = dex.to_id(entry["abilities"][0]) if entry.get("abilities") else v.ability
+    v.slow_start = v.slow_start and v.ability == "slowstart"
     return v
 
 
@@ -206,11 +272,14 @@ def view_opponent(mon: Pokemon, form: str | None = None) -> View:
         boosts=dict(mon.boosts),
         status=mon.status,
         item=_known(mon.item),
+        item_lost=mon.item == "",
         ability=_ability(mon, entry, form),
         possible_abilities=[dex.to_id(a) for a in entry.get("abilities", [])],
         moves=list(mon.moves),
         is_opponent=True,
         ability_weights=rival.ability_weights(form or mon.species),
+        slow_start=slow_start_active(mon, _ability(mon, entry, form),
+                                     [dex.to_id(a) for a in entry.get("abilities", [])]),
     )
 
 
@@ -237,6 +306,8 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
     if eff == 0 or not_immune <= 1e-9:
         return 0.0
 
+    if att.classic and move_id in MOVES_SINCE_19_12:
+        move_id = None
     statused = att.status not in (None, Status.FNT)
     if move_id == "facade" and statused and att.status != Status.SLP:
         bp *= 2
@@ -244,8 +315,20 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
         # Toxic Boost a Champions: ×2 (data/mods/champions/abilities.ts). Enverinat, no pot ser Immunity.
         bp *= 1 + att.chance("toxicboost", ruled_out=("immunity",))
 
+    # Moviments amb potència o estadística especials (showdown/data/moves.ts).
+    if move_id == "lastrespects":
+        bp = 50 + 50 * min(att.fainted_allies, 5)
+    elif move_id == "knockoff" and not dfn.item_lost and not is_mega(dfn.species) \
+            and not (dfn.item and dex.mega_species(dfn.species, dfn.item)):
+        bp *= 1.5                      # ×1,5 si l'objecte es pot treure (les megapedres no)
     a_stat, d_stat = ("atk", "def") if physical else ("spa", "spd")
     attack = att.stats[a_stat] * boost_mult(att.boosts.get(a_stat, 0))
+    if move_id == "bodypress":         # fa servir la Defensa de qui ataca
+        attack = att.stats["def"] * boost_mult(att.boosts.get("def", 0))
+    elif move_id == "foulplay":        # fa servir l'Atac del defensor
+        attack = dfn.stats["atk"] * boost_mult(dfn.boosts.get("atk", 0))
+    if physical and att.slow_start and not att.classic and move_id != "bodypress":
+        attack *= 0.5                  # Slow Start: modifica l'Atac (Body Press fa servir la Defensa)
     defense = dfn.stats[d_stat] * boost_mult(dfn.boosts.get(d_stat, 0))
     # Objectes que Reg M-D torna a permetre: multipliquen l'estadística per 1,5
     # (showdown/data/items.ts, el mod champions no els modifica).
@@ -289,6 +372,8 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
     screen = "reflect" if physical else "lightscreen"
     if (screen in dfn.screens or "auroraveil" in dfn.screens) and move_id not in SCREEN_BREAKERS:
         mods *= 1 - 0.5 * (1 - att.chance("infiltrator"))
+    i = 0 if physical else 1
+    mods *= att.off_mult[i] * dfn.def_mult[i]
     return damage * mods / dfn.max_hp
 
 
@@ -300,8 +385,24 @@ def damage_fraction(att: View, dfn: View, move_id: str, weather: dict | None = N
     hits = mv["multihit"] or 1
     if isinstance(hits, list):
         hits = 3
-    return _damage(att, dfn, mv["type"], mv["basePower"] or UNKNOWN_BP,
-                   mv["category"] == "Physical", weather, hits, move_id=dex.to_id(move_id))
+    move_type, bp = mv["type"], mv["basePower"] or UNKNOWN_BP
+    if dex.to_id(move_id) == "weatherball" and not att.classic:
+        move_type, bp = _weather_ball(att, weather or {}, move_type, bp)
+    return _damage(att, dfn, move_type, bp, mv["category"] == "Physical", weather, hits,
+                   move_id=dex.to_id(move_id))
+
+
+def _weather_ball(att: View, weather: dict, move_type: str, bp: float) -> tuple[str, float]:
+    """Weather Ball: tipus del temps i potència 100 (amb Mega Sol, com amb sol)."""
+    if Weather.SUNNYDAY in weather or Weather.DESOLATELAND in weather or att.has_ability("megasol"):
+        return "Fire", 100
+    if Weather.RAINDANCE in weather or Weather.PRIMORDIALSEA in weather:
+        return "Water", 100
+    if Weather.SANDSTORM in weather:
+        return "Rock", 100
+    if Weather.SNOWSCAPE in weather or Weather.HAIL in weather:
+        return "Ice", 100
+    return move_type, bp
 
 
 def best_damage(att: View, dfn: View, weather: dict | None = None) -> tuple[float, str]:

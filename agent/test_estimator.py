@@ -280,3 +280,272 @@ class Pantalles(unittest.TestCase):
     def test_infiltrator_les_ignora(self):
         att = own("crobat", ability="infiltrator")
         self.assertAlmostEqual(ratio(self.dmg("bravebird", ["reflect"], att), self.dmg("bravebird", [], att)), 1.0, places=3)
+
+
+class InferenciaDelRival(unittest.TestCase):
+    def test_multiplicadors_a_la_vista(self):
+        att, dfn = own("garchomp"), opponent("gholdengo", ability="goodasgold")
+        base = damage_fraction(att, dfn, "earthquake")
+        dfn.def_mult = (0.8, 1.0)
+        self.assertAlmostEqual(ratio(damage_fraction(att, dfn, "earthquake"), base), 0.8, places=3)
+        self.assertAlmostEqual(ratio(damage_fraction(att, dfn, "earthpower"),
+                                     damage_fraction(att, opponent("gholdengo", ability="goodasgold"), "earthpower")),
+                               1.0, places=3)
+
+    def test_aprendre_del_rival_quan_el_propi_es_conegut(self):
+        from agent.inferencia import Calibrador
+        cal = Calibrador(prior_n=1.0)
+        cal.observe("p2:garchomp", None, True, predicted=0.40, real=0.60, hp_before=1.0)
+        # Un cop amb un 50% més de dany: exp(log 1,5 / 2) ≈ 1,22 (encongit cap a 1)
+        self.assertAlmostEqual(cal.offensive("p2:garchomp", True), 1.5 ** 0.5, places=3)
+        self.assertEqual(cal.offensive("p2:garchomp", False), 1.0)     # els especials, a part
+        self.assertEqual(cal.defensive("p2:garchomp", True), 1.0)
+
+    def test_no_apren_dels_ko(self):
+        from agent.inferencia import Calibrador
+        cal = Calibrador()
+        cal.observe(None, "p2:garchomp", True, predicted=0.40, real=0.30, hp_before=0.30)
+        self.assertEqual(cal.defensive("p2:garchomp", True), 1.0)
+
+    def test_clau_de_les_megues(self):
+        from agent.inferencia import mon_key
+        self.assertEqual(mon_key("p2", "Charizard-Mega-Y"), mon_key("p2", "charizardmegay"))
+        self.assertEqual(mon_key("p1", "Garchomp"), "p1:garchomp")
+        self.assertEqual(mon_key("p1", "Meganium"), "p1:meganium")
+
+
+class VistaPrevia(unittest.TestCase):
+    def test_duel_compta_cops_i_velocitat(self):
+        from .vista_previa import _duel
+        self.assertEqual(_duel(1.2, 0.6, True), 1.0)                 # el debilita d'un cop i és més ràpid
+        self.assertAlmostEqual(_duel(0.6, 0.6, False), -0.7)        # tots dos en necessiten 2: guanya el ràpid
+        self.assertAlmostEqual(_duel(0.6, 0.6, True), 0.7)
+        self.assertEqual(_duel(0.0, 0.0, True), 0.0)
+        self.assertLess(_duel(0.3, 0.6, True), 0)                   # en necessita 4 contra 2
+
+    def test_tria_el_trio_que_cobreix_el_rival(self):
+        from .vista_previa import choose
+
+        def mon(species, *moves):
+            v = own(species)
+            v.moves = list(moves)
+            return v
+        mine = [(mon("mimikyu", "playrough"), None), (mon("garchomp", "earthquake"), None),
+                (mon("corviknight", "bravebird"), None), (mon("hippowdon", "earthquake"), None),
+                (mon("gholdengo", "makeitrain"), None), (mon("basculegion", "wavecrash"), None)]
+        theirs = [opponent("heatran", ability="flashfire") for _ in range(6)]
+        c = choose(mine, theirs, ["heatran"] * 6, priors=False)
+        self.assertEqual(sorted(c.order), [1, 3, 5])
+        self.assertIsNone(c.mega)
+
+
+class MovimentsEspecials(unittest.TestCase):
+    def test_body_press_fa_servir_la_defensa(self):
+        att, dfn = own("corviknight"), opponent("kingambit", ability="defiant")
+        base = damage_fraction(att, dfn, "bodypress")
+        att.boosts = {"def": 2}
+        self.assertAlmostEqual(ratio(damage_fraction(att, dfn, "bodypress"), base), 2.0, delta=0.1)
+        att.boosts = {"atk": 2}
+        self.assertAlmostEqual(damage_fraction(att, dfn, "bodypress"), base, places=6)
+
+    def test_foul_play_fa_servir_l_atac_del_rival(self):
+        att, dfn = own("hatterene"), opponent("garchomp")
+        base = damage_fraction(att, dfn, "foulplay")
+        dfn.boosts = {"atk": 2}
+        self.assertAlmostEqual(ratio(damage_fraction(att, dfn, "foulplay"), base), 2.0, delta=0.05)
+
+    def test_last_respects_suma_per_cada_debilitat(self):
+        att, dfn = own("basculegion"), opponent("garchomp")
+        base = damage_fraction(att, dfn, "lastrespects")
+        att.fainted_allies = 2
+        self.assertAlmostEqual(ratio(damage_fraction(att, dfn, "lastrespects"), base), 3.0, delta=0.15)
+
+    def test_knock_off_nomes_si_hi_ha_objecte(self):
+        att, dfn = own("kingambit"), opponent("gengar")
+        with_item = damage_fraction(att, dfn, "knockoff")
+        dfn.item_lost = True
+        self.assertAlmostEqual(ratio(with_item, damage_fraction(att, dfn, "knockoff")), 1.5, delta=0.03)
+        mega = dex_opponent("gengarmega")
+        for name in ("Gengar-Mega", "gengarmega"):     # com el dona el lector i com el dona poke-env
+            mega.species = name
+            self.assertLess(damage_fraction(att, mega, "knockoff")
+                            / damage_fraction(att, dex_opponent("gengar"), "knockoff"), 1.3)
+
+    def test_weather_ball_canvia_amb_el_temps(self):
+        from poke_env.battle import Weather
+        att, dfn = own("pelipper"), opponent("garchomp")
+        self.assertGreater(damage_fraction(att, dfn, "weatherball", {Weather.RAINDANCE: 0}),
+                           3 * damage_fraction(att, dfn, "weatherball"))
+
+
+class VelocitatDelRival(unittest.TestCase):
+    """Velocitat: Tailwind, habilitats de temps, Trick Room i el que es dedueix de l'ordre."""
+
+    def test_tailwind_i_habilitats_de_temps(self):
+        from poke_env.battle import Weather
+        venu = own("venusaur", ability="chlorophyll")
+        base = venu.speed()
+        self.assertAlmostEqual(venu.speed({Weather.SUNNYDAY: 0}), 2 * base)
+        self.assertAlmostEqual(venu.speed({Weather.RAINDANCE: 0}), base)
+        venu.tailwind = True
+        self.assertAlmostEqual(venu.speed(), 2 * base)
+        # del rival: només si és l'habilitat més probable
+        rival = opponent("venusaur")
+        rival.ability_weights = {"chlorophyll": 0.9, "overgrow": 0.1}
+        self.assertAlmostEqual(rival.speed({Weather.SUNNYDAY: 0}), 2 * rival.speed())
+        rival.ability_weights = {"chlorophyll": 0.2, "overgrow": 0.8}
+        self.assertAlmostEqual(rival.speed({Weather.SUNNYDAY: 0}), rival.speed())
+
+    def test_trick_room_inverteix_l_ordre(self):
+        from agent.heuristic import move_first
+        fast, slow = own("garchomp"), own("toxapex")
+        self.assertTrue(move_first(fast, slow, 0))
+        self.assertFalse(move_first(fast, slow, 0, trick_room=True))
+        self.assertTrue(move_first(slow, fast, 0, trick_room=True))
+        self.assertTrue(move_first(slow, fast, 1))            # la prioritat no canvia
+
+    def test_velocitat_apresa(self):
+        from agent.inferencia import Calibrador, order_bound, speed_key, typical_speeds
+        self.assertEqual(typical_speeds("Garchomp"), [109, 122, 154, 169])
+        k = speed_key("p2", "Garchomp")
+        # va més tard que un Pokémon de 160: la més alta de les habituals que hi cap és 154
+        cal = Calibrador()
+        lo, hi = order_bound(160, 1.0, opp_first=False, trick_room=False)
+        self.assertEqual((lo, hi), (None, 160))
+        cal.observe_speed(k, "", lo, hi)
+        self.assertEqual(cal.speed_estimate("Garchomp", k, "", 169), 154)
+        # va abans que un de 170 (més que el màxim): Choice Scarf
+        cal = Calibrador()
+        cal.observe_speed(k, "", 170, None)
+        self.assertEqual(cal.speed_estimate("Garchomp", k, "", 169), int(169 * 1.5))
+        cal.observe_speed(k, "", None, 200)
+        self.assertEqual(cal.speed_estimate("Garchomp", k, "", 169), int(122 * 1.5))
+        # amb Trick Room, anar primer vol dir ser més lent; amb +1 de velocitat el límit es divideix
+        self.assertEqual(order_bound(100, 1.0, opp_first=True, trick_room=True), (None, 100))
+        self.assertEqual(order_bound(150, 1.5, opp_first=True, trick_room=False), (100, None))
+        # la mega és una altra forma
+        self.assertNotEqual(speed_key("p2", "Garchomp-Mega-Z"), k)
+        self.assertEqual(speed_key("p2", "Garchomp-Mega-Z"), speed_key("p2", "garchompmegaz"))
+
+    def test_la_vista_fa_servir_la_velocitat_apresa(self):
+        from agent.inferencia import Calibrador, apply, mon_key, speed_key
+        cal = Calibrador()
+        cal.observe_speed(speed_key("p2", "garchomp"), "", None, 160)
+        v = apply(opponent("garchomp"), cal, mon_key("p2", "garchomp"))
+        self.assertEqual(v.stats["spe"], 154)
+        self.assertEqual(opponent("garchomp").stats["spe"], 169)     # sense res après, el supòsit
+
+    def _orders(self, lines):
+        from aprenentatge.cops import HitTracker
+        got = []
+        t = HitTracker(on_hit=lambda h: None, on_order=got.append)
+        start = ["|player|p1|A|", "|player|p2|B|", "|poke|p1|Garchomp, L50|", "|poke|p2|Heatran, L50|",
+                 "|start", "|switch|p1a: Garchomp|Garchomp, L50|100/100",
+                 "|switch|p2a: Heatran|Heatran, L50|100/100", "|turn|1"]
+        for line in start + lines:
+            t.feed(line)
+        return got
+
+    def test_ordre_dels_torns(self):
+        got = self._orders(["|move|p1a: Garchomp|Earthquake|p2a: Heatran", "|-damage|p2a: Heatran|10/100",
+                            "|move|p2a: Heatran|Flamethrower|p1a: Garchomp", "|-damage|p1a: Garchomp|60/100",
+                            "|turn|2"])
+        self.assertEqual(len(got), 1)
+        self.assertEqual((got[0].first, got[0].second), ("p1", "p2"))
+        self.assertFalse(got[0].trick_room)
+        # Quick Claw: l'ordre no diu res
+        self.assertEqual(self._orders(["|-activate|p2a: Heatran|item: Quick Claw",
+                                       "|move|p2a: Heatran|Flamethrower|p1a: Garchomp",
+                                       "|move|p1a: Garchomp|Earthquake|p2a: Heatran"]), [])
+        # prioritats diferents (Protect +4): tampoc
+        self.assertEqual(self._orders(["|move|p2a: Heatran|Protect|p2a: Heatran",
+                                       "|move|p1a: Garchomp|Earthquake|p2a: Heatran"]), [])
+        # si un dels dos no es mou (canvi), no hi ha ordre
+        self.assertEqual(self._orders(["|switch|p2a: Heatran|Heatran, L50|100/100",
+                                       "|move|p1a: Garchomp|Earthquake|p2a: Heatran"]), [])
+
+    def test_estimador_classic(self):
+        """L'agent de referència del banc fa servir l'estimador del 18-12-2026."""
+        from poke_env.battle import Weather
+        att, dfn = own("corviknight"), opponent("garchomp")
+        att.boosts = {"def": 2}
+        new = damage_fraction(att, dfn, "bodypress")
+        att.classic = True
+        old = damage_fraction(att, dfn, "bodypress")
+        self.assertGreater(new, 1.5 * old)                    # abans feia servir l'Atac
+        venu = own("venusaur", ability="chlorophyll")
+        venu.tailwind, venu.classic = True, True
+        self.assertAlmostEqual(venu.speed({Weather.SUNNYDAY: 0}), venu.stats["spe"])
+
+    def test_atacs_amb_prioritat_del_rival(self):
+        from agent.heuristic import score_move, threat_before
+        me = own("garchomp")
+        me.hp_frac = 0.15
+        king = opponent("kingambit")
+        king.moves = ["suckerpunch", "kowtowcleave"]
+        king.types = ["Dark", "Steel"]
+        self.assertGreater(me.speed(), king.speed())
+        # Garchomp és més ràpid, però el Sucker Punch arriba abans si ataca...
+        self.assertGreater(threat_before(me, king, 0, True), 0.15)
+        # ...i no si fa un moviment d'estat; amb més prioritat (Protect, +4) tampoc
+        king.moves = ["suckerpunch"]
+        self.assertEqual(threat_before(me, king, 0, False), 0.0)
+        self.assertEqual(threat_before(me, king, 4, True), 0.0)
+        s_new, why = score_move(me, king, "earthquake", {}, 0.9, None,
+                                threat_first=lambda p, a: threat_before(me, king, p, a))
+        s_old, _ = score_move(me, king, "earthquake", {}, 0.9, None)
+        self.assertLess(s_new, s_old)
+        self.assertIn("prioritat", why)
+        # un Sucker Punch probable encara no vist també compta
+        king.moves = []
+        self.assertGreater(threat_before(me, king, 0, True, extra_moves=["suckerpunch"]), 0.15)
+
+
+class SlowStart(unittest.TestCase):
+    """Slow Start (Regigigas): Atac i Velocitat a la meitat fins que Showdown diu que s'acaba."""
+
+    def test_dany_i_velocitat(self):
+        from .estimator import _damage
+        gigas, target = own("regigigas"), opponent("garchomp")
+        normal = damage_fraction(gigas, target, "knockoff", {})
+        punch = damage_fraction(gigas, target, "drainpunch", {})
+        speed = gigas.speed()
+        gigas.slow_start = True
+        self.assertAlmostEqual(ratio(damage_fraction(gigas, target, "knockoff", {}), normal), 0.5, delta=0.04)
+        self.assertAlmostEqual(gigas.speed(), speed / 2)
+        # els atacs especials i Body Press (fa servir la Defensa) no hi queden afectats
+        self.assertAlmostEqual(_damage(gigas, target, "Electric", 90, False, {}),
+                               _damage(View(**{**gigas.__dict__, "slow_start": False}), target, "Electric", 90,
+                                       False, {}))
+        self.assertAlmostEqual(_damage(gigas, target, "Fighting", 80, True, {}, move_id="bodypress"),
+                               _damage(View(**{**gigas.__dict__, "slow_start": False}), target, "Fighting", 80,
+                                       True, {}, move_id="bodypress"))
+        # l'estimador del 18-12 (rival de referència) no el tenia
+        gigas.classic = True
+        self.assertAlmostEqual(damage_fraction(gigas, target, "drainpunch", {}), punch)
+        self.assertAlmostEqual(gigas.speed(), speed)
+
+    def test_quan_es_actiu(self):
+        from poke_env.battle import Effect
+        from .estimator import slow_start_active
+        mon = Pokemon(gen=9, species="regigigas")
+        # al banc i a la vista prèvia, actiu (torna a començar en entrar); del rival, si és l'única habilitat
+        self.assertTrue(slow_start_active(mon, "slowstart"))
+        self.assertTrue(slow_start_active(mon, None, ["slowstart"]))
+        self.assertFalse(slow_start_active(mon, None, ["clearbody", "slowstart"]))
+        self.assertFalse(slow_start_active(Pokemon(gen=9, species="garchomp"), "roughskin"))
+        # al camp, només mentre dura l'efecte
+        mon._active = True
+        self.assertFalse(slow_start_active(mon, "slowstart"))
+        mon.start_effect("ability: Slow Start")
+        self.assertIn(Effect.SLOW_START, mon.effects)
+        self.assertTrue(slow_start_active(mon, "slowstart"))
+        mon.end_effect("Slow Start")
+        self.assertFalse(slow_start_active(mon, "slowstart"))
+        # a la vista prèvia, sempre (poke-env hi marca com a actiu el primer de l'equip)
+        from .estimator import at_preview, view_own
+        v = view_own(mon)
+        self.assertFalse(v.slow_start)
+        self.assertTrue(at_preview(v).slow_start)
+        v.slow_start, v.classic = False, True
+        self.assertFalse(at_preview(v).slow_start)      # el rival de referència no el tenia

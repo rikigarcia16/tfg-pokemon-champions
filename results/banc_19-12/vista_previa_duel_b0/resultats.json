@@ -1,0 +1,801 @@
+{
+ "format": "gen9championsbssregmd",
+ "agent": "heuristic",
+ "opcions_agent": {
+  "learn": false,
+  "preview": "cobertura",
+  "preview_beta": "0.0",
+  "preview_kind": "duel"
+ },
+ "equips": [
+  "meta01",
+  "meta02",
+  "meta03",
+  "meta04",
+  "meta05",
+  "meta06",
+  "meta07",
+  "meta08",
+  "meta09",
+  "meta10"
+ ],
+ "combats_per_parell": 30,
+ "resum": [
+  {
+   "rival": "AgentHeuristic",
+   "victories": 1319,
+   "combats": 2700,
+   "taxa": 0.4885185185185185,
+   "ic95": [
+    0.46969308796278547,
+    0.5073765746979266
+   ]
+  }
+ ],
+ "per_equip": {
+  "AgentHeuristic": {
+   "meta01": {
+    "com_agent": 0.3148148148148148,
+    "com_rival": 0.6074074074074074
+   },
+   "meta02": {
+    "com_agent": 0.1037037037037037,
+    "com_rival": 0.06666666666666665
+   },
+   "meta03": {
+    "com_agent": 0.4185185185185185,
+    "com_rival": 0.4444444444444444
+   },
+   "meta04": {
+    "com_agent": 0.7185185185185186,
+    "com_rival": 0.7962962962962963
+   },
+   "meta05": {
+    "com_agent": 0.5666666666666667,
+    "com_rival": 0.825925925925926
+   },
+   "meta06": {
+    "com_agent": 0.45925925925925926,
+    "com_rival": 0.2407407407407407
+   },
+   "meta07": {
+    "com_agent": 0.5185185185185185,
+    "com_rival": 0.8111111111111111
+   },
+   "meta08": {
+    "com_agent": 0.6592592592592592,
+    "com_rival": 0.5555555555555556
+   },
+   "meta09": {
+    "com_agent": 0.4111111111111111,
+    "com_rival": 0.36296296296296293
+   },
+   "meta10": {
+    "com_agent": 0.7148148148148148,
+    "com_rival": 0.4037037037037037
+   }
+  }
+ },
+ "detall": [
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 26,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 18,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 25,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 14,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 21,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 7,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 25,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 25,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 8,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 10,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 9,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 28,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 16,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 1,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 20,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 16,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 25,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 26,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 27,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 21,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 24,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 9,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 2,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 26,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 7,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 20,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 23,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 21,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 4,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 27,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 25,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 3,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 22,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 18,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 5,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 12,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 23,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 26,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 26,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 6,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 25,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 21,
+   "errors_agent": 0
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0
+  }
+ ]
+}

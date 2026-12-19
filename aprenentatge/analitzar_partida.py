@@ -14,7 +14,9 @@ Dues parts:
     no QUI s'ha equivocat.
   - Decisions: cada acció comparada amb les alternatives de la mateixa situació
     (aprenentatge/simulador.py, aprenentatge/qualitat.py). Aquí la sort no hi entra, i sí
-    que es pot parlar de les millors decisions i de les més costoses.
+    que es pot parlar de les millors decisions i de les més costoses. El dany es corregeix amb
+    el que s'ha vist dels cops anteriors de la partida (agent/inferencia.py);
+    --sense-aprendre fa servir només el supòsit de punts.
 """
 
 from __future__ import annotations
@@ -61,7 +63,7 @@ def find_replay(arg: str) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
-def analyse(rec: dict, model=None) -> dict:
+def analyse(rec: dict, model=None, learn: bool = True) -> dict:
     b = parse_log(rec["log"])
     if not b.rows:
         raise SystemExit("La partida no té cap torn (es va acabar a la vista prèvia)")
@@ -74,7 +76,7 @@ def analyse(rec: dict, model=None) -> dict:
     model = model or load_model()
     win = win_p1(rows, model)
     res = analyse_game(rows, win, b.winner, b.ending)
-    res["decisions"] = evaluate_game(rec.get("id", ""), rec["log"], model)
+    res["decisions"] = evaluate_game(rec.get("id", ""), rec["log"], model, learn=learn)
     for side in ("p1", "p2"):
         d = [x for x in res["decisions"] if x["costat"] == side]
         res["resum"][side]["decisions"] = {
@@ -151,8 +153,10 @@ def main():
     ap = argparse.ArgumentParser(description="Analitza una partida torn a torn")
     ap.add_argument("partida", help="identificador, enllaç de replay.pokemonshowdown.com o fitxer")
     ap.add_argument("--json", action="store_true", help="escriu el resultat en JSON")
+    ap.add_argument("--sense-aprendre", action="store_true",
+                    help="no corregir el dany amb els cops vistos durant la partida (agent/inferencia.py)")
     args = ap.parse_args()
-    res = analyse(find_replay(args.partida))
+    res = analyse(find_replay(args.partida), learn=not args.sense_aprendre)
     if args.json:
         print(json.dumps(res, indent=1, ensure_ascii=False))
     else:

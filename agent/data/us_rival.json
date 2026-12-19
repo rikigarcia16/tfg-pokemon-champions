@@ -1,10 +1,12 @@
 {
  "meta": {
-  "generat": "2026-12-17 11:13",
+  "generat": "2026-12-19 13:39",
   "particions": "entrenament",
   "conjunts": 124632,
   "especies": 213,
-  "min_conjunts": 20
+  "min_conjunts": 20,
+  "partides_vista_previa": 22998,
+  "especies_vista_previa": 203
  },
  "especies": {
   "abomasnow": {
@@ -7282,6 +7284,1226 @@
     "Air Balloon": 0.1111,
     "Scope Lens": 0.0556
    }
+  }
+ },
+ "vista_previa": {
+  "metagross": {
+   "especie": "Metagross",
+   "equips": 8215,
+   "portat": 0.3684,
+   "primer": 0.1258
+  },
+  "hydreigon": {
+   "especie": "Hydreigon",
+   "equips": 3114,
+   "portat": 0.6013,
+   "primer": 0.2267
+  },
+  "lopunny": {
+   "especie": "Lopunny",
+   "equips": 1750,
+   "portat": 0.3561,
+   "primer": 0.1392
+  },
+  "primarina": {
+   "especie": "Primarina",
+   "equips": 12881,
+   "portat": 0.5764,
+   "primer": 0.1982
+  },
+  "vanilluxe": {
+   "especie": "Vanilluxe",
+   "equips": 1282,
+   "portat": 0.4508,
+   "primer": 0.213
+  },
+  "basculegion": {
+   "especie": "Basculegion",
+   "equips": 6006,
+   "portat": 0.5842,
+   "primer": 0.1214
+  },
+  "garchomp": {
+   "especie": "Garchomp",
+   "equips": 19173,
+   "portat": 0.5639,
+   "primer": 0.1931
+  },
+  "aegislash": {
+   "especie": "Aegislash",
+   "equips": 2982,
+   "portat": 0.3447,
+   "primer": 0.0737
+  },
+  "dragonite": {
+   "especie": "Dragonite",
+   "equips": 4365,
+   "portat": 0.6137,
+   "primer": 0.1841
+  },
+  "meowscarada": {
+   "especie": "Meowscarada",
+   "equips": 8404,
+   "portat": 0.397,
+   "primer": 0.1621
+  },
+  "lucario": {
+   "especie": "Lucario",
+   "equips": 6465,
+   "portat": 0.4575,
+   "primer": 0.0998
+  },
+  "starmie": {
+   "especie": "Starmie",
+   "equips": 2385,
+   "portat": 0.4144,
+   "primer": 0.2039
+  },
+  "archaludon": {
+   "especie": "Archaludon",
+   "equips": 11124,
+   "portat": 0.6362,
+   "primer": 0.2356
+  },
+  "mimikyu": {
+   "especie": "Mimikyu",
+   "equips": 12671,
+   "portat": 0.5147,
+   "primer": 0.1392
+  },
+  "blaziken": {
+   "especie": "Blaziken",
+   "equips": 2527,
+   "portat": 0.5744,
+   "primer": 0.1356
+  },
+  "glimmora": {
+   "especie": "Glimmora",
+   "equips": 3529,
+   "portat": 0.5466,
+   "primer": 0.3089
+  },
+  "corviknight": {
+   "especie": "Corviknight",
+   "equips": 8710,
+   "portat": 0.3987,
+   "primer": 0.0546
+  },
+  "grimmsnarl": {
+   "especie": "Grimmsnarl",
+   "equips": 1514,
+   "portat": 0.5226,
+   "primer": 0.405
+  },
+  "gholdengo": {
+   "especie": "Gholdengo",
+   "equips": 7173,
+   "portat": 0.5419,
+   "primer": 0.1229
+  },
+  "clefable": {
+   "especie": "Clefable",
+   "equips": 1663,
+   "portat": 0.4818,
+   "primer": 0.1731
+  },
+  "slowbro": {
+   "especie": "Slowbro",
+   "equips": 451,
+   "portat": 0.5276,
+   "primer": 0.1621
+  },
+  "scolipede": {
+   "especie": "Scolipede",
+   "equips": 947,
+   "portat": 0.5952,
+   "primer": 0.262
+  },
+  "sceptile": {
+   "especie": "Sceptile",
+   "equips": 505,
+   "portat": 0.5093,
+   "primer": 0.2406
+  },
+  "blastoise": {
+   "especie": "Blastoise",
+   "equips": 1786,
+   "portat": 0.5308,
+   "primer": 0.1071
+  },
+  "ninetalesalola": {
+   "especie": "Ninetales-Alola",
+   "equips": 2273,
+   "portat": 0.5238,
+   "primer": 0.2487
+  },
+  "gengar": {
+   "especie": "Gengar",
+   "equips": 3081,
+   "portat": 0.5043,
+   "primer": 0.1546
+  },
+  "vaporeon": {
+   "especie": "Vaporeon",
+   "equips": 240,
+   "portat": 0.5257,
+   "primer": 0.0974
+  },
+  "espeon": {
+   "especie": "Espeon",
+   "equips": 201,
+   "portat": 0.427,
+   "primer": 0.1825
+  },
+  "polteageist": {
+   "especie": "Polteageist",
+   "equips": 248,
+   "portat": 0.6043,
+   "primer": 0.1281
+  },
+  "hippowdon": {
+   "especie": "Hippowdon",
+   "equips": 7481,
+   "portat": 0.4058,
+   "primer": 0.129
+  },
+  "rotomwash": {
+   "especie": "Rotom-Wash",
+   "equips": 2636,
+   "portat": 0.5735,
+   "primer": 0.2106
+  },
+  "victreebel": {
+   "especie": "Victreebel",
+   "equips": 592,
+   "portat": 0.5073,
+   "primer": 0.2979
+  },
+  "mamoswine": {
+   "especie": "Mamoswine",
+   "equips": 1080,
+   "portat": 0.4125,
+   "primer": 0.1776
+  },
+  "staraptor": {
+   "especie": "Staraptor",
+   "equips": 1714,
+   "portat": 0.5539,
+   "primer": 0.1899
+  },
+  "kingambit": {
+   "especie": "Kingambit",
+   "equips": 4072,
+   "portat": 0.4523,
+   "primer": 0.0854
+  },
+  "sableye": {
+   "especie": "Sableye",
+   "equips": 589,
+   "portat": 0.5695,
+   "primer": 0.301
+  },
+  "rotomheat": {
+   "especie": "Rotom-Heat",
+   "equips": 1583,
+   "portat": 0.5036,
+   "primer": 0.2092
+  },
+  "umbreon": {
+   "especie": "Umbreon",
+   "equips": 1682,
+   "portat": 0.4094,
+   "primer": 0.0766
+  },
+  "dragalge": {
+   "especie": "Dragalge",
+   "equips": 1407,
+   "portat": 0.3245,
+   "primer": 0.1453
+  },
+  "venusaur": {
+   "especie": "Venusaur",
+   "equips": 1634,
+   "portat": 0.5211,
+   "primer": 0.1411
+  },
+  "decidueyehisui": {
+   "especie": "Decidueye-Hisui",
+   "equips": 110,
+   "portat": 0.5577,
+   "primer": 0.0872
+  },
+  "ceruledge": {
+   "especie": "Ceruledge",
+   "equips": 1549,
+   "portat": 0.483,
+   "primer": 0.1098
+  },
+  "delphox": {
+   "especie": "Delphox",
+   "equips": 2263,
+   "portat": 0.4173,
+   "primer": 0.1705
+  },
+  "gyarados": {
+   "especie": "Gyarados",
+   "equips": 3336,
+   "portat": 0.5783,
+   "primer": 0.1357
+  },
+  "sylveon": {
+   "especie": "Sylveon",
+   "equips": 1094,
+   "portat": 0.5058,
+   "primer": 0.2086
+  },
+  "scizor": {
+   "especie": "Scizor",
+   "equips": 2203,
+   "portat": 0.4343,
+   "primer": 0.1221
+  },
+  "floetteeternal": {
+   "especie": "Floette-Eternal",
+   "equips": 2346,
+   "portat": 0.418,
+   "primer": 0.1992
+  },
+  "espathra": {
+   "especie": "Espathra",
+   "equips": 802,
+   "portat": 0.6038,
+   "primer": 0.3921
+  },
+  "greninja": {
+   "especie": "Greninja",
+   "equips": 2731,
+   "portat": 0.547,
+   "primer": 0.215
+  },
+  "mawile": {
+   "especie": "Mawile",
+   "equips": 1264,
+   "portat": 0.5258,
+   "primer": 0.1085
+  },
+  "chesnaught": {
+   "especie": "Chesnaught",
+   "equips": 199,
+   "portat": 0.5207,
+   "primer": 0.1202
+  },
+  "houndoom": {
+   "especie": "Houndoom",
+   "equips": 144,
+   "portat": 0.3603,
+   "primer": 0.0508
+  },
+  "toxapex": {
+   "especie": "Toxapex",
+   "equips": 1523,
+   "portat": 0.5388,
+   "primer": 0.0922
+  },
+  "pyroar": {
+   "especie": "Pyroar",
+   "equips": 431,
+   "portat": 0.3761,
+   "primer": 0.1426
+  },
+  "swampert": {
+   "especie": "Swampert",
+   "equips": 3844,
+   "portat": 0.6227,
+   "primer": 0.1321
+  },
+  "pelipper": {
+   "especie": "Pelipper",
+   "equips": 3801,
+   "portat": 0.5758,
+   "primer": 0.2628
+  },
+  "slowkinggalar": {
+   "especie": "Slowking-Galar",
+   "equips": 1011,
+   "portat": 0.406,
+   "primer": 0.1429
+  },
+  "mudsdale": {
+   "especie": "Mudsdale",
+   "equips": 67,
+   "portat": 0.5797,
+   "primer": 0.2222
+  },
+  "sharpedo": {
+   "especie": "Sharpedo",
+   "equips": 223,
+   "portat": 0.5943,
+   "primer": 0.2401
+  },
+  "raichu": {
+   "especie": "Raichu",
+   "equips": 2755,
+   "portat": 0.5046,
+   "primer": 0.1562
+  },
+  "charizard": {
+   "especie": "Charizard",
+   "equips": 8437,
+   "portat": 0.6506,
+   "primer": 0.252
+  },
+  "dragapult": {
+   "especie": "Dragapult",
+   "equips": 1481,
+   "portat": 0.4917,
+   "primer": 0.1968
+  },
+  "feraligatr": {
+   "especie": "Feraligatr",
+   "equips": 190,
+   "portat": 0.5091,
+   "primer": 0.0873
+  },
+  "froslass": {
+   "especie": "Froslass",
+   "equips": 728,
+   "portat": 0.6082,
+   "primer": 0.4216
+  },
+  "tyranitar": {
+   "especie": "Tyranitar",
+   "equips": 1052,
+   "portat": 0.509,
+   "primer": 0.1477
+  },
+  "excadrill": {
+   "especie": "Excadrill",
+   "equips": 1175,
+   "portat": 0.469,
+   "primer": 0.1124
+  },
+  "scovillain": {
+   "especie": "Scovillain",
+   "equips": 558,
+   "portat": 0.5405,
+   "primer": 0.2601
+  },
+  "annihilape": {
+   "especie": "Annihilape",
+   "equips": 620,
+   "portat": 0.4177,
+   "primer": 0.0786
+  },
+  "meganium": {
+   "especie": "Meganium",
+   "equips": 1030,
+   "portat": 0.4377,
+   "primer": 0.1003
+  },
+  "bellibolt": {
+   "especie": "Bellibolt",
+   "equips": 1039,
+   "portat": 0.436,
+   "primer": 0.1306
+  },
+  "vivillonicysnow": {
+   "especie": "Vivillon-Icy Snow",
+   "equips": 76,
+   "portat": 0.4833,
+   "primer": 0.3056
+  },
+  "mausholdfour": {
+   "especie": "Maushold-Four",
+   "equips": 365,
+   "portat": 0.4125,
+   "primer": 0.1931
+  },
+  "taurospaldeablaze": {
+   "especie": "Tauros-Paldea-Blaze",
+   "equips": 164,
+   "portat": 0.5317,
+   "primer": 0.1268
+  },
+  "gourgeistsuper": {
+   "especie": "Gourgeist-Super",
+   "equips": 79,
+   "portat": 0.5692,
+   "primer": 0.2256
+  },
+  "overqwil": {
+   "especie": "Overqwil",
+   "equips": 318,
+   "portat": 0.4603,
+   "primer": 0.1578
+  },
+  "palafin": {
+   "especie": "Palafin",
+   "equips": 1270,
+   "portat": 0.4304,
+   "primer": 0.2475
+  },
+  "farigiraf": {
+   "especie": "Farigiraf",
+   "equips": 343,
+   "portat": 0.3452,
+   "primer": 0.213
+  },
+  "gallade": {
+   "especie": "Gallade",
+   "equips": 620,
+   "portat": 0.4346,
+   "primer": 0.1677
+  },
+  "skeledirge": {
+   "especie": "Skeledirge",
+   "equips": 1981,
+   "portat": 0.4,
+   "primer": 0.0531
+  },
+  "samurotthisui": {
+   "especie": "Samurott-Hisui",
+   "equips": 1762,
+   "portat": 0.4765,
+   "primer": 0.2606
+  },
+  "sneasler": {
+   "especie": "Sneasler",
+   "equips": 4006,
+   "portat": 0.3165,
+   "primer": 0.0955
+  },
+  "kangaskhan": {
+   "especie": "Kangaskhan",
+   "equips": 396,
+   "portat": 0.4811,
+   "primer": 0.1883
+  },
+  "goodrahisui": {
+   "especie": "Goodra-Hisui",
+   "equips": 634,
+   "portat": 0.5203,
+   "primer": 0.1993
+  },
+  "volcarona": {
+   "especie": "Volcarona",
+   "equips": 2071,
+   "portat": 0.4505,
+   "primer": 0.0949
+  },
+  "araquanid": {
+   "especie": "Araquanid",
+   "equips": 723,
+   "portat": 0.4663,
+   "primer": 0.314
+  },
+  "hatterene": {
+   "especie": "Hatterene",
+   "equips": 1003,
+   "portat": 0.502,
+   "primer": 0.187
+  },
+  "azumarill": {
+   "especie": "Azumarill",
+   "equips": 500,
+   "portat": 0.4754,
+   "primer": 0.1391
+  },
+  "tinkaton": {
+   "especie": "Tinkaton",
+   "equips": 548,
+   "portat": 0.4036,
+   "primer": 0.1344
+  },
+  "conkeldurr": {
+   "especie": "Conkeldurr",
+   "equips": 178,
+   "portat": 0.3861,
+   "primer": 0.1481
+  },
+  "infernape": {
+   "especie": "Infernape",
+   "equips": 173,
+   "portat": 0.5235,
+   "primer": 0.2815
+  },
+  "empoleon": {
+   "especie": "Empoleon",
+   "equips": 688,
+   "portat": 0.5627,
+   "primer": 0.3691
+  },
+  "whimsicott": {
+   "especie": "Whimsicott",
+   "equips": 702,
+   "portat": 0.5458,
+   "primer": 0.3273
+  },
+  "milotic": {
+   "especie": "Milotic",
+   "equips": 512,
+   "portat": 0.4961,
+   "primer": 0.1491
+  },
+  "heliolisk": {
+   "especie": "Heliolisk",
+   "equips": 240,
+   "portat": 0.3626,
+   "primer": 0.2128
+  },
+  "serperior": {
+   "especie": "Serperior",
+   "equips": 348,
+   "portat": 0.4257,
+   "primer": 0.2237
+  },
+  "arcanine": {
+   "especie": "Arcanine",
+   "equips": 148,
+   "portat": 0.4276,
+   "primer": 0.1567
+  },
+  "vivillon": {
+   "especie": "Vivillon",
+   "equips": 195,
+   "portat": 0.3516,
+   "primer": 0.155
+  },
+  "malamar": {
+   "especie": "Malamar",
+   "equips": 139,
+   "portat": 0.5221,
+   "primer": 0.0901
+  },
+  "aerodactyl": {
+   "especie": "Aerodactyl",
+   "equips": 264,
+   "portat": 0.4793,
+   "primer": 0.2089
+  },
+  "snorlax": {
+   "especie": "Snorlax",
+   "equips": 589,
+   "portat": 0.4139,
+   "primer": 0.1204
+  },
+  "skarmory": {
+   "especie": "Skarmory",
+   "equips": 642,
+   "portat": 0.5363,
+   "primer": 0.2241
+  },
+  "incineroar": {
+   "especie": "Incineroar",
+   "equips": 653,
+   "portat": 0.5238,
+   "primer": 0.1981
+  },
+  "hydrapple": {
+   "especie": "Hydrapple",
+   "equips": 94,
+   "portat": 0.4615,
+   "primer": 0.1345
+  },
+  "ampharos": {
+   "especie": "Ampharos",
+   "equips": 195,
+   "portat": 0.5273,
+   "primer": 0.0992
+  },
+  "spiritomb": {
+   "especie": "Spiritomb",
+   "equips": 160,
+   "portat": 0.4878,
+   "primer": 0.2407
+  },
+  "chimecho": {
+   "especie": "Chimecho",
+   "equips": 108,
+   "portat": 0.5417,
+   "primer": 0.1432
+  },
+  "zoroarkhisui": {
+   "especie": "Zoroark-Hisui",
+   "equips": 625,
+   "portat": 0.5297,
+   "primer": 0.2796
+  },
+  "orthworm": {
+   "especie": "Orthworm",
+   "equips": 437,
+   "portat": 0.5285,
+   "primer": 0.2633
+  },
+  "chandelure": {
+   "especie": "Chandelure",
+   "equips": 583,
+   "portat": 0.3441,
+   "primer": 0.0818
+  },
+  "altaria": {
+   "especie": "Altaria",
+   "equips": 214,
+   "portat": 0.5054,
+   "primer": 0.057
+  },
+  "audino": {
+   "especie": "Audino",
+   "equips": 91,
+   "portat": 0.6556,
+   "primer": 0.1381
+  },
+  "ditto": {
+   "especie": "Ditto",
+   "equips": 857,
+   "portat": 0.483,
+   "primer": 0.0403
+  },
+  "kleavor": {
+   "especie": "Kleavor",
+   "equips": 387,
+   "portat": 0.5303,
+   "primer": 0.4185
+  },
+  "scrafty": {
+   "especie": "Scrafty",
+   "equips": 167,
+   "portat": 0.4966,
+   "primer": 0.0766
+  },
+  "gliscor": {
+   "especie": "Gliscor",
+   "equips": 557,
+   "portat": 0.2292,
+   "primer": 0.1132
+  },
+  "diggersby": {
+   "especie": "Diggersby",
+   "equips": 170,
+   "portat": 0.554,
+   "primer": 0.1491
+  },
+  "reuniclus": {
+   "especie": "Reuniclus",
+   "equips": 77,
+   "portat": 0.557,
+   "primer": 0.1993
+  },
+  "eelektross": {
+   "especie": "Eelektross",
+   "equips": 306,
+   "portat": 0.5565,
+   "primer": 0.0808
+  },
+  "banette": {
+   "especie": "Banette",
+   "equips": 623,
+   "portat": 0.5297,
+   "primer": 0.3318
+  },
+  "steelix": {
+   "especie": "Steelix",
+   "equips": 94,
+   "portat": 0.4479,
+   "primer": 0.1433
+  },
+  "sinistcha": {
+   "especie": "Sinistcha",
+   "equips": 241,
+   "portat": 0.4938,
+   "primer": 0.1737
+  },
+  "runerigus": {
+   "especie": "Runerigus",
+   "equips": 65,
+   "portat": 0.5072,
+   "primer": 0.1569
+  },
+  "heracross": {
+   "especie": "Heracross",
+   "equips": 426,
+   "portat": 0.5094,
+   "primer": 0.1465
+  },
+  "quaquaval": {
+   "especie": "Quaquaval",
+   "equips": 302,
+   "portat": 0.5494,
+   "primer": 0.1346
+  },
+  "krookodile": {
+   "especie": "Krookodile",
+   "equips": 223,
+   "portat": 0.4382,
+   "primer": 0.1248
+  },
+  "arcaninehisui": {
+   "especie": "Arcanine-Hisui",
+   "equips": 401,
+   "portat": 0.5113,
+   "primer": 0.1599
+  },
+  "noivern": {
+   "especie": "Noivern",
+   "equips": 85,
+   "portat": 0.4598,
+   "primer": 0.1937
+  },
+  "weavile": {
+   "especie": "Weavile",
+   "equips": 296,
+   "portat": 0.4638,
+   "primer": 0.1624
+  },
+  "beedrill": {
+   "especie": "Beedrill",
+   "equips": 167,
+   "portat": 0.5256,
+   "primer": 0.2531
+  },
+  "manectric": {
+   "especie": "Manectric",
+   "equips": 75,
+   "portat": 0.506,
+   "primer": 0.1298
+  },
+  "slowking": {
+   "especie": "Slowking",
+   "equips": 147,
+   "portat": 0.4718,
+   "primer": 0.2295
+  },
+  "houndstone": {
+   "especie": "Houndstone",
+   "equips": 124,
+   "portat": 0.5,
+   "primer": 0.037
+  },
+  "sinistchamasterpiece": {
+   "especie": "Sinistcha-Masterpiece",
+   "equips": 96,
+   "portat": 0.3684,
+   "primer": 0.1149
+  },
+  "aggron": {
+   "especie": "Aggron",
+   "equips": 320,
+   "portat": 0.5139,
+   "primer": 0.1569
+  },
+  "maushold": {
+   "especie": "Maushold",
+   "equips": 180,
+   "portat": 0.3566,
+   "primer": 0.0917
+  },
+  "abomasnow": {
+   "especie": "Abomasnow",
+   "equips": 99,
+   "portat": 0.5319,
+   "primer": 0.1541
+  },
+  "talonflame": {
+   "especie": "Talonflame",
+   "equips": 177,
+   "portat": 0.5724,
+   "primer": 0.22
+  },
+  "glalie": {
+   "especie": "Glalie",
+   "equips": 206,
+   "portat": 0.4675,
+   "primer": 0.2006
+  },
+  "politoed": {
+   "especie": "Politoed",
+   "equips": 579,
+   "portat": 0.3568,
+   "primer": 0.1024
+  },
+  "drampa": {
+   "especie": "Drampa",
+   "equips": 117,
+   "portat": 0.5872,
+   "primer": 0.0681
+  },
+  "gardevoir": {
+   "especie": "Gardevoir",
+   "equips": 704,
+   "portat": 0.4395,
+   "primer": 0.1372
+  },
+  "kommoo": {
+   "especie": "Kommo-o",
+   "equips": 111,
+   "portat": 0.42,
+   "primer": 0.0865
+  },
+  "toucannon": {
+   "especie": "Toucannon",
+   "equips": 130,
+   "portat": 0.479,
+   "primer": 0.2222
+  },
+  "crabominable": {
+   "especie": "Crabominable",
+   "equips": 162,
+   "portat": 0.375,
+   "primer": 0.0733
+  },
+  "barbaracle": {
+   "especie": "Barbaracle",
+   "equips": 313,
+   "portat": 0.3822,
+   "primer": 0.049
+  },
+  "emboar": {
+   "especie": "Emboar",
+   "equips": 445,
+   "portat": 0.4005,
+   "primer": 0.1835
+  },
+  "typhlosionhisui": {
+   "especie": "Typhlosion-Hisui",
+   "equips": 88,
+   "portat": 0.3333,
+   "primer": 0.0864
+  },
+  "ninetales": {
+   "especie": "Ninetales",
+   "equips": 57,
+   "portat": 0.65,
+   "primer": 0.303
+  },
+  "slurpuff": {
+   "especie": "Slurpuff",
+   "equips": 119,
+   "portat": 0.5714,
+   "primer": 0.2614
+  },
+  "armarouge": {
+   "especie": "Armarouge",
+   "equips": 447,
+   "portat": 0.5328,
+   "primer": 0.0842
+  },
+  "basculegionf": {
+   "especie": "Basculegion-F",
+   "equips": 170,
+   "portat": 0.4545,
+   "primer": 0.186
+  },
+  "alakazam": {
+   "especie": "Alakazam",
+   "equips": 295,
+   "portat": 0.428,
+   "primer": 0.1122
+  },
+  "pinsir": {
+   "especie": "Pinsir",
+   "equips": 99,
+   "portat": 0.5169,
+   "primer": 0.1457
+  },
+  "polteageistantique": {
+   "especie": "Polteageist-Antique",
+   "equips": 112,
+   "portat": 0.7207,
+   "primer": 0.154
+  },
+  "rotommow": {
+   "especie": "Rotom-Mow",
+   "equips": 137,
+   "portat": 0.528,
+   "primer": 0.2314
+  },
+  "camerupt": {
+   "especie": "Camerupt",
+   "equips": 106,
+   "portat": 0.4369,
+   "primer": 0.1058
+  },
+  "torterra": {
+   "especie": "Torterra",
+   "equips": 68,
+   "portat": 0.4308,
+   "primer": 0.1629
+  },
+  "machamp": {
+   "especie": "Machamp",
+   "equips": 159,
+   "portat": 0.5078,
+   "primer": 0.3594
+  },
+  "meowstic": {
+   "especie": "Meowstic",
+   "equips": 162,
+   "portat": 0.6345,
+   "primer": 0.304
+  },
+  "goodra": {
+   "especie": "Goodra",
+   "equips": 50,
+   "portat": 0.5172,
+   "primer": 0.1619
+  },
+  "cofagrigus": {
+   "especie": "Cofagrigus",
+   "equips": 50,
+   "portat": 0.6667,
+   "primer": 0.3476
+  },
+  "salazzle": {
+   "especie": "Salazzle",
+   "equips": 125,
+   "portat": 0.5259,
+   "primer": 0.2437
+  },
+  "klefki": {
+   "especie": "Klefki",
+   "equips": 128,
+   "portat": 0.5246,
+   "primer": 0.3806
+  },
+  "jolteon": {
+   "especie": "Jolteon",
+   "equips": 100,
+   "portat": 0.5417,
+   "primer": 0.1861
+  },
+  "forretress": {
+   "especie": "Forretress",
+   "equips": 114,
+   "portat": 0.6174,
+   "primer": 0.4279
+  },
+  "lycanrocdusk": {
+   "especie": "Lycanroc-Dusk",
+   "equips": 97,
+   "portat": 0.5446,
+   "primer": 0.3191
+  },
+  "hawlucha": {
+   "especie": "Hawlucha",
+   "equips": 230,
+   "portat": 0.5,
+   "primer": 0.0973
+  },
+  "musharna": {
+   "especie": "Musharna",
+   "equips": 57,
+   "portat": 0.5152,
+   "primer": 0.0823
+  },
+  "vileplume": {
+   "especie": "Vileplume",
+   "equips": 151,
+   "portat": 0.4567,
+   "primer": 0.1014
+  },
+  "torkoal": {
+   "especie": "Torkoal",
+   "equips": 620,
+   "portat": 0.6496,
+   "primer": 0.2068
+  },
+  "morpeko": {
+   "especie": "Morpeko",
+   "equips": 56,
+   "portat": 0.4328,
+   "primer": 0.2018
+  },
+  "bastiodon": {
+   "especie": "Bastiodon",
+   "equips": 51,
+   "portat": 0.5938,
+   "primer": 0.3286
+  },
+  "trevenant": {
+   "especie": "Trevenant",
+   "equips": 71,
+   "portat": 0.5077,
+   "primer": 0.1136
+  },
+  "garganacl": {
+   "especie": "Garganacl",
+   "equips": 163,
+   "portat": 0.3967,
+   "primer": 0.1439
+  },
+  "slowbrogalar": {
+   "especie": "Slowbro-Galar",
+   "equips": 127,
+   "portat": 0.5182,
+   "primer": 0.2063
+  },
+  "wyrdeer": {
+   "especie": "Wyrdeer",
+   "equips": 65,
+   "portat": 0.4133,
+   "primer": 0.0863
+  },
+  "golurk": {
+   "especie": "Golurk",
+   "equips": 115,
+   "portat": 0.5094,
+   "primer": 0.0617
+  },
+  "pikachu": {
+   "especie": "Pikachu",
+   "equips": 70,
+   "portat": 0.5714,
+   "primer": 0.2037
+  },
+  "tsareena": {
+   "especie": "Tsareena",
+   "equips": 67,
+   "portat": 0.4225,
+   "primer": 0.1303
+  },
+  "roserade": {
+   "especie": "Roserade",
+   "equips": 58,
+   "portat": 0.5312,
+   "primer": 0.2094
+  },
+  "rhyperior": {
+   "especie": "Rhyperior",
+   "equips": 63,
+   "portat": 0.6269,
+   "primer": 0.1365
+  },
+  "typhlosion": {
+   "especie": "Typhlosion",
+   "equips": 51,
+   "portat": 0.4688,
+   "primer": 0.1174
+  },
+  "absol": {
+   "especie": "Absol",
+   "equips": 957,
+   "portat": 0.4314,
+   "primer": 0.0986
+  },
+  "glaceon": {
+   "especie": "Glaceon",
+   "equips": 59,
+   "portat": 0.4242,
+   "primer": 0.1561
+  },
+  "falinks": {
+   "especie": "Falinks",
+   "equips": 101,
+   "portat": 0.5361,
+   "primer": 0.135
+  },
+  "aurorus": {
+   "especie": "Aurorus",
+   "equips": 51,
+   "portat": 0.5082,
+   "primer": 0.2019
+  },
+  "ariados": {
+   "especie": "Ariados",
+   "equips": 72,
+   "portat": 0.4444,
+   "primer": 0.3406
+  },
+  "clawitzer": {
+   "especie": "Clawitzer",
+   "equips": 57,
+   "portat": 0.5,
+   "primer": 0.2121
+  },
+  "luxray": {
+   "especie": "Luxray",
+   "equips": 69,
+   "portat": 0.6164,
+   "primer": 0.2397
+  },
+  "pawmot": {
+   "especie": "Pawmot",
+   "equips": 1196,
+   "portat": 0.6347,
+   "primer": 0.1039
+  },
+  "cinderace": {
+   "especie": "Cinderace",
+   "equips": 1720,
+   "portat": 0.5265,
+   "primer": 0.1755
+  },
+  "indeedee": {
+   "especie": "Indeedee",
+   "equips": 1541,
+   "portat": 0.5296,
+   "primer": 0.2372
+  },
+  "golisopod": {
+   "especie": "Golisopod",
+   "equips": 4481,
+   "portat": 0.471,
+   "primer": 0.202
+  },
+  "baxcalibur": {
+   "especie": "Baxcalibur",
+   "equips": 5207,
+   "portat": 0.4929,
+   "primer": 0.1765
+  },
+  "rillaboom": {
+   "especie": "Rillaboom",
+   "equips": 2498,
+   "portat": 0.4089,
+   "primer": 0.1078
+  },
+  "indeedeef": {
+   "especie": "Indeedee-F",
+   "equips": 211,
+   "portat": 0.6433,
+   "primer": 0.2482
+  },
+  "salamence": {
+   "especie": "Salamence",
+   "equips": 8143,
+   "portat": 0.3888,
+   "primer": 0.0873
+  },
+  "sirfetchd": {
+   "especie": "Sirfetch’d",
+   "equips": 184,
+   "portat": 0.5059,
+   "primer": 0.1683
+  },
+  "toxtricity": {
+   "especie": "Toxtricity",
+   "equips": 136,
+   "portat": 0.4228,
+   "primer": 0.156
+  },
+  "arboliva": {
+   "especie": "Arboliva",
+   "equips": 144,
+   "portat": 0.5152,
+   "primer": 0.1179
+  },
+  "grapploct": {
+   "especie": "Grapploct",
+   "equips": 99,
+   "portat": 0.5918,
+   "primer": 0.1204
+  },
+  "pincurchin": {
+   "especie": "Pincurchin",
+   "equips": 108,
+   "portat": 0.5,
+   "primer": 0.3151
+  },
+  "inteleon": {
+   "especie": "Inteleon",
+   "equips": 128,
+   "portat": 0.5043,
+   "primer": 0.205
   }
  }
 }

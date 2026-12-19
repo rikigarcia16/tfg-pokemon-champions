@@ -7,13 +7,13 @@ ciutat: Tarragona
 any: 2027
 
 @RESUM_CA
-Pokémon Champions és un joc de combats per torns amb informació oculta: cap jugador coneix les estadístiques, els objectes ni els moviments exactes del rival. Aquest treball desenvolupa un agent que juga el format competitiu oficial d'individuals (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisió i servirà de rival de pràctica. La primera versió és heurística i fa servir un estimador de dany propi; en 300 combats guanya el 94% contra un rival aleatori, el 89% contra un que tria el moviment més potent i el 75% contra l'agent heurístic de poke-env. A partir de les 26.962 repeticions públiques d'individuals s'ha construït un conjunt de dades per torns i s'ha entrenat un model XGBoost que estima la probabilitat de guanyar: a la Reg M-D, que no ha vist en entrenar, obté un AUC de 0,787 i està ben calibrat. El treball mostra que la precisió a l'estil de Lichess, copiada tal qual, mesura qui guanya i no com es juga, i proposa comparar cada decisió amb les alternatives mitjançant un simulador d'un torn: aquesta nota sí que puja amb el rànquing dels jugadors. En un banc de proves amb 10 equips reals del metajoc, l'agent que fa servir el model guanya el 55,7% dels combats contra l'agent heurístic, i la validació amb 33.840 cops reals mostra que l'estimador de dany no té biaix.
+Pokémon Champions és un joc de combats per torns amb informació oculta: cap jugador coneix les estadístiques, els objectes ni els moviments exactes del rival. Aquest treball desenvolupa un agent que juga el format competitiu oficial d'individuals (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisió i servirà de rival de pràctica. La primera versió és heurística i fa servir un estimador de dany propi; en 300 combats guanya el 94% contra un rival aleatori, el 89% contra un que tria el moviment més potent i el 75% contra l'agent heurístic de poke-env. A partir de les 26.962 repeticions públiques d'individuals s'ha construït un conjunt de dades per torns i s'ha entrenat un model XGBoost que estima la probabilitat de guanyar: a la Reg M-D, que no ha vist en entrenar, obté un AUC de 0,787 i està ben calibrat. El treball mostra que la precisió a l'estil de Lichess, copiada tal qual, mesura qui guanya i no com es juga, i proposa comparar cada decisió amb les alternatives mitjançant un simulador d'un torn: aquesta nota sí que puja amb el rànquing dels jugadors. En un banc de proves amb 10 equips reals del metajoc, l'agent que fa servir el model guanya el 58,3% de 2.700 combats contra l'agent heurístic. La validació amb 34.133 cops reals mostra que l'estimador de dany no té biaix, i l'agent aprèn durant el combat el dany i la velocitat de cada rival: quan ja l'ha vist, l'error del dany baixa un 31% i els errors de qui es mou primer gairebé es redueixen a la meitat.
 
 @RESUM_ES
-Pokémon Champions es un juego de combates por turnos con información oculta: ningún jugador conoce las estadísticas, los objetos ni los movimientos exactos del rival. Este trabajo desarrolla un agente que juega el formato competitivo oficial individual (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisión y servirá de rival de práctica. La primera versión es heurística y usa un estimador de daño propio; en 300 combates gana el 94% contra un rival aleatorio, el 89% contra uno que elige el movimiento más potente y el 75% contra el agente heurístico de poke-env. A partir de las 26.962 repeticiones públicas del formato individual se ha construido un conjunto de datos por turnos y se ha entrenado un modelo XGBoost que estima la probabilidad de ganar: en la Reg M-D, que no ha visto al entrenar, obtiene un AUC de 0,787 y está bien calibrado. El trabajo muestra que la precisión al estilo de Lichess, copiada tal cual, mide quién gana y no cómo se juega, y propone comparar cada decisión con las alternativas mediante un simulador de un turno: esta nota sí aumenta con el ranking de los jugadores. En un banco de pruebas con 10 equipos reales del metajuego, el agente que usa el modelo gana el 55,7% de los combates contra el agente heurístico, y la validación con 33.840 golpes reales muestra que el estimador de daño no tiene sesgo.
+Pokémon Champions es un juego de combates por turnos con información oculta: ningún jugador conoce las estadísticas, los objetos ni los movimientos exactos del rival. Este trabajo desarrolla un agente que juega el formato competitivo oficial individual (BSS Reg M-D) en un servidor local de Pokémon Showdown, explica cada decisión y servirá de rival de práctica. La primera versión es heurística y usa un estimador de daño propio; en 300 combates gana el 94% contra un rival aleatorio, el 89% contra uno que elige el movimiento más potente y el 75% contra el agente heurístico de poke-env. A partir de las 26.962 repeticiones públicas del formato individual se ha construido un conjunto de datos por turnos y se ha entrenado un modelo XGBoost que estima la probabilidad de ganar: en la Reg M-D, que no ha visto al entrenar, obtiene un AUC de 0,787 y está bien calibrado. El trabajo muestra que la precisión al estilo de Lichess, copiada tal cual, mide quién gana y no cómo se juega, y propone comparar cada decisión con las alternativas mediante un simulador de un turno: esta nota sí aumenta con el ranking de los jugadores. En un banco de pruebas con 10 equipos reales del metajuego, el agente que usa el modelo gana el 58,3% de 2.700 combates contra el agente heurístico. La validación con 34.133 golpes reales muestra que el estimador de daño no tiene sesgo, y el agente aprende durante el combate el daño y la velocidad de cada rival: cuando ya lo ha visto, el error del daño baja un 31% y los errores sobre quién se mueve primero casi se reducen a la mitad.
 
 @RESUM_EN
-Pokémon Champions is a turn-based battle game with hidden information: no player knows the opponent's exact stats, items or moves. This project develops an agent that plays the official competitive singles format (BSS Reg M-D) on a local Pokémon Showdown server, explains every decision and will serve as a practice opponent. The first version is heuristic and uses its own damage estimator; over 300 battles it wins 94% against a random player, 89% against a max-base-power player and 75% against poke-env's heuristic agent. From the 26,962 public singles replays, a per-turn dataset was built and an XGBoost model was trained to estimate the probability of winning: on Reg M-D, unseen during training, it reaches an AUC of 0.787 and is well calibrated. The project shows that Lichess-style accuracy, applied as is, measures who wins rather than how well they play, and proposes comparing each decision with its alternatives through a one-turn simulator: this score does increase with player rating. On a benchmark of 10 real metagame teams, the agent that uses the model wins 55.7% of its battles against the heuristic agent, and a validation on 33,840 real hits shows that the damage estimator is unbiased.
+Pokémon Champions is a turn-based battle game with hidden information: no player knows the opponent's exact stats, items or moves. This project develops an agent that plays the official competitive singles format (BSS Reg M-D) on a local Pokémon Showdown server, explains every decision and will serve as a practice opponent. The first version is heuristic and uses its own damage estimator; over 300 battles it wins 94% against a random player, 89% against a max-base-power player and 75% against poke-env's heuristic agent. From the 26,962 public singles replays, a per-turn dataset was built and an XGBoost model was trained to estimate the probability of winning: on Reg M-D, unseen during training, it reaches an AUC of 0.787 and is well calibrated. The project shows that Lichess-style accuracy, applied as is, measures who wins rather than how well they play, and proposes comparing each decision with its alternatives through a one-turn simulator: this score does increase with player rating. On a benchmark of 10 real metagame teams, the agent that uses the model wins 58.3% of 2,700 battles against the heuristic agent. A validation on 34,133 real hits shows that the damage estimator is unbiased, and the agent learns each opponent's damage and speed during the battle: once it has seen the Pokémon, the damage error drops by 31% and errors about who moves first are almost halved.
 
 @COS
 # Introducció
@@ -118,7 +118,7 @@ A la reunió de l'1 de desembre de 2026 es van identificar els riscos de la Taul
 
 El 2 de desembre va entrar la Reg M-D i la Reg M-C, que era el format de la prova de concepte, va deixar de jugar-se. El 6 de desembre el treball es va passar a M-D (secció 6.15). La regulació següent arribarà el 3 de març de 2027, durant l'avaluació, però el servidor local continua jugant M-D mentre se'n mantingui fixada la versió.
 
-A 17 de desembre, dos riscos s'han reduït. El del model: el model de probabilitat de guanyar funciona i millora les referències (secció 7.5). El del maquinari: XGBoost s'entrena en uns 3 minuts amb el processador, sense GPU. El de la qualitat de les dades s'ha mesurat: el 85% de les partides de M-C tenen algun bot, però entrenar amb totes les partides dona un model tan bo com fer-ho només amb les de persones (secció 7.5). A 18 de desembre, l'agent amb el model ja guanya l'agent heurístic (secció 7.10), i la validació amb dades reals mostra que el supòsit de punts del rival no esbiaixa el dany previst (secció 7.8).
+A 17 de desembre, dos riscos s'han reduït. El del model: el model de probabilitat de guanyar funciona i millora les referències (secció 7.5). El del maquinari: XGBoost s'entrena en uns 3 minuts amb el processador, sense GPU. El de la qualitat de les dades s'ha mesurat: el 85% de les partides de M-C tenen algun bot, però entrenar amb totes les partides dona un model tan bo com fer-ho només amb les de persones (secció 7.5). A 18 de desembre, l'agent amb el model ja guanya l'agent heurístic (secció 7.10), i la validació amb dades reals mostra que el supòsit de punts del rival no esbiaixa el dany previst (secció 7.8). A 19 de desembre, el banc de proves amb 2.700 combats per variant ja permet veure diferències de 2 o 3 punts, i va servir per trobar un error de l'estimador (Slow Start) que només es notava amb un dels deu equips (secció 7.10).
 
 ## Seguiment
 - Octubre de 2026: avantprojecte, prova de concepte i primers resultats.
@@ -130,6 +130,7 @@ A 17 de desembre, dos riscos s'han reduït. El del model: el model de probabilit
 - 16 de desembre de 2026: precisió a l'estil de Lichess, simulador d'un torn, precisió comparant amb les alternatives i agent que fa servir el model.
 - 17 de desembre de 2026: model del rival a partir de les repeticions i megaevolució de l'agent.
 - 18 de desembre de 2026: banc de proves amb 10 equips del metajoc, validació de l'estimador de dany amb 33.840 cops reals, model d'acció del rival i comparació de deu variants de l'agent amb el model.
+- 19 de desembre de 2026: l'agent aprèn del rival durant el combat, el dany i la velocitat; cinc moviments especials a l'estimador, baixades pròpies i U-turn al simulador; Tailwind, Trick Room i atacs amb prioritat a l'agent heurístic; Slow Start, trobat en desglossar el banc de proves per equips; proves de mirar dos torns endavant i d'una vista prèvia per trios. Tot es va mesurar amb 2.700 combats per variant i amb el rival de referència fix: l'agent amb el model arriba al 58,3%.
 
 # Requisits del projecte
 ## Glossari
@@ -271,7 +272,7 @@ Les estadístiques a nivell 50 es calculen amb la fórmula del mòdul, on B és 
 [EQ S = ⌊(B + P + 20) · N⌋        PS = B + P + 75 | 1]
 
 ## Estimador de dany
-La calculadora de dany de poke-env necessita les estadístiques exactes dels dos Pokémon, que en un combat real no es coneixen del rival. Per això s'ha implementat un estimador propi que suposa un repartiment de punts explícit per al rival: 16 a PS, 32 a atac, 32 a atac especial, 32 a velocitat i 8 a cada defensa, amb una naturalesa que augmenta la velocitat. El supòsit és pessimista a propòsit: és preferible sobreestimar l'amenaça del rival que subestimar-la. Cal remarcar que suma 128 punts, gairebé el doble del màxim legal de 66, de manera que no és un repartiment possible: és el pitjor cas de cada estadística per separat. Tot i això, la validació amb 33.840 cops reals (secció 7.8) mostra que, de mitjana, no sobreestima el dany: el que el rival no inverteix en atac ho sol posar en velocitat o en PS, i el factor aleatori fa la resta.
+La calculadora de dany de poke-env necessita les estadístiques exactes dels dos Pokémon, que en un combat real no es coneixen del rival. Per això s'ha implementat un estimador propi que suposa un repartiment de punts explícit per al rival: 16 a PS, 32 a atac, 32 a atac especial, 32 a velocitat i 8 a cada defensa, amb una naturalesa que augmenta la velocitat. El supòsit és pessimista a propòsit: és preferible sobreestimar l'amenaça del rival que subestimar-la. Cal remarcar que suma 128 punts, gairebé el doble del màxim legal de 66, de manera que no és un repartiment possible: és el pitjor cas de cada estadística per separat. Tot i això, la validació amb 34.133 cops reals (secció 7.8) mostra que, de mitjana, no sobreestima el dany: el que el rival no inverteix en atac ho sol posar en velocitat o en PS, i el factor aleatori fa la resta.
 
 El dany base segueix la fórmula dels jocs a nivell 50, on BP és la potència del moviment i A i D l'atac i la defensa efectius:
 [EQ D = ⌊⌊22 · BP · A / D⌋ / 50⌋ + 2 | 2]
@@ -285,13 +286,23 @@ Les pantalles (Reflect, Light Screen i Aurora Veil) divideixen per dos el dany f
 
 Amb la Reg M-D es van afegir els objectes i les habilitats que hi tornen i que canvien el dany directament: Choice Band, Choice Specs i Assault Vest (×1,5 a l'estadística), Air Balloon (immunitat a Terra), Facade (×2 amb un estat alterat), Toxic Boost (×2 a Champions), Guts, Transistor, Dragon's Maw, Fire Mane, Dragonize, Mega Sol i Eelevate, i les habilitats que ignoren les del defensor (Mold Breaker, Teravolt i Turboblaze). Cada regla reprodueix la implementació de Showdown i té una prova automàtica (secció 7.3).
 
+Revisant quins moviments es fan servir més a les repeticions, n'hi havia cinc que l'estimador calculava com un atac normal del seu tipus i que són gairebé el 4% dels atacs: Body Press, que fa servir la Defensa de qui ataca; Foul Play, que fa servir l'Atac del defensor; Knock Off, que fa ×1,5 si el defensor porta un objecte que es pot treure; Last Respects, que suma 50 de potència per cada company debilitat, i Weather Ball, que canvia de tipus i passa a 100 de potència amb el temps. Ara es calculen com a Showdown (secció 7.8). També s'hi va afegir Slow Start, l'habilitat de Regigigas que li deixa l'Atac i la Velocitat a la meitat durant els cinc primers torns al camp i que torna a començar cada vegada que entra. El banc de proves en va mostrar la importància (secció 7.10).
+
+**Aprendre del rival durant el combat.** El supòsit de punts és el mateix per a tots els rivals, però cada cop que es veu en dona informació: si un Garchomp fa més mal del previst, segurament porta Choice Band o més punts a l'atac. L'agent (agent/inferencia.py) guarda, per a cada Pokémon del rival i per separat per als atacs físics i els especials, la mitjana de r = log(dany real / dany previst) dels cops nets que ha vist, és a dir, sense crítics, sense cops que debiliten i sense Focus Sash ni cops múltiples. En surten dos multiplicadors, un per al dany que fa i un per al que rep:
+[EQ m = exp(Σr / (n + n₀)) | 3]
+on n és el nombre de cops vistos i n₀ = 1 fa que, amb pocs cops, el multiplicador quedi a prop d'1. Si l'altre Pokémon del cop és propi, i per tant se'n saben les estadístiques, tota la diferència s'atribueix al del rival. Els cops es llegeixen dels missatges del servidor amb el mateix codi que fa servir la validació (aprenentatge/cops.py).
+
+**Velocitat del rival.** L'estimador suposa que el rival té la velocitat màxima, i a les repeticions aquest supòsit s'equivoca de qui es mou primer en un 27% dels torns en què les dues velocitats s'assemblen (secció 7.8). Quan els dos Pokémon actius fan un moviment de la mateixa prioritat, el primer a moure's és el més ràpid, o empaten (amb Trick Room, al revés). Com que l'agent sap la seva velocitat exacta, cada torn així dona un mínim o un màxim de la velocitat del rival, un cop descomptat el que ja se'n sap: millores, paràlisi i Tailwind. No compten els torns amb Quick Claw, Quick Draw o Custap Berry, ni els moviments que una habilitat possible del Pokémon pot avançar o endarrerir (Prankster, Gale Wings, Triage, Stall). Dins dels límits, l'agent fa servir la velocitat més alta de les habituals: 32 punts amb naturalesa favorable, 32 punts, 0 punts o 0 punts amb naturalesa desfavorable. Si el rival és més ràpid que el màxim possible, se suposa que porta Choice Scarf. La velocitat es guarda per forma, perquè la mega té una altra base, i, per a les espècies que poden tenir Chlorophyll, Swift Swim, Sand Rush o Slush Rush, també per temps.
+
+També es van afegir a la velocitat Tailwind, Trick Room i aquestes quatre habilitats, que l'agent heurístic no tenia en compte, i els atacs amb prioritat del rival: abans, l'agent només es veia debilitat abans d'atacar si el rival era més ràpid, i ara també ho veu si el rival té un atac amb prioritat que el debilita, com el Sucker Punch d'un Kingambit, encara que no l'hagi fet servir però el sol portar segons la taula d'ús.
+
 ## Funció de puntuació
 Per a cada moviment d'atac es calcula una puntuació s a partir de la precisió p, el dany esperat d i la vida actual del rival h (totes dues en fracció de PS):
-[EQ s = p · (min(d, h) + 0,6 · [d ≥ h]) | 3]
+[EQ s = p · (min(d, h) + 0,6 · [d ≥ h]) | 4]
 Si el rival és més ràpid i la seva millor amenaça és suficient per debilitar el Pokémon propi, la puntuació es multiplica per 0,25. Els moviments d'estat tenen regles específiques: millorar estadístiques només si la vida és alta i l'amenaça baixa, curar-se si la vida és baixa, no repetir protecció dos torns seguits, etc.
 
 Els canvis només es consideren si el Pokémon actual cauria abans d'actuar o si el millor moviment puntua menys de 0,25. Per a cada canvi, amb el dany que rebria en entrar (i) i el que faria després (o):
-[EQ s = 0,5 · (o − i) − 0,15 − [i ≥ 0,9 · h] | 4]
+[EQ s = 0,5 · (o − i) − 0,15 − [i ≥ 0,9 · h] | 5]
 El terme 0,15 representa el cost de perdre el torn en el canvi, i l'últim terme penalitza entrar un Pokémon que no sobreviuria.
 
 A la previsualització, l'agent calcula per a cada Pokémon propi la mitjana de l'avantatge (dany que fa menys dany que rep) contra els sis del rival, i tria els tres millors. Si un Pokémon porta la seva megapedra, també es puntua en forma mega, amb les estadístiques exactes de la forma base més la diferència d'estadístiques base de la mega. Només un Pokémon per combat pot megaevolucionar, de manera que la puntuació mega només compta per al primer que es tria. Abans l'agent puntuava només la forma base i no triava mai els Pokémon amb megapedra.
@@ -329,15 +340,15 @@ El model (aprenentatge/entrenar_victoria.py) és un XGBoost de classificació bi
 
 ## Precisió a l'estil de Lichess
 Lichess converteix l'avaluació del seu motor en una probabilitat de guanyar (W, de 0 a 100) i puntua cada jugada segons quant la fa baixar. Amb les mateixes fórmules, comprovades al codi font de Lichess, la precisió d'una decisió és:
-[EQ a = 103,1668 · e^(−0,04354 · (W_abans − W_després)) − 3,1669 | 5]
+[EQ a = 103,1668 · e^(−0,04354 · (W_abans − W_després)) − 3,1669 | 6]
 La precisió de la partida combina la mitjana ponderada per la volatilitat de la Win% i la mitjana harmònica de les precisions de cada decisió. A Pokémon, W surt del model de la secció anterior, i es marquen els torns en què hi ha hagut mala sort per poder-los excloure.
 
 ## Simulador d'un torn i valor de cada opció
-El simulador (aprenentatge/simulador.py) parteix de l'estat del lector i aplica una acció de cada jugador: ordena les accions per prioritat i velocitat, calcula el dany esperat amb l'estimador de l'agent i té en compte les probabilitats de fallar, de no poder actuar per son, paràlisi o congelació, de fallar una protecció consecutiva (1/3) i els empats de velocitat. Cada branca acaba en un estat, que es puntua amb el model. Així s'obté una matriu amb la Win% de cada parell «la meva acció × la del rival».
+El simulador (aprenentatge/simulador.py) parteix de l'estat del lector i aplica una acció de cada jugador: ordena les accions per prioritat i velocitat, calcula el dany esperat amb l'estimador de l'agent i té en compte les probabilitats de fallar, de no poder actuar per son, paràlisi o congelació, de fallar una protecció consecutiva (1/3) i els empats de velocitat. També aplica les baixades pròpies dels atacs (Draco Meteor, Close Combat) i, després d'un U-turn o d'un Flip Turn, fa entrar el Pokémon del banc que té millor enfrontament amb el rival. Cada branca acaba en un estat, que es puntua amb el model. Així s'obté una matriu amb la Win% de cada parell «la meva acció × la del rival».
 
 Com que els dos jugadors trien alhora, no hi ha una única resposta del rival. Se suposa que el rival juga una barreja: el 75% segons l'equilibri de Nash de la matriu, calculat amb programació lineal com a joc de suma zero, i el 25% a l'atzar entre les seves opcions. El valor d'una opció és la Win% esperada contra aquesta barreja. El simulador només fa servir el que el jugador sabia en aquell torn: tot el seu equip i, del rival, el que s'havia revelat fins llavors.
 
-La precisió que compara amb les alternatives aplica l'Equació 5 a la diferència entre el valor de la millor opció i el de l'opció triada, en lloc de la diferència entre abans i després del torn. Així la sort i la decisió del rival ja no hi compten. També es mesura quantes vegades el jugador tria l'opció de més valor.
+La precisió que compara amb les alternatives aplica l'Equació 6 a la diferència entre el valor de la millor opció i el de l'opció triada, en lloc de la diferència entre abans i després del torn. Així la sort i la decisió del rival ja no hi compten. També es mesura quantes vegades el jugador tria l'opció de més valor.
 
 ## Model del rival
 Les repeticions revelen 146.064 conjunts, és a dir, el que es va veure de cada Pokémon en una partida: moviments, objecte, habilitat i si va megaevolucionar. La taula d'ús (aprenentatge/us_rival.py) compta aquestes dades a les partides d'entrenament per a les 213 espècies amb 20 conjunts o més, i les desa a agent/data/us_rival.json. Per a cada espècie dona:
@@ -355,6 +366,10 @@ L'agent amb el model (agent/valor.py) calcula el valor de cada opció amb el sim
 - Seguir la decisió de l'agent heurístic tret que el model vegi una opció que valgui almenys un cert marge de Win% més. Amb 2 equips i 60 combats per valor, el millor marge semblava 15 punts; al banc de proves de la secció 7.7, amb 540 combats per valor, el millor és 4 (secció 7.10).
 
 Des del 18 de desembre, l'agent fa servir la taula d'ús per als moviments que el rival encara no ha revelat. També pot esperar del rival el que en prediu el model d'acció (secció 6.13) en lloc de l'equilibri barrejat amb un 25% d'atzar, però no és l'opció per defecte, perquè contra rivals que no juguen com una persona fa jugar pitjor (secció 7.10).
+
+Des del 19 de desembre, els dos agents aprenen del rival durant el combat (secció 6.3). També s'han provat dues millores que queden com a opcions perquè no han fet guanyar més (secció 7.10):
+- Mirar dos torns endavant. Les caselles més rellevants de la matriu (les tres millors opcions pròpies i la de les regles, contra les tres respostes més probables del rival) es valoren amb el valor de la millor opció del torn següent en lloc del model directament. És unes dotze vegades més lent.
+- Una vista prèvia que puntua els vint trios possibles per cobertura (agent/vista_previa.py): per a cada Pokémon del rival compta la millor resposta del trio, ponderada per la freqüència amb què aquella espècie es porta a les repeticions, i comença el del trio que millor encaixa amb els que el rival sol posar primer.
 
 ## Problemes trobats
 [TAULA Problemes tècnics trobats i solució]
@@ -386,7 +401,7 @@ Des del 18 de desembre, l'agent fa servir la taula d'ús per als moviments que e
 L'agent s'avalua amb un torneig contra tres agents de referència de poke-env: un que tria accions a l'atzar, un que tria sempre el moviment de més potència i un agent heurístic que té en compte tipus, canvis i millores (SimpleHeuristicsPlayer). Contra cada rival es juguen 50 combats amb cada equip, intercanviant-los, per evitar que el resultat depengui d'un emparellament concret. Els dos equips de prova (annex D) són legals a BSS Reg M-C i a M-D.
 
 La taxa de victòries s'acompanya d'un interval de confiança del 95% de Wilson (Wilson, 1927), adequat per a proporcions properes a 0 o a 1. Amb n combats, p̂ la proporció de victòries i z = 1,96:
-[EQ (p̂ + z²/2n ± z · √(p̂(1 − p̂)/n + z²/4n²)) / (1 + z²/n) | 6]
+[EQ (p̂ + z²/2n ± z · √(p̂(1 − p̂)/n + z²/4n²)) / (1 + z²/n) | 7]
 
 ## Resultats
 [TAULA Resultats del torneig de la prova de concepte a la Reg M-C (100 combats per rival)]
@@ -414,7 +429,7 @@ Els resultats són estables entre execucions i no hi ha hagut cap error de l'age
 | Megaevolució de l'agent | RF3 | Correcte: abans no ho feia mai (0 de 2.602 decisions); ara megaevoluciona en 100 de 300 combats
 | Lector de repeticions sobre les 26.962 partides | RF10 | Correcte: 6 partides incoherents (0,02%), descartades
 | Anàlisi d'una partida (analitzar_partida) | RF12, RF14 | Correcte: Win% a cada torn i decisions més costoses
-| 84 proves automàtiques (estimador, megues, taula d'ús, lector, característiques, precisió i simulador) | RF3, RF4, RF10, RF11 | Correcte: totes passen
+| 115 proves automàtiques (estimador, megues, taula d'ús, lector, característiques, precisió, simulador, aprenentatge del rival, ordre dels torns i Slow Start) | RF3, RF4, RF10, RF11 | Correcte: totes passen
 | Índex de BSS Reg M-C, M-B i M-D | RF8 | Correcte: M-C tancat amb 19.575 repeticions (9-9 a 7-12-2026)
 | Descàrrega completa d'individuals | RF9 | Correcte: 26.962 repeticions a 9-12-2026; cada una hi és una sola vegada, amb log i del format correcte
 | Reprendre la descàrrega després d'aturar-la | RF9, RNF5 | Correcte: continua des de done.txt
@@ -444,6 +459,8 @@ Per a les explicacions, però, el que importa més és el calibratge: si el mode
 [FIG fig_calibracio.png | Calibratge del model a la prova (Reg M-D): probabilitat prevista i freqüència real de victòria | 11]
 **Experiment dels bots.** El director va preguntar si calia separar els bots, si al cap i a la fi també són rivals. Per respondre-ho es va entrenar el mateix model amb quatre conjunts: totes les partides, només les que no tenen bots, una mostra de la mateixa mida a l'atzar i un màxim de 50 partides per compte. El millor és entrenar amb totes (AUC 0,787), fins i tot per predir les partides entre persones (0,781, davant de 0,774 entrenant només amb persones). Amb la mateixa quantitat de partides, les de persones donen una mica més, però la diferència és dins del soroll. Per a aquest model, doncs, els bots no són un problema; es mantenen marcats perquè sí que ho poden ser en un model que imiti les decisions dels jugadors.
 
+**Característiques d'enfrontament.** També es va provar de donar al model el dany que es poden fer els dos Pokémon actius (el millor atac de cadascun segons l'estimador) i qui és més ràpid. L'AUC queda igual (0,786 davant de 0,787): el model ja ho dedueix de les espècies, la vida i les estadístiques, i es manté el model sense aquestes característiques.
+
 **Experiment del rànquing.** Afegir el rànquing dels dos jugadors només fa pujar l'AUC de 0,787 a 0,797. Ajuda sobretot al primer torn (de 0,56 a 0,65), quan encara no hi ha cap altra informació. El model final no el fa servir, perquè l'agent no el coneix quan juga.
 
 ## Precisió de les decisions
@@ -455,11 +472,12 @@ Comparant amb les alternatives (gràfic de la dreta), en canvi, la diferència e
 [TAULA Efecte del rànquing i del resultat sobre la nota de les decisions (regressió, IC 95%)]
 | Mètrica | +100 de rànquing propi | Guanyar la partida
 | Precisió de Lichess | −0,24 ± 0,21 | +25,0
-| Precisió comparant amb les alternatives | +0,43 ± 0,20 | +0,5 ± 0,5
-| % de decisions que són la millor opció | +1,2 ± 0,4 | +4 ± 1
-| % de decisions que són la millor opció (només persones) | +1,7 ± 1,1 | +6 ± 2
-Els jugadors trien l'opció de més valor el 61% de les vegades i perden de mitjana 2,7 punts de Win% per decisió. Amb el resultat fixat, cada 100 punts de rànquing fan triar la millor opció un 1,2% més sovint, i guanyar la partida només suma mig punt de precisió, quan amb la versió de Lichess en sumava 25. Amb la taula d'ús del rival (secció 6.13), l'efecte entre persones és una mica menor que amb el supòsit anterior del pitjor cas (+1,7 en lloc de +2,6), però continua sent positiu.
-Hi ha un matís: els bots treuen més nota que les persones (90,9 punts de precisió davant de 87,4). Probablement és perquè molts bots ataquen amb el moviment que fa més dany, que és el que el simulador sol preferir. Per això el resultat es dona també només amb persones.
+| Precisió comparant amb les alternatives | +0,49 ± 0,20 | +0,8 ± 0,5
+| % de decisions que són la millor opció | +1,3 ± 0,4 | +5 ± 1
+| % de decisions que són la millor opció (només persones) | +1,6 ± 1,1 | +7 ± 2
+Els jugadors trien l'opció de més valor el 61% de les vegades i perden de mitjana 2,7 punts de Win% per decisió. Amb el resultat fixat, cada 100 punts de rànquing fan triar la millor opció un 1,3% més sovint, i guanyar la partida només suma 0,8 punts de precisió, quan amb la versió de Lichess en sumava 25. Amb la taula d'ús del rival (secció 6.13), l'efecte entre persones és una mica menor que amb el supòsit anterior del pitjor cas (+1,6 en lloc de +2,6), però continua sent positiu.
+Les xifres són les del simulador corregit del 19 de desembre (baixades pròpies, U-turn i moviments especials, secció 6.12). Amb el simulador del 17 de desembre, la relació amb el rànquing era una mica més feble: +0,43 ± 0,20 de precisió i +1,2 ± 0,4 de millor opció per cada 100 punts, i una correlació de Spearman de +0,095 (ara +0,112). Si a més es fa servir el que s'aprèn del rival durant la partida (secció 6.3), el resultat és el mateix (+1,2 ± 0,4 i Spearman +0,114), perquè les correccions poques vegades canvien quina opció és la millor.
+Hi ha un matís: els bots treuen més nota que les persones (91,1 punts de precisió davant de 87,6). Probablement és perquè molts bots ataquen amb el moviment que fa més dany, que és el que el simulador sol preferir. Per això el resultat es dona també només amb persones.
 
 ## Banc de proves amb equips del metajoc
 El torneig amb dos equips té dos problemes: un dels equips és clarament millor (qui el porta guanya entre el 60% i el 66% dels miralls) i 100 combats donen intervals de ±8 punts. Per això s'ha construït un banc de proves amb equips reals. Dels costats de persones (no bots) de les repeticions de M-C i M-D se n'han triat els 10 equips de sis Pokémon més jugats: els 3 de M-D amb més jugadors diferents i 7 més amb 5 a 18 jugadors diferents cadascun, amb un màxim de 3 Pokémon en comú entre dos equips. Moviments, habilitat i megapedra són els que van revelar aquests jugadors. L'objecte, quan no s'ha vist, i els punts d'estadística, que no es veuen mai, segueixen regles fixes. Els 10 equips passen el validador de Showdown.
@@ -477,10 +495,18 @@ Contra el bot heurístic de poke-env, l'agent guanya més amb equips reals i var
 Tot l'agent depèn de l'estimador de dany, i el supòsit de punts del rival era la debilitat més evident. Per comprovar-lo, el lector reconstrueix l'estat just abans de cada cop de 6.000 repeticions, l'estimador en preveu el dany i es compara amb el dany real del log (aprenentatge/validar_dany.py). Se n'exclouen els cops crítics, els cops múltiples, la potència variable i els que bloquegen Disguise, Ice Face, Focus Sash, Sturdy o Substitute. Els cops que debiliten no compten per a l'error, perquè el dany real queda tallat, però sí per a l'encert a l'hora de preveure si debilita (Taula 16).
 [TAULA Dany previst i dany real a les repeticions (punts de % de PS)]
 | Cops | Nombre | Error mitjà | Biaix | Ràtio mediana | Dins de ±10 | Encert de KO
-| Sense pantalles | 32.282 | 10,3 | +1,3 | 1,00 | 66% | 89%
-| Amb pantalles, abans de la correcció | 1.558 | 27,8 | −25,9 | 0,51 | 23% | 76%
-| Amb pantalles, després | 1.558 | 7,4 | +0,4 | 0,99 | 76% | 92%
-El supòsit de punts no té biaix: la ràtio mediana entre dany real i previst és 1,00, i un repartiment ofensiu típic (2/32/0/32/0/32) l'encerta pitjor (ràtio 0,87). L'error gran eren les pantalles, que l'estimador no tenia en compte, i ja s'han afegit (secció 6.3). L'error que queda, uns 10 punts de mitjana, ve dels punts reals, l'objecte (Life Orb, Choice Band) i el factor aleatori del dany, que va del 85% al 100%. Un 21% dels KO reals no estaven previstos: és on ajudaria deduir els punts i l'objecte del rival durant la partida.
+| Sense pantalles | 32.499 | 9,6 | +0,4 | 0,99 | 67% | 90%
+| Sense pantalles, aprenent del rival | 32.499 | 8,3 | +1,0 | 1,01 | 73% | 91%
+| Amb cops previs del mateix Pokémon | 15.194 | 8,5 | −1,5 | 0,95 | 71% | 90%
+| Amb cops previs, aprenent del rival | 15.194 | 5,8 | −0,3 | 0,99 | 84% | 93%
+| Amb pantalles | 1.634 | 6,7 | 0,0 | 0,98 | 78% | 93%
+El supòsit de punts no té biaix: la ràtio mediana entre dany real i previst és 0,99, i un repartiment ofensiu típic (2/32/0/32/0/32) l'encerta pitjor (ràtio 0,86). La primera versió de la validació va trobar dos errors grans. El primer eren les pantalles: amb pantalles, l'estimador preveia el doble del dany real (27,8 punts d'error de mitjana), i ja s'hi han afegit (secció 6.3). El segon eren els cinc moviments especials de la secció 6.3: Body Press passa de 19,8 a 8,9 punts d'error, Last Respects de 31,6 a 11,8 i Weather Ball de 35,1 a 12,8, i l'encert de KO de Last Respects passa del 59% al 86%.
+
+L'error que queda, uns 9,6 punts de mitjana, ve dels punts reals, l'objecte (Life Orb, Choice Band) i el factor aleatori del dany, que va del 85% al 100%. Un 18% dels KO reals no estaven previstos. Aquí és on ajuda aprendre del rival durant el combat (Equació 3): quan ja s'han vist cops del mateix Pokémon, l'error baixa un 31%, de 8,5 a 5,8 punts, i els KO reals no previstos passen del 14% al 10%. El valor de n₀ es va triar amb 1.500 partides diferents de les 6.000 de la taula.
+
+**Qui es mou primer.** A les mateixes 6.000 partides hi ha 24.431 torns en què els dos Pokémon actius fan un moviment de la mateixa prioritat. Si s'aplica el supòsit de velocitat màxima als dos, encerta qui es mou primer el 87,7% de les vegades: el 93,6% quan les dues velocitats suposades es diferencien més d'un 10%, però només el 72,9% quan s'assemblen, que és quan l'ordre decideix més combats. Les espècies que més sovint van després del que deia el supòsit són Charizard-Mega-Y, Archaludon, Mimikyu, Corviknight i Garchomp, que sovint no porten tots els punts a la velocitat.
+
+A les repeticions no se sap la velocitat de cap dels dos jugadors, i per això el que aprèn l'agent (secció 6.3) es comprova al banc de proves, on l'agent sap la seva. En 2.700 combats contra l'agent heurístic de referència, l'agent heurístic va veure 10.740 torns d'aquest tipus. Abans de cada un, el supòsit encertava qui es mouria primer el 80,9% de les vegades, i el que s'havia après fins llavors, el 86,4%. Quan ja s'havia vist abans el mateix Pokémon, que és quan l'aprenentatge hi pot fer alguna cosa, l'encert passa del 73,7% al 85,5%: els errors gairebé es redueixen a la meitat. Contra els altres rivals el resultat és semblant (del 80,7% al 91,0% contra el bot de poke-env i del 84,9% al 92,4% contra el de màxima potència).
 
 ## Model d'acció
 El model d'acció s'avalua amb 24.919 decisions de 1.500 partides de validació i prova (Taula 17). Es compara amb el supòsit anterior i amb tres referències: triar a l'atzar, triar sempre l'opció de més valor i un softmax del valor amb la temperatura ajustada a l'entrenament.
@@ -515,15 +541,35 @@ Esperar del rival el que faria una persona fa mal contra el bot heurístic de po
 
 Per això la versió per defecte fa servir l'equilibri i marge 4. El model d'acció es reserva per a les explicacions, on el que interessa és què faria una persona, i per jugar contra persones, on s'haurà de comprovar a la prova amb jugadors.
 
+**Millores del 19 de desembre.** Totes les correccions del 19 de desembre es van mesurar amb 2.700 combats per variant (30 per parell d'equips), amb un interval de confiança d'uns ±1,9 punts. El rival de referència és sempre l'agent heurístic del 18 de desembre, que no aprèn, fa la vista prèvia d'abans i fa servir l'estimador d'abans, perquè les correccions de l'estimador no canviïn també el rival. La Taula 20 les recull en l'ordre en què es van afegir.
+[TAULA Correccions del 19 de desembre al banc de proves (taxa de victòries; 2.700 combats per variant i 1.080 per a la versió final de l'agent amb el model contra els bots)]
+| Variant | Agent heurístic de referència | Heurístic de poke-env | Màxima potència
+| Agent heurístic del 18 de desembre | 49,7% | 78,9% | –
+| + aprendre el dany del rival | 50,6% | 77,1% | –
+| + moviments especials, velocitat apresa, Tailwind i Trick Room | 51,3% | 79,8% | 93,6%
+| + atacs amb prioritat del rival | 50,4% | 80,1% | 93,5%
+| + Slow Start (versió final) | 51,9% | 79,0% | 94,2%
+| Agent amb el model del 18 de desembre | 56,2% | – | –
+| + aprendre el dany del rival | 56,2% | – | –
+| + moviments especials, simulador corregit i velocitat apresa | 54,1% | – | –
+| + atacs amb prioritat del rival | 54,4% | – | –
+| + Slow Start (versió final) | 58,3% | 79,8% | 92,6%
+| Control: codi nou configurat com el del 18 de desembre | 55,3% | – | –
+Les correccions de l'estimador i del simulador fan més precisos el dany i l'ordre dels torns (secció 7.8), però al principi van fer baixar l'agent amb el model del 56,2% al 54,4%. Treure les baixades pròpies o U-turn del simulador no ho arreglava (52,8% i 54,8%). Separant els resultats per equips, gairebé tota la baixada era d'un sol equip, el dels sis Regi: l'agent amb el model hi passava del 42% al 22% de victòries, i l'agent heurístic, del 42% al 32%. La causa era Slow Start, que l'estimador no tenia. Amb el Knock Off corregit (×1,5), Regigigas semblava encara més fort: la vista prèvia el triava en lloc de Registeel i, al camp, atacava amb la meitat de l'Atac que l'agent es pensava. Hi havia un detall més: a la vista prèvia, poke-env ja marca com a actiu el primer Pokémon de l'equip, i calia comptar-hi Slow Start igualment.
+
+Amb Slow Start (secció 6.3), l'agent amb el model guanya el 58,3% dels combats contra l'agent heurístic de referència (IC 95%: 56–60%), i amb l'equip dels Regi passa del 42% al 58%. Canvia el 18,9% de les decisions de les regles. El control, que és el mateix codi configurat com el del 18 de desembre, dona el 55,3%: el rival de referència no ha canviat, i la millora respecte de les tres execucions amb el codi d'abans (55,9% en 8.100 combats) és de +2,4 ± 2,2 punts (p = 0,03). Contra els bots, l'agent amb el model juga com l'agent heurístic. L'agent heurístic amb totes les correccions fa el 51,9% contra el del 18 de desembre, una diferència que cap dins del soroll. Aprendre el dany del rival no canvia el resultat de cap dels dos agents, perquè les correccions poques vegades canvien quina opció és la millor, però sí que fa més precises les explicacions.
+
+Aquest resultat il·lustra el valor del banc de proves amb equips reals: amb els dos equips de prova, l'error de Slow Start no s'hauria vist mai.
+
 ## Avaluació prevista
-- Model del rival: precisió en la predicció de moviments i megues en partides no utilitzades per entrenar, i deducció dels punts i l'objecte del rival durant la partida a partir de l'ordre dels torns i del dany rebut.
-- Agent amb el model: cerca de més d'un torn, comparada al banc de proves amb la versió actual.
+- Model del rival: precisió en la predicció de moviments i megues en partides no utilitzades per entrenar. La deducció del dany i de la velocitat del rival durant la partida ja està feta i validada (secció 7.8); falta deduir-ne l'objecte (p. ex. Choice Scarf o Leftovers quan es revela).
+- Agent amb el model: la cerca de dos torns no va millorar el resultat (secció 7.10). Queda per provar una cerca més selectiva, que només miri més endavant les decisions ajustades, i tornar a ajustar el marge amb el simulador corregit.
 - Explicacions: comprovar que la nota de les decisions és entenedora per als jugadors, no només que es correlaciona amb el rànquing.
 - Explicacions: prova amb 3–5 jugadors i, més endavant, un estudi amb 10–20 jugadors que mesuri l'ús, la retenció i l'evolució del rànquing.
 
 # Avaluació de costos
 ## Esforç i durada
-El projecte va de setembre de 2026 a juny de 2027. La Taula 20 en mostra l'esforç estimat per fases. Cal ajustar-lo als crèdits del TFG i al full de despeses facilitat pel director.
+El projecte va de setembre de 2026 a juny de 2027. La Taula 21 en mostra l'esforç estimat per fases. Cal ajustar-lo als crèdits del TFG i al full de despeses facilitat pel director.
 [TAULA Estimació de l'esforç per fases]
 | Fase | Període | Hores
 | Avantprojecte, prova de concepte i Vision Board | Set.–nov. 2026 | 40
@@ -571,10 +617,12 @@ Pokémon és una marca registrada de Nintendo, Creatures Inc. i GAME FREAK. El r
 L'eina és gratuïta, funciona en un ordinador personal i el codi és obert. Les explicacions es redactaran en un llenguatge entenedor i en més d'una llengua, perquè siguin útils a jugadors de qualsevol nivell.
 
 ## Implicacions mediambientals
-L'agent heurístic té un consum negligible: 300 combats es juguen en menys d'un minut. L'impacte principal és l'entrenament i l'avaluació de models, que es fan en un sol ordinador local i amb models petits: el model de probabilitat de guanyar s'entrena en uns 3 minuts amb el processador, i jutjar les 59.000 decisions de les partides de validació i prova en triga uns 15 amb 12 processos. Les repeticions descarregades ocupen uns 17 MB comprimides.
+L'agent heurístic té un consum negligible: 300 combats es juguen en menys d'un minut. L'impacte principal és l'entrenament i l'avaluació de models, que es fan en un sol ordinador local i amb models petits: el model de probabilitat de guanyar s'entrena en uns 3 minuts amb el processador, i jutjar les 59.000 decisions de les partides de validació i prova en triga uns 15 amb 12 processos. Cada variant del banc de proves (2.700 combats) triga uns 2 minuts amb l'agent heurístic, en 4 processos, i uns 20 amb l'agent amb el model, en 8. Les repeticions descarregades ocupen uns 17 MB comprimides.
 
 # Valoració
 [Pendent: valoració personal de l'autor al final del projecte. Ha de ser reflexiva i referir-se als resultats obtinguts i al grau de compliment dels objectius del capítol 2.]
+
+Estat al 19 de desembre de 2026: l'agent amb el model guanya l'agent heurístic amb un 58,3% de 2.700 combats, i el banc de proves amb equips reals permet veure diferències de 2 o 3 punts. L'agent aprèn durant el combat el dany i la velocitat de cada rival, i les seves prediccions són molt més precises, tot i que el resultat dels combats no canvia. Dues idees que semblaven bones, mirar dos torns endavant i triar els Pokémon per trios a la vista prèvia, no han millorat res i queden com a resultats negatius. Queden pendents les explicacions per als jugadors, la prova amb 3–5 jugadors i el producte (backend i frontend).
 
 Estat al 17 de desembre de 2026: s'han fet abans del previst les tasques de dades i de definició del model, i bona part de l'entrenament. El model de probabilitat de guanyar és fiable a M-D, i la manera de puntuar les decisions comparant amb les alternatives és la primera que s'ha validat amb el rànquing dels jugadors. El resultat més útil, però, ha estat negatiu: la precisió de Lichess copiada tal qual mesura qui guanya, no com es juga. L'agent amb el model encara no guanya clarament l'agent heurístic. Queden pendents les explicacions per als jugadors, la prova amb 3–5 jugadors i el producte (backend i frontend).
 
@@ -623,8 +671,8 @@ Requisits: Windows 10 o 11, Python 3 i Git. El repositori no inclou el simulador
 ## Annex B. Estructura del repositori
 [TAULA Estructura del repositori]
 | Ruta | Contingut
-| agent/ | Agent heurístic, agent amb el model, estimador de dany, model del rival, dades de Champions, configuració del format, torneig, banc de proves, demos i proves
-| aprenentatge/ | Descarregador i lector de repeticions, conjunt de dades, model de probabilitat de guanyar, precisió, simulador, anàlisi de partides, equips del metajoc, validació del dany i model d'acció; les dades (dades/) i els models (models/) no es versionen
+| agent/ | Agent heurístic, agent amb el model, estimador de dany, el que s'aprèn del rival durant el combat (dany i velocitat), model del rival, vista prèvia per trios, dades de Champions, configuració del format, torneig, banc de proves i el seu resum, demos i proves
+| aprenentatge/ | Descarregador i lector de repeticions, conjunt de dades, model de probabilitat de guanyar, precisió, simulador, anàlisi de partides, equips del metajoc, cops i ordre dels torns, validació del dany i de qui es mou primer, i model d'acció; les dades (dades/) i els models (models/) no es versionen
 | tools/ | Exportació de dades del mòdul, megapedres, validació d'equips i generació de jugar.html
 | teams/ | Equips de prova legals a BSS Reg M-C i M-D, i els 10 equips del metajoc (teams/meta/)
 | results/ | Resultats dels torneigs, del model i de la precisió (una carpeta per experiment)

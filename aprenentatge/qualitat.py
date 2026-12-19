@@ -46,22 +46,45 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "aprenentatge" / "dades"
 OUT_PRIVATE = DATA / "qualitat"
 RESULTS = ROOT / "results" / "qualitat"
+DECISIONS = "decisions.parquet"
 FORMATS = ("gen9championsbssregmb", "gen9championsbssregmc", "gen9championsbssregmd")
 _MODEL = None
+LEARN = False          # --aprendre: el simulador fa servir el que s'aprèn dels cops vistos
 
 
-def turn_states(log: str):
+def turn_states(log: str, learn: bool = False):
     """Estat a l'inici de cada torn. Cada Mon guarda dues versions del que se'n sap:
     el que s'ha vist fins ara (moves_now, item_now) i el de tota la partida (el que en sap
-    el seu jugador). perspective() tria la que toca per a cada jugador."""
+    el seu jugador). perspective() tria la que toca per a cada jugador.
+
+    learn=True: cada estat porta també el que s'ha après dels cops vistos fins llavors
+    (agent/inferencia.py, atribut calibrador), que el simulador fa servir per corregir el dany."""
     snaps = []
+    cal = tracker = None
+    if learn:
+        from agent.estimator import damage_fraction
+        from agent.inferencia import Calibrador, mon_key
+        from aprenentatge.cops import HitTracker
+        cal = Calibrador()
+
+        def on_hit(h):
+            if h.clean:
+                pred = damage_fraction(h.att, h.dfn, h.move, h.weather)
+                cal.observe(mon_key(h.att_key, h.att_species), mon_key(h.dfn_key, h.dfn_species),
+                            h.physical, pred, h.real, h.hp_before)
+
+        tracker = HitTracker(on_hit, own_battle=False)
 
     def on_turn(b):
+        if tracker is not None:
+            tracker.close()          # el darrer cop del torn anterior
         c = clone(b)
         c._orig = {key: list(zip(c.sides[key].mons, b.sides[key].mons)) for key in c.sides}
+        if cal is not None:
+            c.calibrador = copy.deepcopy(cal)
         snaps.append(c)
 
-    final = parse_log(log, on_turn=on_turn)
+    final = parse_log(log, on_turn=on_turn, line_hook=None if tracker is None else tracker.before)
     for c in snaps:
         for key, pairs in c._orig.items():
             for cm, om in pairs:
@@ -98,8 +121,10 @@ def perspective(st, key: str):
     return s
 
 
-def evaluate_game(gid: str, log: str, model) -> list[dict]:
-    final, snaps = turn_states(log)
+def evaluate_game(gid: str, log: str, model, learn: bool | None = None) -> list[dict]:
+    """Cada decisió de la partida comparada amb les alternatives. learn: corregir el dany amb
+    els cops vistos fins llavors (per defecte, el que digui --aprendre)."""
+    final, snaps = turn_states(log, learn=LEARN if learn is None else learn)
     out = []
     for st, row in zip(snaps, final.rows):
         for key in ("p1", "p2"):
@@ -128,8 +153,9 @@ def evaluate_game(gid: str, log: str, model) -> list[dict]:
     return out
 
 
-def _init():
-    global _MODEL
+def _init(learn: bool = False):
+    global _MODEL, LEARN
+    LEARN = learn
     _MODEL = load_model()
     _MODEL[0].set_param({"nthread": 1})   # un fil per procés: XGBoost per defecte els fa servir tots
 
@@ -165,7 +191,7 @@ def run(max_games: int | None, workers: int) -> pd.DataFrame:
     items = [(gid, logs[gid]) for gid in g["id"] if gid in logs]
     print(f"  {len(items)} partides, {workers} processos")
     t0, rows, errors = time.time(), [], []
-    with ProcessPoolExecutor(max_workers=workers, initializer=_init) as pool:
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(LEARN,)) as pool:
         for i, (res, err) in enumerate(pool.map(_work, items, chunksize=8), start=1):
             rows.extend(res)
             if err:
@@ -177,7 +203,7 @@ def run(max_games: int | None, workers: int) -> pd.DataFrame:
         print("   ", e)
     d = pd.DataFrame(rows)
     OUT_PRIVATE.mkdir(parents=True, exist_ok=True)
-    d.to_parquet(OUT_PRIVATE / "decisions.parquet", index=False)
+    d.to_parquet(OUT_PRIVATE / DECISIONS, index=False)
     return d, len(errors)
 
 
@@ -295,11 +321,16 @@ def main():
     ap = argparse.ArgumentParser(description="Precisió real de les decisions")
     ap.add_argument("--max", type=int, default=None, help="nombre màxim de partides (mostra aleatòria)")
     ap.add_argument("--processos", type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    ap.add_argument("--aprendre", action="store_true",
+                    help="corregir el dany amb els cops vistos (agent/inferencia.py); escriu results/qualitat_apren/")
     ap.add_argument("--nomes-analisi", action="store_true",
                     help="no tornar a simular: refer l'anàlisi amb aprenentatge/dades/qualitat/decisions.parquet")
     args = ap.parse_args()
+    global LEARN, RESULTS, DECISIONS
+    if args.aprendre:
+        LEARN, RESULTS, DECISIONS = True, ROOT / "results" / "qualitat_apren", "decisions_apren.parquet"
     if args.nomes_analisi:
-        d = pd.read_parquet(OUT_PRIVATE / "decisions.parquet")
+        d = pd.read_parquet(OUT_PRIVATE / DECISIONS)
         prev = json.loads((RESULTS / "resultats.json").read_text(encoding="utf-8"))
         n_err = prev.get("partides_amb_error", 0)
     else:

@@ -71,10 +71,14 @@ poke-env, sense errors. En quatre execucions el resultat ha estat estable (94–
 .venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador -v
 ```
 
-84 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús), el lector de
-repeticions (estat per torn, accions, Il·lusió, finals de partida), les característiques
-del model (simetria, velocitat efectiva, avantatge de tipus), la precisió i el simulador
-d'un torn (ordre, precisió, Protect, trampes, megues, joc de suma zero). No cal el servidor.
+115 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús, pantalles,
+Body Press, Foul Play, Knock Off, Last Respects, Weather Ball, Slow Start, el que s'aprèn del rival, la
+velocitat amb Tailwind, Trick Room i el temps, la velocitat apresa de l'ordre dels torns, els
+atacs amb prioritat del rival i l'estimador del 18-12 del rival de referència), la vista
+prèvia per trios, el lector de repeticions (estat per torn, accions, Il·lusió, finals de
+partida), les característiques del model (simetria, velocitat efectiva, avantatge de tipus), la
+precisió i el simulador d'un torn (ordre, precisió, Protect, trampes, megues, baixades pròpies,
+U-turn, dos torns, joc de suma zero). No cal el servidor.
 
 ## Dades de partides públiques
 
@@ -145,8 +149,8 @@ s'espera del rival. `aprenentatge.qualitat` ho fa a cada decisió de les partide
 (uns 15 min amb 12 processos; `--nomes-analisi` refà només l'anàlisi) i torna a validar la precisió amb el rànquing:
 [`results/qualitat/resultats.md`](results/qualitat/resultats.md).
 
-Resultat (3.501 partides, 59.039 decisions): ara **la mètrica mesura com es juga i no qui
-guanya**. Amb el resultat i el rival fixats, cada 100 punts de rànquing propi fan triar
+Primer resultat (16-12-2026, 3.501 partides, 59.039 decisions): ara **la mètrica mesura com
+es juga i no qui guanya**. Amb el resultat i el rival fixats, cada 100 punts de rànquing propi fan triar
 l'opció millor un 1,5% més sovint (± 0,4; entre persones, +2,6% ± 1,1), i guanyar la
 partida només hi suma 0,3 punts de precisió (amb la versió de Lichess en sumava 25).
 
@@ -165,9 +169,22 @@ heurístic, però fa baixar al 74% contra el bot de poke-env, que no juga com un
 Taula completa: `results/banc_valor_variants/resum.md`. Amb només 2 equips i 100 combats
 (17-12-2026) havia sortit un 46%, dins del soroll.
 
-Amb la taula d'ús, la precisió real (3.500 partides) dona: els jugadors trien la millor
-opció el 61% de les vegades, i cada 100 punts de rànquing ho fan un 1,2% més sovint (± 0,4;
-entre persones, +1,7% ± 1,1).
+Amb les millores del 19-12-2026 (estimador i simulador més fidels, velocitat apresa, atacs
+amb prioritat i Slow Start; 2.700 combats per variant), l'agent amb el model guanya el
+**58,3%** contra l'agent heurístic del 18-12 (IC 95% 56–60%; amb el codi d'abans, 55,9% en
+8.100 combats: +2,4 ± 2,2 punts, p = 0,03) i canvia el 19% de les decisions de les regles.
+Contra els bots (1.080 combats per rival): 94,9% contra l'aleatori, 92,6% contra el de màxima
+potència i 79,8% contra el de poke-env, com l'agent heurístic. Desglossar el banc per equips va
+ser el que va fer trobar Slow Start: amb l'equip dels Regi, l'agent amb el model havia baixat
+del 42% al 22% de victòries, i ara en guanya el 58%. Totes les variants:
+[`results/banc_19-12/resum.md`](results/banc_19-12/resum.md); detall a
+`notes/2026-12-19_millores_agent.txt`.
+
+Amb la taula d'ús i el simulador corregit del 19-12-2026 (3.500 partides, 58.974 decisions):
+els jugadors trien la millor opció el 61% de les vegades, i cada 100 punts de rànquing ho fan
+un 1,3% més sovint (± 0,4; entre persones, +1,6% ± 1,1). Amb `--aprendre`, a cada torn es fa
+servir també el que s'ha après del rival als torns anteriors (dany i velocitat;
+`results/qualitat_apren/`): surt el mateix, +1,2% ± 0,4.
 
 ## Què porta el rival (taula d'ús)
 
@@ -201,7 +218,20 @@ procedència (`equips.json`) i els valida amb el validador de Showdown.
 
 `agent.banc` juga cada equip contra tots els altres en tots dos sentits (90 parells; 6
 combats per parell = 540 per rival), de manera que la força dels equips es compensa:
-l'agent heurístic contra si mateix ha de donar el 50%. Escriu `results/banc_<agent>/`.
+l'agent heurístic contra si mateix ha de donar el 50%. Escriu `results/banc_<agent>/`, amb el
+resultat de cada parell d'equips (per trobar on canvia una variant) i, per a l'agent amb el
+model, quantes decisions canvia respecte de les regles. `python -m agent.resum_banc <carpeta>`
+fa una taula amb totes les execucions d'una carpeta (`descripcions.json` hi posa el nom de
+cada variant).
+L'agent heurístic de referència (rival `AgentHeuristic`) és sempre el del 18-12-2026: no
+aprèn del rival, fa la vista prèvia d'abans i fa servir l'estimador d'abans (`classic=True`:
+sense els moviments especials ni la velocitat amb Tailwind, Trick Room o el temps). Així els
+resultats de dies diferents es poden comparar. Altres opcions: `--processos 9` reparteix els
+parells entre processos (per a l'agent amb el model, que és lent), `--sense-aprendre`,
+`--profunditat 2` (agent amb el model, dos torns) i `--opcio clau=valor` per a qualsevol altra
+opció de l'agent (p. ex. `--opcio preview=cobertura` o `--opcio learn_speed=0`). Quan l'agent
+aprèn la velocitat del rival, `resultats.md` també diu quantes vegades encerta qui es mou
+primer, amb el supòsit i amb el que ha après.
 
 ## Validació de l'estimador de dany
 
@@ -212,6 +242,38 @@ l'agent heurístic contra si mateix ha de donar el 50%. Escriu `results/banc_<ag
 Compara el dany que preveu l'estimador amb el dany real de cada cop a les repeticions
 (sense crítics, cops múltiples ni Disguise/Focus Sash/Substitute), amb el supòsit de punts
 de l'agent i amb un repartiment ofensiu típic. Escriu `results/dany/`.
+
+També mesura el que l'agent aprèn del rival durant el combat (`agent/inferencia.py`): cada
+cop net vist dona la ràtio entre el dany real i el previst, i per a cada Pokémon del rival se'n
+treu un multiplicador ofensiu i un de defensiu (físic i especial a part), encongit cap a 1 amb
+pocs cops. Quan ja s'han vist cops del mateix Pokémon, l'error baixa de 8,5 a 5,8 punts de % de
+PS i els KO reals que no s'esperaven, del 14% al 10%. Des del 19-12-2026 l'estimador també
+calcula bé Body Press, Foul Play, Knock Off, Last Respects i Weather Ball (gairebé el 4% dels
+atacs); per exemple, l'error de Last Respects baixa de 31,6 a 11,8 punts i el de Body Press,
+de 19,8 a 8,9.
+
+Els dos agents ho fan servir en directe (`learn=True`, per defecte) i també aprenen la
+velocitat del rival (`learn_speed=True`): quan els dos fan un moviment de la mateixa
+prioritat, el que es mou primer és el més ràpid, i com que l'agent sap la seva velocitat
+exacta, cada torn així dona un mínim o un màxim de la del rival. Es fa servir la velocitat més
+alta de les habituals que hi caben (32 punts amb naturalesa favorable, 32, 0 o 0 amb
+naturalesa desfavorable; amb Choice Scarf si és més ràpid que el màxim). Els cops i l'ordre
+dels torns es llegeixen amb `aprenentatge/cops.py`, que fan servir tant la validació com els
+agents.
+
+## Qui es mou primer
+
+```
+.venv\Scripts\python.exe -m aprenentatge.validar_ordre --max 6000
+```
+
+Per a cada torn de les repeticions en què els dos actius fan un moviment de la mateixa
+prioritat, mira si el supòsit de velocitat de l'estimador (la màxima, per als dos) encerta qui
+es mou primer. A les 6.000 partides de prova (24.431 torns) encerta el 87,7%, però només el
+72,9% quan les dues velocitats suposades es diferencien menys d'un 10%. Escriu
+`results/ordre/`. El que l'agent aprèn de la velocitat del rival es comprova al banc de proves,
+on l'agent sap la seva: quan ja ha vist el mateix Pokémon, encerta qui es mou primer el 85–92%
+de les vegades, quan el supòsit ho feia el 74–85%.
 
 ## Què farà el rival (model d'acció)
 
@@ -242,11 +304,14 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `agent/data/champions_dex.json` | Dades de Champions exportades del simulador (`tools/export_dex.js`) |
 | `agent/dex.py` | Dades de Champions i fórmula d'estadístiques (punts en lloc d'EV) |
 | `agent/estimator.py` | Estimador de dany sota informació parcial |
+| `agent/inferencia.py` | El que s'aprèn del rival durant el combat: dany (cops vistos) i velocitat (ordre dels torns) |
+| `agent/vista_previa.py` | Vista prèvia per trios (cobertura), opcional |
 | `agent/heuristic.py` | Agent: team preview, puntuació de moviments i canvis, formes, traça |
 | `agent/valor.py` | Agent que fa servir el model: segueix l'estat amb el lector i tria amb el simulador |
 | `agent/rival.py`, `agent/data/us_rival.json` | Què porta cada espècie (moviments, habilitats, megues), comptat a les repeticions |
 | `agent/tournament.py` | Torneig reproduïble amb IC del 95% (Wilson) |
 | `agent/banc.py` | Banc de proves: tots els parells d'equips del metajoc contra cada rival |
+| `agent/resum_banc.py` | Taula resum de diverses execucions del banc (`results/banc_19-12/resum.md`) |
 | `agent/play_vs_human.py` | Demo contra un humà amb decisions narrades |
 | `agent/demo.py`, `agent/pilot.py` | Combat narrat contra el bot de poke-env i prova mínima amb jugadors aleatoris |
 | `agent/test_estimator.py` | Proves de l'estimador |
@@ -266,6 +331,8 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `aprenentatge/us_rival.py` | Construeix la taula d'ús del rival |
 | `aprenentatge/equips_meta.py` | Equips del metajoc a partir de les repeticions (`teams/meta/`) |
 | `aprenentatge/validar_dany.py` | Dany previst per l'estimador contra el dany real de les repeticions |
+| `aprenentatge/cops.py` | Cops d'atac i ordre de cada torn a partir del protocol (validació i agents) |
+| `aprenentatge/validar_ordre.py` | Qui es mou primer a les repeticions: encert del supòsit de velocitat |
 | `aprenentatge/model_accio.py` | Model del que tria un jugador entre les seves opcions |
 | `aprenentatge/test_simulador.py` | Proves del simulador |
 | `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
@@ -312,14 +379,16 @@ git -C showdown checkout cbdc851
 
 - Els punts d'estadística del rival es suposen fixos: el supòsit suma 128, quan el màxim
   legal és 66; és el pitjor cas de cada estadística per separat, no un repartiment possible.
-  Les repeticions no els revelen mai. Les habilitats i els moviments sí que surten de la
-  taula d'ús, que sobrevalora les habilitats que s'anuncien soles.
-- El simulador mira un sol torn endavant i el rival s'hi estima amb el supòsit de punts de
-  sobre (el pitjor cas): l'agent veu el rival més fort del que és, i per això fer cas del
-  model a totes les decisions el fa massa prudent (canvia i fa Protect massa).
-- No es modelen el bloqueig dels objectes Choice del rival, Weakness Policy, Unaware ni
-  Slow Start. Choice Band, Choice Specs i Assault Vest del rival només es tenen en compte
-  si s'han revelat.
+  Les repeticions no els revelen mai. Tot i així, el dany previst no té biaix (ràtio mediana
+  0,99 amb 34.133 cops reals), i durant el combat l'agent corregeix el dany i la velocitat de
+  cada rival amb el que veu; el que no fa és deduir-ne els punts o l'objecte. Les habilitats i
+  els moviments surten de la taula d'ús, que sobrevalora les habilitats que s'anuncien soles.
+- El simulador mira un sol torn endavant (mirar-ne dos no millora). Fer cas del model a totes
+  les decisions fa l'agent massa prudent: per això segueix les regles de l'agent heurístic
+  llevat que el model hi vegi una opció 4 punts de Win% millor.
+- No es modelen el bloqueig dels objectes Choice del rival, Weakness Policy, Unaware ni els
+  terrenys (Psychic Terrain bloqueja la prioritat; Expanding Force, Grassy Glide). Choice
+  Band, Choice Specs i Assault Vest del rival només es tenen en compte si s'han revelat.
 - Els rivals de referència de poke-env decideixen amb les dades de moviments de gen9,
   no amb les de Champions.
 

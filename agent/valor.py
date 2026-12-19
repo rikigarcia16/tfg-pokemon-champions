@@ -44,13 +44,22 @@ class ValueAgent(HeuristicAgent):
     # (agent/rival.py). Fins al 18-12-2026 per defecte era True (un atac STAB suposat), i per
     # això el torneig del 17-12 no feia servir la taula per als moviments del rival.
     def __init__(self, *args, opponent: str = "nash", hypothetical_stab: bool | str = "usage",
-                 switch_penalty: float = 0.0, margin: float | None = None, **kwargs):
+                 switch_penalty: float = 0.0, margin: float | None = None, depth: int = 1,
+                 sim_self_drops: bool = True, sim_pivots: bool = True, **kwargs):
         super().__init__(*args, **kwargs)
+        # Per mesurar les correccions del simulador per separat (afecta tot el procés).
+        from aprenentatge import simulador
+        simulador.SIM_OPTIONS["self_drops"] = sim_self_drops not in (False, "0", "False")
+        simulador.SIM_OPTIONS["pivots"] = sim_pivots not in (False, "0", "False")
+        simulador.SIM_OPTIONS["classic"] = self.classic     # també el simulador, com el 18-12
         self.opponent, self.hypothetical_stab = opponent, hypothetical_stab
         self.switch_penalty = switch_penalty
         # Amb margin, l'agent fa el que diuen les regles (agent heurístic) i només en canvia
         # quan el model veu una opció que val almenys 'margin' punts de Win% més.
-        self.margin = margin if margin is not None else MARGIN
+        self.margin = float(margin) if margin is not None else MARGIN
+        # depth=2: les millors opcions (i la de les regles) es valoren mirant dos torns
+        # (simulador.option_values_deep); és unes 12 vegades més lent.
+        self.depth = depth
         self.overrides = 0
         self._trackers: dict[str, Tracker] = {}
         self.fallbacks = 0
@@ -83,6 +92,7 @@ class ValueAgent(HeuristicAgent):
             return None, None, None
         key = battle.player_role
         st = clone(tracker)
+        st.calibrador = self._calibrators.get(battle.battle_tag)     # el que s'ha après del rival
         side = st.sides[key]
         side.stats, side.reserve = {}, []
         by_id = {to_id(m.species): m for m in side.mons}
@@ -120,14 +130,14 @@ class ValueAgent(HeuristicAgent):
         return order
 
     def _choose_by_value(self, battle):
-        from aprenentatge.simulador import Action, option_values
+        from aprenentatge.simulador import Action, option_values, option_values_deep
 
         st, key, mons = self._state(battle)
         if st is None or battle.active_pokemon is None:
             return None
         mine, orders = [], []
         if not battle.force_switch:
-            mega = battle.can_mega_evolve
+            mega = self.may_mega(battle)
             for move in battle.available_moves:
                 mine.append(Action("move", move.id))
                 orders.append(self.create_order(move))
@@ -141,15 +151,6 @@ class ValueAgent(HeuristicAgent):
             return None
         if len(mine) == 1:
             return orders[0]
-        ev = option_values(st, key, self._model, mine=mine, forced=bool(battle.force_switch),
-                           opponent=self.opponent, hypothetical_stab=self.hypothetical_stab)
-        if ev is None:
-            return None
-        if self.switch_penalty and not battle.force_switch:
-            for i, a in enumerate(ev.actions):
-                if a.kind == "switch":
-                    ev.values[i] -= self.switch_penalty
-        best = ev.best()
         rule = None
         if self.margin > 0 and not battle.force_switch:
             cands, _ = self._candidates(battle)
@@ -157,6 +158,23 @@ class ValueAgent(HeuristicAgent):
                 msgs = [o.message for o in orders]
                 if cands[0].order.message in msgs:
                     rule = msgs.index(cands[0].order.message)
+        deep = self.depth >= 2 and not battle.force_switch
+        if deep:
+            ev = option_values_deep(st, key, self._model, mine=mine, opponent=self.opponent,
+                                    hypothetical_stab=self.hypothetical_stab,
+                                    extra_rows=[] if rule is None else [rule])
+        else:
+            ev = option_values(st, key, self._model, mine=mine, forced=bool(battle.force_switch),
+                               opponent=self.opponent, hypothetical_stab=self.hypothetical_stab)
+        if ev is None:
+            return None
+        if self.switch_penalty and not battle.force_switch:
+            for i, a in enumerate(ev.actions):
+                if a.kind == "switch":
+                    ev.values[i] -= self.switch_penalty
+        rows = getattr(ev, "deep_rows", None) if deep else None
+        best = max(rows, key=lambda i: ev.values[i]) if rows else ev.best()
+        if self.margin > 0 and not battle.force_switch:
             if rule is not None and ev.values[best] - ev.values[rule] < self.margin:
                 best = rule
             elif rule is not None and best != rule:

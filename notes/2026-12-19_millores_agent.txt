@@ -1,0 +1,287 @@
+19-12-2026 · Millores de l'agent: aprendre del rival, dos torns, vista prèvia, simulador i estimador
+
+OBJECTIU
+Millorar tot el que ja funciona i provar les millores de l'agent que quedaven pendents:
+deduir el que porta el rival durant el combat, mirar dos torns endavant i triar millor els 3
+Pokémon a la vista prèvia. Tot es mesura amb el banc de proves (agent/banc.py): els 90 parells
+d'equips del metajoc, i 2.700 combats (30 per parell) quan cal veure diferències de 2–3 punts.
+L'agent heurístic de referència és el del 18-12-2026 (no aprèn del rival i fa la vista prèvia
+d'abans), perquè els resultats es puguin comparar amb els d'ahir.
+
+
+1. CARACTERÍSTIQUES D'ENFRONTAMENT AL MODEL DE VICTÒRIA (resultat negatiu)
+---------------------------------------------------------------------------
+Idea: donar al model de probabilitat de guanyar el dany que es fan els dos actius (millor
+atac de cadascun amb l'estimador) i qui és més ràpid, a més de la vida i els Pokémon vius.
+Resultat a M-D (prova): AUC 0,786 (abans 0,787), ECE 0,038 (abans 0,040). No millora: el
+model ja ho dedueix prou de les espècies, la vida i les estadístiques. S'ha desfet el canvi i
+el model oficial continua sent el del 16-12-2026.
+
+
+2. APRENDRE DEL RIVAL DURANT EL COMBAT (agent/inferencia.py, aprenentatge/cops.py)
+-------------------------------------------------------------------------------
+Cada cop net que es veu (sense crític, ni Focus Sash, ni cops múltiples, ni KO) dona la ràtio
+r = log(dany real / dany previst). Per a cada Pokémon del rival es guarda la mitjana de r per
+separat per als atacs físics i els especials, i en surten dos multiplicadors:
+  - ofensiu: el dany que fa és més alt del previst (Choice Band, Life Orb, més punts a atac)
+  - defensiu: el dany que rep és més alt o més baix del previst (punts a defensa, Assault Vest)
+  multiplicador = exp(Σr / (n + n0)), amb n0 = 1 (encongit cap a 1 amb pocs cops), |r| ≤ 1,2.
+Si l'altre Pokémon del cop és propi (se'n saben les estadístiques), tot r va al del rival. A
+les repeticions no se sap cap dels dos, i a cada costat se li dona el que queda després del
+factor actual de l'altre.
+
+Validació (aprenentatge/validar_dany.py, 6.000 partides de prova; n0 triat amb 1.500 més;
+ja amb els moviments especials de la secció 5):
+
+  Cops                         Supòsit             Error mitjà  Dins ±10  Encert de KO  KO real no previst
+  sense pantalles              agent                   9,59       67%        90%            18%
+  (32.499)                     agent + inferència      8,34       73%        91%            16%
+  amb cops previs del mateix   agent                   8,48       71%        90%            14%
+  Pokémon (15.194)             agent + inferència      5,82       84%        93%            10%
+  amb pantalles (1.634)        agent                   6,73       78%        93%            20%
+                               agent + inferència      5,54       83%        94%            17%
+
+Quan ja s'han vist cops, l'error baixa un 31% (de 8,5 a 5,8 punts) i els KO reals que no
+s'esperaven passen del 14% al 10%.
+
+En joc, amb l'agent heurístic (2.700 combats per variant, rival sense aprendre):
+  aprenent:      77,1% contra el bot de poke-env, 50,6% contra l'agent heurístic
+  sense aprendre: 78,9%                          49,7%
+No hi ha diferència: les regles de l'agent heurístic són massa gruixudes per aprofitar un
+dany més precís (p. ex. "si em debilita abans, canvio" ja tenia marge).
+Amb l'agent amb el model (2.700 combats contra l'agent heurístic, en 9 processos):
+  aprenent:       1.518 / 2.700 = 56,2% (IC 54–58%)
+  sense aprendre: 1.517 / 2.700 = 56,2% (IC 54–58%)
+Tampoc no canvia res, tot i que s'ha comprovat que l'agent aprèn (les traces porten els
+factors apresos, p. ex. "Golisopod ofensiu físic ×1,27 amb 2 cops"). Les correccions solen ser
+del 10–30% i poques vegades canvien quina opció és la millor, i amb el marge de 4 punts
+l'agent encara segueix més sovint les regles.
+Dues conclusions útils: (1) amb 2.700 combats, l'agent amb el model guanya l'agent heurístic
+amb un 56,2% (IC 54–58%), cosa que confirma el 55,7% d'ahir amb 540; (2) l'aprenentatge
+es manté activat perquè fa el dany més precís per a les explicacions i no fa mal en joc.
+
+
+3. MIRAR DOS TORNS ENDAVANT (simulador.option_values_deep, agent.banc --profunditat 2)
+--------------------------------------------------------------------------------------
+Les caselles més rellevants de la matriu (les 3 millors opcions pròpies, més la de les regles,
+× les 3 respostes més probables del rival) es valoren amb el valor del torn següent (la millor
+opció en aquell estat contra el que s'espera del rival) en lloc del model directament. Només es
+comparen entre si les opcions valorades a dos torns.
+És unes 12 vegades més lent (1,4 s per decisió, abans 0,12 s): el banc es reparteix entre 9
+processos (agent.banc --processos).
+Resultat contra l'agent heurístic (540 combats): 52,6% (IC 48–57%), contra el 55,7% d'un torn.
+No millora. Mirar més lluny acumula l'error del model a cada pas, i el màxim del segon torn
+afavoreix les opcions que obren més possibilitats (p. ex. millores d'estadístiques), que el
+model sobrevalora. Es manté com a opció (depth=2), no per defecte.
+
+
+4. VISTA PRÈVIA PER TRIOS (agent/vista_previa.py; resultat negatiu)
+-------------------------------------------------------------------
+Abans: cada Pokémon es puntua per separat amb la mitjana de "dany que fa − dany que rep"
+contra els 6 del rival, es trien els 3 millors i comença el primer.
+Nou: es puntuen els 20 trios. Per a cada Pokémon del rival compta la millor resposta del trio
+(cobertura) i la mitjana del trio: Σ_j w_j (β · millor_j + (1 − β) · mitjana_j), amb w_j la
+probabilitat que el rival el porti. Comença el del trio amb millor enfrontament contra els que
+el rival sol posar primer. També es decideix qui megaevoluciona (si se'n porten dos amb pedra).
+L'enfrontament pot ser "dany" (com abans) o "duel" (qui guanya un u contra u comptant cops
+necessaris i velocitat).
+
+Nova taula a us_rival.json ("vista_previa", 203 espècies, partides d'entrenament): fracció
+d'equips en què es porta cada espècie i en què surt primer. Hi ha diferències clares: es porta
+del 22% (Gliscor) al 66% (Torkoal, Charizard) de les vegades, i surt primer del 5%
+(Corviknight) al 31% (Glimmora).
+
+Resultat (agent heurístic, 2.700 combats contra l'agent heurístic amb la vista prèvia d'abans):
+  duel, β = 0,5              47,7% (IC 46–50%)
+  dany, β = 0,5              46,7% (IC 45–49%)
+  duel, β = 1 (cobertura)    42,9% (IC 41–45%)
+  duel, β = 0 (mitjana)      48,9% (IC 47–51%)
+  duel, β = 0,5, sense taula 48,1% (IC 46–50%)
+Cap variant no millora la d'abans, i com més pesa la cobertura, pitjor. L'agent juga quedant-se
+i atacant, i li va millor portar els 3 Pokémon més forts per separat que un trio que es cobreix
+però que només funciona si canvia al moment just. La vista prèvia d'abans es manté per defecte
+(preview="18-12"); la nova queda com a opció.
+
+
+5. ESTIMADOR I SIMULADOR MÉS FIDELS
+-----------------------------------
+Revisant quins moviments es fan servir més a les repeticions, n'hi havia cinc que l'estimador
+calculava com un atac normal del seu tipus (gairebé el 4% dels atacs):
+  - Body Press: fa servir la Defensa (i les millores de Defensa) de qui ataca
+  - Foul Play: fa servir l'Atac del defensor
+  - Knock Off: ×1,5 si el defensor porta un objecte que es pot treure (no megapedres)
+  - Last Respects: 50 de potència + 50 per cada company debilitat
+  - Weather Ball: Foc, Aigua, Roca o Gel a 100 de potència segons el temps (Mega Sol, Foc)
+Validació amb els mateixos cops (abans = com un atac normal):
+
+  Moviment       Cops   Error abans  Error ara  Encert de KO abans → ara
+  Body Press      703      19,8         8,9       84% → 92%
+  Foul Play       316      14,6        12,7       86% → 89%
+  Knock Off       359       9,5         8,5       91% → 92%
+  Last Respects   335      31,6        11,8       59% → 86%
+  Weather Ball    172      35,1        12,8       61% → 90%
+
+Amb això l'error mitjà de tots els cops sense pantalles baixa de 10,2 a 9,6 punts, i els KO
+reals que no s'esperaven, del 21% al 18%. També millora el que s'aprèn del rival: abans un
+Body Press amb +2 de Defensa semblava "el rival pega el doble" i inflava el multiplicador.
+
+Al simulador d'un torn (aprenentatge/simulador.py) hi faltaven dues coses que es fan servir
+molt:
+  - Baixades pròpies dels atacs (Draco Meteor −2 At. Esp., Close Combat −1/−1, Make It Rain,
+    Overheat...): només s'aplicaven als moviments d'estat, no als atacs. Draco Meteor sol és
+    el 2,1% dels moviments de les repeticions.
+  - U-turn, Flip Turn, Volt Switch, Parting Shot... (3% dels moviments): el Pokémon es
+    quedava al camp. Ara, després del moviment, entra el del banc amb millor enfrontament
+    (dany que fa − dany que rep) contra l'actiu del rival.
+
+Revisió de les decisions (aprenentatge/qualitat.py, 3.500 partides, 58.974 decisions) amb el
+simulador corregit, comparada amb la del 17-12:
+  Mètrica (regressió, +100 de rànquing propi)   17-12            19-12
+  precisió comparant amb les alternatives       +0,43 ± 0,20     +0,49 ± 0,20
+  % de decisions que són la millor opció        +1,2 ± 0,4       +1,3 ± 0,4
+  ídem, només persones                          +1,7 ± 1,1       +1,6 ± 1,1
+  correlació de Spearman (tria la millor)       +0,095           +0,112
+La nota de les decisions segueix una mica millor el rànquing: el simulador s'acosta més al que
+fan els bons jugadors (p. ex. ja no veu Draco Meteor com un atac sense cost).
+Amb l'aprenentatge del rival (qualitat --aprendre: a cada torn, el dany i la velocitat apresos
+dels torns anteriors de la mateixa partida; results/qualitat_apren) surt el mateix: +1,2 ± 0,4
+de millor opció per cada 100 de rànquing (persones +1,7 ± 1,1) i Spearman +0,114. No canvia la
+nota perquè les correccions poques vegades canvien quina opció és la millor. La revisió per
+defecte continua sense aprendre (més simple d'explicar), i l'opció queda per a les explicacions.
+
+
+6. LA VELOCITAT DEL RIVAL (agent/inferencia.py, aprenentatge/cops.py, aprenentatge/validar_ordre.py)
+-----------------------------------------------------------------------------------------------
+L'estimador suposa que el rival té la velocitat màxima (32 punts i naturalesa favorable).
+Validació a les repeticions (6.000 partides de prova, els dos amb el supòsit):
+  24.431 torns en què els dos actius fan un moviment de la mateixa prioritat
+  encert de qui es mou primer: 87,7%; amb les velocitats suposades a menys d'un 10%, només
+  el 72,9% (i a més d'un 10%, el 93,6%)
+  els que més sovint van després del previst: Charizard-Mega-Y, Archaludon, Mimikyu,
+  Corviknight, Garchomp (sovint no porten tots els punts a la velocitat)
+
+Aprendre-ho durant el combat: quan els dos fan un moviment de la mateixa prioritat, el primer
+és el més ràpid (o empaten; amb Trick Room, al revés). L'agent sap la seva velocitat exacta, i
+cada torn així dona un mínim o un màxim de la del rival, descomptant el que se'n sap (millores,
+paràlisi, Tailwind, Choice Scarf revelat). No compten els torns amb Quick Claw, Quick Draw o
+Custap Berry, ni els moviments que una habilitat possible pot avançar o endarrerir (Prankster,
+Gale Wings, Triage, Stall, Mycelium Might), ni Grassy Glide, ni el torn que l'agent
+megaevoluciona (poke-env encara té les estadístiques d'abans).
+Velocitat que es fa servir: la més alta de les habituals que hi caben (32 punts + naturalesa,
+32, 0, 0 amb naturalesa desfavorable); si és més ràpid que el màxim, les mateixes amb Choice
+Scarf. Es guarda per forma (la mega té una altra base) i, si l'espècie pot tenir Chlorophyll,
+Swift Swim, Sand Rush o Slush Rush, per temps.
+
+Comprovació en directe (banc de proves, agent heurístic, 2.700 combats per rival): abans de
+cada torn d'aquests, qui havia d'anar primer segons el supòsit i segons el que ja s'havia après.
+  Rival                Torns    Supòsit  Après   Amb el Pokémon vist abans: torns  Supòsit  Après
+  agent heurístic      10.740   80,9%    86,4%                               4.961  73,7%    85,5%
+  bot de poke-env       9.509   86,5%    90,3%                               3.530  80,7%    91,0%
+  màxima potència      10.829   88,7%    91,8%                               4.476  84,9%    92,4%
+Quan ja s'ha vist el Pokémon, els errors de qui es mou primer gairebé es redueixen a la meitat.
+
+De pas: la velocitat ara té en compte Tailwind, Trick Room (que inverteix l'ordre) i les
+habilitats que la doblen amb el temps (Chlorophyll, Swift Swim, Sand Rush, Slush Rush; del
+rival, si és la més probable segons la taula d'ús). L'agent heurístic no en tenia en compte
+cap: decidia qui anava primer només amb les estadístiques i les millores.
+
+
+7. ATACS AMB PRIORITAT DEL RIVAL (agent/heuristic.py, threat_before)
+--------------------------------------------------------------------
+L'agent heurístic decidia "el rival em debilita abans" només si el rival era més ràpid. Ara
+compta el millor atac del rival que arriba abans que el moviment propi: els de més prioritat
+sempre (Sucker Punch, Extreme Speed, Aqua Jet, Bullet Punch, Ice Shard...), els de la mateixa
+si el rival és més ràpid. També els que el rival encara no ha fet servir però sol portar segons
+la taula d'ús (el 99% dels Kingambit porten Sucker Punch). Sucker Punch i Thunderclap no
+compten contra un moviment d'estat (fallen), ni Fake Out i First Impression (només el primer
+torn al camp).
+
+
+8. RIVAL DE REFERÈNCIA FIX (agent/banc.py, classic=True)
+-------------------------------------------------------
+El primer banc de l'agent amb el model corregit va donar un 52,9% contra l'agent heurístic,
+per sota del 56,2% d'abans. Però el rival de referència fa servir el mateix estimador, i amb
+les correccions de la secció 5 també havia canviat. Ara el rival de referència és exactament el
+del 18-12-2026: no aprèn, fa la vista prèvia d'abans i fa servir l'estimador d'abans
+(View.classic: sense els cinc moviments especials ni Tailwind, Trick Room i les habilitats de
+velocitat amb el temps). Tots els resultats d'avui contra AgentHeuristic s'han de llegir amb
+aquest rival, excepte el 52,9% (results/banc_19-12/valor_corregit_rival_nou_2700).
+
+
+9. L'AGENT AMB EL MODEL AMB TOTES LES CORRECCIONS, I SLOW START
+--------------------------------------------------------------
+Amb totes les correccions (seccions 5–7) i el rival de referència fix, l'agent amb el model
+guanyava menys que amb el codi del matí (2.700 combats per variant):
+  codi del matí (aprenent el dany)                         56,2%
+  + moviments especials, baixades pròpies, U-turn, velocitat 54,1%
+  + atacs amb prioritat (totes)                            54,4%
+  totes menys les baixades pròpies                          52,8%
+  totes menys U-turn                                        54,8%
+Ni les baixades pròpies ni U-turn no ho explicaven. Separant per equips, gairebé tota la
+diferència era d'un sol equip: amb meta02 (els sis Regi) l'agent amb el model passava del 42%
+al 22% (l'agent heurístic, del 42% al 32%); la resta d'equips quedaven dins del soroll.
+La causa: l'estimador no tenia en compte Slow Start, l'habilitat de Regigigas que li deixa
+l'Atac i la Velocitat a la meitat durant els 5 primers torns al camp (i torna a començar cada
+vegada que entra). Amb Knock Off ×1,5 (secció 5), Regigigas semblava encara més fort: la vista
+prèvia el triava gairebé sempre i deixava Registeel al banc (en 36 combats de prova, Registeel
+no va sortir mai; amb l'estimador d'abans, en un 13% de les vistes prèvies), i un cop al camp
+feia Knock Off amb la meitat de l'Atac que es pensava.
+Correcció (agent/estimator.py, aprenentatge/parser.py, aprenentatge/simulador.py): View té
+slow_start; al camp és actiu fins al |-end|...|Slow Start| de Showdown, i al banc i a la vista
+prèvia es compta com a actiu. Divideix per dos l'Atac (no Body Press, que fa servir la Defensa)
+i la Velocitat, com a showdown/data/abilities.ts. El lector de repeticions segueix l'efecte
+(|-start|...|ability: Slow Start|) sense afegir cap característica al model. 3 proves noves.
+Un detall que va costar de veure: a la vista prèvia, poke-env ja marca com a actiu el primer
+Pokémon de l'equip (Regigigas a meta02), i com que encara no té l'efecte, la primera versió de
+la correcció no el veia. Ara la vista prèvia el compta sempre (estimator.at_preview). Amb
+això, en 36 combats de prova amb meta02, la vista prèvia ja no tria mai Regigigas (porta
+Registeel o Regirock) i l'agent amb el model en guanya 19 (53%), quan abans en guanyava 9 (25%)
+i amb l'estimador d'abans, 15 (42%).
+És un bon exemple del que val un banc amb equips reals: amb els dos equips de prova no s'hauria
+vist mai.
+
+Resultat amb Slow Start (2.700 combats contra l'agent heurístic de referència; 1.080 contra
+cada un dels altres rivals):
+  Agent                       Aleatori  Màxima potència  Bot de poke-env  Agent heurístic
+  heurístic, versió final        –          94,2%             79,0%           51,9%
+  amb el model, versió final   94,9%        92,6%             79,8%           58,3% (IC 56–60%)
+  amb el model, 18-12          97,0%        90,2%             81,3%           55,7% (540 combats)
+L'agent amb el model guanya ara el 58,3% contra l'agent heurístic del 18-12. Amb el codi
+d'abans de les correccions hi ha tres execucions (56,2%, 56,2% i el control de sota, 55,3%):
+juntes, 55,9% en 8.100 combats. La millora és de +2,4 ± 2,2 punts (p = 0,03), al límit, però
+consistent amb el que es veu per equips: amb meta02 passa del 42% al 58%, i la resta d'equips
+queden dins del soroll. Contra els altres rivals queda igual
+(les diferències són dins del soroll). Canvia el 18,9% de les decisions de les regles (5.190 de
+27.469) i no ha hagut de fer servir mai les regles perquè el simulador fallés.
+Control: el mateix codi configurat com el del 18-12 (classic=1, sense velocitat apresa, ni
+baixades pròpies ni U-turn) dona el 55,3% (IC 53–57%), igual que el 56,2% del matí. Per tant,
+el rival de referència és el mateix i els 2,1 punts són de les correccions.
+L'agent heurístic amb totes les correccions fa el 51,9% contra el del 18-12 (IC 50–54%), i amb
+meta02, el 45% (el 18-12, el 42%).
+La revisió de les decisions (secció 5) es va fer abans d'afegir Slow Start. Regigigas és actiu
+en el 0,2% dels torns de validació i prova, i no hi canvia res.
+
+
+10. CONFIGURACIÓ PER DEFECTE I CONCLUSIONS
+------------------------------------------
+Per defecte (agent heurístic i agent amb el model):
+  - aprèn el dany i la velocitat del rival durant el combat (learn, learn_speed)
+  - estimador amb els moviments especials, Slow Start, Tailwind, Trick Room i les habilitats de
+    velocitat amb el temps; atacs amb prioritat del rival a les regles
+  - simulador amb baixades pròpies i U-turn
+  - agent amb el model: un torn, equilibri de Nash (+25% a l'atzar), marge 4
+  - vista prèvia del 18-12 (preview="18-12")
+Com a opcions, no per defecte: dos torns (depth=2), vista prèvia per trios (preview=cobertura),
+model d'acció com a rival esperat (--rival-esperat model).
+Rival de referència del banc: l'agent heurístic del 18-12 (classic=True, learn=False).
+
+Conclusions:
+  1. Les correccions que fan l'estimador més fidel a Showdown milloren l'agent amb el model
+     (+2,4 punts, p = 0,03), però una mancança (Slow Start) en pot amagar l'efecte: el banc amb
+     equips reals i el desglossament per equips són el que ho va fer veure.
+  2. Aprendre el dany i la velocitat del rival fa les prediccions molt més precises (error del
+     dany −31%, errors de qui es mou primer gairebé a la meitat), però no canvia el resultat:
+     les correccions poques vegades canvien quina opció és la millor.
+  3. Mirar dos torns i la vista prèvia per trios no milloren; queden com a opcions.
+  4. El rival de referència s'ha de congelar: si comparteix codi amb l'agent, una correcció el
+     canvia també a ell (secció 8).

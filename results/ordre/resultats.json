@@ -1,0 +1,87 @@
+{
+  "partides": 6000,
+  "grups": {
+    "tots": {
+      "torns": 24431,
+      "encert": 0.8772
+    },
+    "el supòsit dona empat": {
+      "torns": 1105,
+      "encert": 0.5
+    },
+    "velocitats suposades a menys d'un 10%": {
+      "torns": 4613,
+      "encert": 0.7286
+    },
+    "velocitats suposades a més d'un 10%": {
+      "torns": 18713,
+      "encert": 0.9361
+    },
+    "amb Trick Room": {
+      "torns": 325,
+      "encert": 0.9415
+    }
+  },
+  "mes_lents_del_suposit": [
+    [
+      "Charizard-Mega-Y",
+      196
+    ],
+    [
+      "Archaludon",
+      175
+    ],
+    [
+      "Mimikyu-Busted",
+      146
+    ],
+    [
+      "Corviknight",
+      120
+    ],
+    [
+      "Garchomp",
+      119
+    ],
+    [
+      "Metagross-Mega",
+      118
+    ],
+    [
+      "Rotom-Wash",
+      101
+    ],
+    [
+      "Dragonite-Mega",
+      71
+    ],
+    [
+      "Salamence-Mega",
+      63
+    ],
+    [
+      "Starmie-Mega",
+      58
+    ],
+    [
+      "Floette-Mega",
+      50
+    ],
+    [
+      "Staraptor-Mega",
+      42
+    ],
+    [
+      "Lucario-Mega-Z",
+      40
+    ],
+    [
+      "Umbreon",
+      40
+    ],
+    [
+      "Primarina",
+      38
+    ]
+  ]
+}

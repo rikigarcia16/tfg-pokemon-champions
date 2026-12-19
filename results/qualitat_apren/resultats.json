@@ -1,0 +1,388 @@
+{
+  "generat": "2026-12-19 15:03",
+  "partides": 3500,
+  "decisions": 58974,
+  "partides_amb_error": 0,
+  "jugadors_partida": 6715,
+  "opcions_mitjanes": 3.67,
+  "fraccio_millor_opcio": 0.6118,
+  "perdua_mitjana": 2.684,
+  "spearman": {
+    "tots": {
+      "precisio": {
+        "rho": 0.068,
+        "p": 3.4532755681316245e-08,
+        "n": 6578
+      },
+      "perdua_mitjana": {
+        "rho": -0.0708,
+        "p": 9.137200442009819e-09,
+        "n": 6578
+      },
+      "encerts": {
+        "rho": 0.1139,
+        "p": 1.9661754750883983e-20,
+        "n": 6578
+      }
+    },
+    "guanyadors": {
+      "precisio": {
+        "rho": 0.0483,
+        "p": 0.005243103251782687,
+        "n": 3343
+      },
+      "perdua_mitjana": {
+        "rho": -0.0491,
+        "p": 0.004552456533047501,
+        "n": 3343
+      },
+      "encerts": {
+        "rho": 0.068,
+        "p": 8.402881585715321e-05,
+        "n": 3343
+      }
+    },
+    "perdedors": {
+      "precisio": {
+        "rho": 0.0756,
+        "p": 1.6953766944716945e-05,
+        "n": 3235
+      },
+      "perdua_mitjana": {
+        "rho": -0.0791,
+        "p": 6.7194937068310795e-06,
+        "n": 3235
+      },
+      "encerts": {
+        "rho": 0.1272,
+        "p": 3.860119083752594e-13,
+        "n": 3235
+      }
+    },
+    "persones": {
+      "precisio": {
+        "rho": 0.0428,
+        "p": 0.11078280799509613,
+        "n": 1389
+      },
+      "perdua_mitjana": {
+        "rho": -0.0467,
+        "p": 0.081708813867134,
+        "n": 1389
+      },
+      "encerts": {
+        "rho": 0.1105,
+        "p": 3.64845860180233e-05,
+        "n": 1389
+      }
+    }
+  },
+  "regressio": {
+    "tots_precisio": {
+      "n": 6578,
+      "per_100_rating_propi": [
+        0.398,
+        0.203
+      ],
+      "per_100_rating_rival": [
+        0.436,
+        0.202
+      ],
+      "guanyar": [
+        0.89,
+        0.469
+      ]
+    },
+    "tots_encerts": {
+      "n": 6578,
+      "per_100_rating_propi": [
+        0.012,
+        0.004
+      ],
+      "per_100_rating_rival": [
+        0.011,
+        0.004
+      ],
+      "guanyar": [
+        0.054,
+        0.01
+      ]
+    },
+    "tots_perdua_mitjana": {
+      "n": 6578,
+      "per_100_rating_propi": [
+        -0.109,
+        0.052
+      ],
+      "per_100_rating_rival": [
+        -0.116,
+        0.051
+      ],
+      "guanyar": [
+        -0.26,
+        0.12
+      ]
+    },
+    "persones_precisio": {
+      "n": 1389,
+      "per_100_rating_propi": [
+        0.222,
+        0.58
+      ],
+      "per_100_rating_rival": [
+        0.171,
+        0.566
+      ],
+      "guanyar": [
+        0.945,
+        1.183
+      ]
+    },
+    "persones_encerts": {
+      "n": 1389,
+      "per_100_rating_propi": [
+        0.017,
+        0.011
+      ],
+      "per_100_rating_rival": [
+        -0.002,
+        0.011
+      ],
+      "guanyar": [
+        0.073,
+        0.022
+      ]
+    },
+    "persones_perdua_mitjana": {
+      "n": 1389,
+      "per_100_rating_propi": [
+        -0.061,
+        0.153
+      ],
+      "per_100_rating_rival": [
+        -0.051,
+        0.15
+      ],
+      "guanyar": [
+        -0.302,
+        0.313
+      ]
+    }
+  },
+  "per_franja": [
+    {
+      "franja": "<1100",
+      "n": 920,
+      "precisio": 89.132,
+      "perdua": 2.711,
+      "encerts": 0.595,
+      "guanya": 0.395
+    },
+    {
+      "franja": "1100-1199",
+      "n": 1429,
+      "precisio": 89.674,
+      "perdua": 2.534,
+      "encerts": 0.63,
+      "guanya": 0.44
+    },
+    {
+      "franja": "1200-1299",
+      "n": 1712,
+      "precisio": 90.625,
+      "perdua": 2.292,
+      "encerts": 0.656,
+      "guanya": 0.525
+    },
+    {
+      "franja": "1300-1399",
+      "n": 1907,
+      "precisio": 91.261,
+      "perdua": 2.128,
+      "encerts": 0.668,
+      "guanya": 0.567
+    },
+    {
+      "franja": "≥1400",
+      "n": 610,
+      "precisio": 90.895,
+      "perdua": 2.198,
+      "encerts": 0.661,
+      "guanya": 0.608
+    }
+  ],
+  "per_franja_i_resultat": {
+    "encerts": [
+      {
+        "franja": "<1100",
+        "guanya": false,
+        "n": 557,
+        "mitjana": 0.5573,
+        "error_tipic": 0.0092
+      },
+      {
+        "franja": "<1100",
+        "guanya": true,
+        "n": 363,
+        "mitjana": 0.653,
+        "error_tipic": 0.0106
+      },
+      {
+        "franja": "1100-1199",
+        "guanya": false,
+        "n": 800,
+        "mitjana": 0.618,
+        "error_tipic": 0.0067
+      },
+      {
+        "franja": "1100-1199",
+        "guanya": true,
+        "n": 629,
+        "mitjana": 0.6458,
+        "error_tipic": 0.0075
+      },
+      {
+        "franja": "1200-1299",
+        "guanya": false,
+        "n": 814,
+        "mitjana": 0.6325,
+        "error_tipic": 0.0067
+      },
+      {
+        "franja": "1200-1299",
+        "guanya": true,
+        "n": 898,
+        "mitjana": 0.6774,
+        "error_tipic": 0.0062
+      },
+      {
+        "franja": "1300-1399",
+        "guanya": false,
+        "n": 825,
+        "mitjana": 0.638,
+        "error_tipic": 0.0068
+      },
+      {
+        "franja": "1300-1399",
+        "guanya": true,
+        "n": 1082,
+        "mitjana": 0.6901,
+        "error_tipic": 0.0057
+      },
+      {
+        "franja": "≥1400",
+        "guanya": false,
+        "n": 239,
+        "mitjana": 0.6427,
+        "error_tipic": 0.0128
+      },
+      {
+        "franja": "≥1400",
+        "guanya": true,
+        "n": 371,
+        "mitjana": 0.672,
+        "error_tipic": 0.0091
+      }
+    ],
+    "precisio": [
+      {
+        "franja": "<1100",
+        "guanya": false,
+        "n": 557,
+        "mitjana": 88.55,
+        "error_tipic": 0.4411
+      },
+      {
+        "franja": "<1100",
+        "guanya": true,
+        "n": 363,
+        "mitjana": 90.0262,
+        "error_tipic": 0.569
+      },
+      {
+        "franja": "1100-1199",
+        "guanya": false,
+        "n": 800,
+        "mitjana": 89.7934,
+        "error_tipic": 0.3408
+      },
+      {
+        "franja": "1100-1199",
+        "guanya": true,
+        "n": 629,
+        "mitjana": 89.5224,
+        "error_tipic": 0.3917
+      },
+      {
+        "franja": "1200-1299",
+        "guanya": false,
+        "n": 814,
+        "mitjana": 90.1044,
+        "error_tipic": 0.3414
+      },
+      {
+        "franja": "1200-1299",
+        "guanya": true,
+        "n": 898,
+        "mitjana": 91.0967,
+        "error_tipic": 0.2938
+      },
+      {
+        "franja": "1300-1399",
+        "guanya": false,
+        "n": 825,
+        "mitjana": 90.8159,
+        "error_tipic": 0.3195
+      },
+      {
+        "franja": "1300-1399",
+        "guanya": true,
+        "n": 1082,
+        "mitjana": 91.6003,
+        "error_tipic": 0.2673
+      },
+      {
+        "franja": "≥1400",
+        "guanya": false,
+        "n": 239,
+        "mitjana": 90.5782,
+        "error_tipic": 0.6233
+      },
+      {
+        "franja": "≥1400",
+        "guanya": true,
+        "n": 371,
+        "mitjana": 91.0985,
+        "error_tipic": 0.4168
+      }
+    ]
+  },
+  "guanyador_vs_perdedor": [
+    {
+      "guanya": false,
+      "precisio": 89.901,
+      "perdua_mitjana": 2.495,
+      "encerts": 0.617
+    },
+    {
+      "guanya": true,
+      "precisio": 90.8,
+      "perdua_mitjana": 2.233,
+      "encerts": 0.671
+    }
+  ],
+  "bot_vs_persona": [
+    {
+      "bot": false,
+      "precisio": 87.819,
+      "perdua_mitjana": 3.043,
+      "encerts": 0.577
+    },
+    {
+      "bot": true,
+      "precisio": 91.06,
+      "perdua_mitjana": 2.174,
+      "encerts": 0.663
+    }
+  ]
+}

@@ -19,10 +19,22 @@ MIN_MEGA_P = 0.5         # a partir d'aquí se suposa que porta la megapedra
 
 
 @lru_cache(maxsize=1)
-def _table() -> dict:
+def _full() -> dict:
     if not TABLE.exists():
         return {}
-    return json.loads(TABLE.read_text(encoding="utf-8")).get("especies", {})
+    return json.loads(TABLE.read_text(encoding="utf-8"))
+
+
+def _table() -> dict:
+    return _full().get("especies", {})
+
+
+def preview_rates(species: str) -> tuple[float, float]:
+    """(fracció d'equips en què es porta, fracció en què surt primer) de l'espècie a la vista
+    prèvia. Sense dades: 1/2 i 1/6 (tria a l'atzar de 3 de 6)."""
+    t = _full().get("vista_previa", {})
+    e = t.get(dex.to_id(species)) or t.get(dex.to_id(species.split("-")[0]))
+    return (e["portat"], e["primer"]) if e else (0.5, 1 / 6)
 
 
 def usage(species: str) -> dict | None:

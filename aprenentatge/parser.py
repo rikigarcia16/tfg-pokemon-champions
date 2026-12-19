@@ -501,7 +501,7 @@ class Battle:
             return
         side, _ = self._side_mon(a[0])
         eff = _effect_id(a[1])
-        if eff in VOLATILES:
+        if eff in VOLATILES or eff == "slowstart":   # Slow Start no és una característica del model
             side.volatiles.add(eff)
         self._note_ability_item(a[0], a)
 
@@ -583,11 +583,13 @@ class Battle:
         p1.conditions, p2.conditions = p2.conditions, p1.conditions
 
 
-def parse_log(log: str, on_turn=None) -> Battle:
+def parse_log(log: str, on_turn=None, line_hook=None) -> Battle:
     """Llegeix un log sencer i retorna l'objecte Battle amb les files per torn.
 
     on_turn(battle), si es dona, es crida a l'inici de cada torn amb l'estat complet
-    (serveix per simular des de cada torn: aprenentatge/qualitat.py)."""
+    (serveix per simular des de cada torn: aprenentatge/qualitat.py).
+    line_hook(battle, línia), si es dona, es crida amb cada línia ABANS d'aplicar-la a l'estat
+    (serveix per seguir els cops: aprenentatge/cops.py)."""
     b = Battle()
     b.on_turn = on_turn
     for line in log.split("\n"):
@@ -596,6 +598,8 @@ def parse_log(log: str, on_turn=None) -> Battle:
                 b.start_time = int(line[4:])
             except ValueError:
                 pass
+        if line_hook is not None:
+            line_hook(b, line)
         b.feed(line)
     if not b.started:
         b.ending = "not_started"          # s'acaba a la vista prèvia: no hi ha cap torn

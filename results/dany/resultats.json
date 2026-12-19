@@ -1,101 +1,310 @@
 {
   "partides": 6000,
-  "cops": 52434,
-  "sense_pantalla": {
-    "pred_agent": {
-      "cops": 32282,
-      "error_absolut_mitja": 10.25,
-      "biaix_mitja": 1.28,
-      "rati_mediana": 1.004,
-      "dins_10_punts": 0.657,
-      "ko_cops": 50395,
-      "ko_encert": 0.891,
-      "ko_previst_i_no": 0.108,
-      "ko_real_no_previst": 0.207
-    },
-    "pred_tipic": {
-      "cops": 32282,
-      "error_absolut_mitja": 12.35,
-      "biaix_mitja": -5.28,
-      "rati_mediana": 0.866,
-      "dins_10_punts": 0.581,
-      "ko_cops": 50395,
-      "ko_encert": 0.883,
-      "ko_previst_i_no": 0.182,
-      "ko_real_no_previst": 0.133
-    }
+  "cops": 52681,
+  "partides_ajust": 1500,
+  "ajust_n0_error_absolut": {
+    "0.5": 6.29,
+    "1": 5.77,
+    "2": 5.96,
+    "4": 6.56
   },
-  "amb_pantalla": {
-    "pred_agent": {
-      "cops": 1558,
-      "error_absolut_mitja": 7.35,
-      "biaix_mitja": 0.38,
-      "rati_mediana": 0.986,
-      "dins_10_punts": 0.762,
-      "ko_cops": 2010,
-      "ko_encert": 0.923,
-      "ko_previst_i_no": 0.14,
-      "ko_real_no_previst": 0.209
-    },
-    "pred_tipic": {
-      "cops": 1558,
-      "error_absolut_mitja": 9.27,
-      "biaix_mitja": -4.75,
-      "rati_mediana": 0.842,
-      "dins_10_punts": 0.691,
-      "ko_cops": 2010,
-      "ko_encert": 0.906,
-      "ko_previst_i_no": 0.243,
-      "ko_real_no_previst": 0.131
-    }
-  },
-  "per_categoria": {
-    "Physical": {
+  "n0": 1.0,
+  "grups": {
+    "sense pantalles": {
       "pred_agent": {
-        "cops": 17115,
-        "error_absolut_mitja": 11.14,
-        "biaix_mitja": 2.27,
-        "rati_mediana": 1.022,
-        "dins_10_punts": 0.618,
-        "ko_cops": 26935,
-        "ko_encert": 0.876,
-        "ko_previst_i_no": 0.107,
-        "ko_real_no_previst": 0.251
+        "cops": 32499,
+        "error_absolut_mitja": 9.59,
+        "biaix_mitja": 0.43,
+        "rati_mediana": 0.993,
+        "dins_10_punts": 0.674,
+        "ko_cops": 50565,
+        "ko_encert": 0.898,
+        "ko_previst_i_no": 0.109,
+        "ko_real_no_previst": 0.185
       },
       "pred_tipic": {
-        "cops": 17115,
-        "error_absolut_mitja": 12.64,
-        "biaix_mitja": -3.71,
-        "rati_mediana": 0.886,
-        "dins_10_punts": 0.566,
-        "ko_cops": 26935,
-        "ko_encert": 0.877,
-        "ko_previst_i_no": 0.168,
-        "ko_real_no_previst": 0.171
+        "cops": 32499,
+        "error_absolut_mitja": 11.8,
+        "biaix_mitja": -6.17,
+        "rati_mediana": 0.858,
+        "dins_10_punts": 0.596,
+        "ko_cops": 50565,
+        "ko_encert": 0.891,
+        "ko_previst_i_no": 0.182,
+        "ko_real_no_previst": 0.107
+      },
+      "pred_inf": {
+        "cops": 32499,
+        "error_absolut_mitja": 8.34,
+        "biaix_mitja": 1.0,
+        "rati_mediana": 1.005,
+        "dins_10_punts": 0.734,
+        "ko_cops": 50565,
+        "ko_encert": 0.914,
+        "ko_previst_i_no": 0.088,
+        "ko_real_no_previst": 0.161
       }
     },
-    "Special": {
+    "amb pantalles": {
       "pred_agent": {
-        "cops": 15167,
-        "error_absolut_mitja": 9.25,
-        "biaix_mitja": 0.15,
-        "rati_mediana": 0.989,
-        "dins_10_punts": 0.702,
-        "ko_cops": 23460,
-        "ko_encert": 0.908,
-        "ko_previst_i_no": 0.11,
-        "ko_real_no_previst": 0.156
+        "cops": 1634,
+        "error_absolut_mitja": 6.73,
+        "biaix_mitja": -0.01,
+        "rati_mediana": 0.975,
+        "dins_10_punts": 0.777,
+        "ko_cops": 2088,
+        "ko_encert": 0.928,
+        "ko_previst_i_no": 0.138,
+        "ko_real_no_previst": 0.198
       },
       "pred_tipic": {
-        "cops": 15167,
-        "error_absolut_mitja": 12.02,
-        "biaix_mitja": -7.05,
-        "rati_mediana": 0.853,
-        "dins_10_punts": 0.598,
-        "ko_cops": 23460,
-        "ko_encert": 0.889,
-        "ko_previst_i_no": 0.197,
-        "ko_real_no_previst": 0.089
+        "cops": 1634,
+        "error_absolut_mitja": 8.63,
+        "biaix_mitja": -5.14,
+        "rati_mediana": 0.835,
+        "dins_10_punts": 0.701,
+        "ko_cops": 2088,
+        "ko_encert": 0.913,
+        "ko_previst_i_no": 0.24,
+        "ko_real_no_previst": 0.117
+      },
+      "pred_inf": {
+        "cops": 1634,
+        "error_absolut_mitja": 5.54,
+        "biaix_mitja": 0.6,
+        "rati_mediana": 0.999,
+        "dins_10_punts": 0.826,
+        "ko_cops": 2088,
+        "ko_encert": 0.943,
+        "ko_previst_i_no": 0.099,
+        "ko_real_no_previst": 0.17
+      }
+    },
+    "sense pantalles, amb cops previs": {
+      "pred_agent": {
+        "cops": 15194,
+        "error_absolut_mitja": 8.48,
+        "biaix_mitja": -1.54,
+        "rati_mediana": 0.946,
+        "dins_10_punts": 0.713,
+        "ko_cops": 25230,
+        "ko_encert": 0.903,
+        "ko_previst_i_no": 0.108,
+        "ko_real_no_previst": 0.139
+      },
+      "pred_tipic": {
+        "cops": 15194,
+        "error_absolut_mitja": 11.25,
+        "biaix_mitja": -7.33,
+        "rati_mediana": 0.821,
+        "dins_10_punts": 0.604,
+        "ko_cops": 25230,
+        "ko_encert": 0.89,
+        "ko_previst_i_no": 0.177,
+        "ko_real_no_previst": 0.078
+      },
+      "pred_inf": {
+        "cops": 15194,
+        "error_absolut_mitja": 5.82,
+        "biaix_mitja": -0.31,
+        "rati_mediana": 0.992,
+        "dins_10_punts": 0.841,
+        "ko_cops": 25230,
+        "ko_encert": 0.934,
+        "ko_previst_i_no": 0.072,
+        "ko_real_no_previst": 0.096
+      }
+    },
+    "físics": {
+      "pred_agent": {
+        "cops": 17173,
+        "error_absolut_mitja": 10.17,
+        "biaix_mitja": 1.13,
+        "rati_mediana": 1.005,
+        "dins_10_punts": 0.645,
+        "ko_cops": 26943,
+        "ko_encert": 0.887,
+        "ko_previst_i_no": 0.106,
+        "ko_real_no_previst": 0.22
+      },
+      "pred_tipic": {
+        "cops": 17173,
+        "error_absolut_mitja": 11.78,
+        "biaix_mitja": -4.88,
+        "rati_mediana": 0.873,
+        "dins_10_punts": 0.591,
+        "ko_cops": 26943,
+        "ko_encert": 0.888,
+        "ko_previst_i_no": 0.165,
+        "ko_real_no_previst": 0.138
+      },
+      "pred_inf": {
+        "cops": 17173,
+        "error_absolut_mitja": 8.89,
+        "biaix_mitja": 1.46,
+        "rati_mediana": 1.011,
+        "dins_10_punts": 0.704,
+        "ko_cops": 26943,
+        "ko_encert": 0.903,
+        "ko_previst_i_no": 0.089,
+        "ko_real_no_previst": 0.189
+      }
+    },
+    "especials": {
+      "pred_agent": {
+        "cops": 15326,
+        "error_absolut_mitja": 8.94,
+        "biaix_mitja": -0.37,
+        "rati_mediana": 0.984,
+        "dins_10_punts": 0.707,
+        "ko_cops": 23622,
+        "ko_encert": 0.911,
+        "ko_previst_i_no": 0.113,
+        "ko_real_no_previst": 0.143
+      },
+      "pred_tipic": {
+        "cops": 15326,
+        "error_absolut_mitja": 11.82,
+        "biaix_mitja": -7.62,
+        "rati_mediana": 0.849,
+        "dins_10_punts": 0.601,
+        "ko_cops": 23622,
+        "ko_encert": 0.894,
+        "ko_previst_i_no": 0.2,
+        "ko_real_no_previst": 0.07
+      },
+      "pred_inf": {
+        "cops": 15326,
+        "error_absolut_mitja": 7.73,
+        "biaix_mitja": 0.48,
+        "rati_mediana": 1.001,
+        "dins_10_punts": 0.768,
+        "ko_cops": 23622,
+        "ko_encert": 0.926,
+        "ko_previst_i_no": 0.087,
+        "ko_real_no_previst": 0.127
+      }
+    }
+  },
+  "moviments_especials": {
+    "bodypress": {
+      "abans": {
+        "cops": 703,
+        "error_absolut_mitja": 19.84,
+        "biaix_mitja": 17.85,
+        "rati_mediana": 1.969,
+        "dins_10_punts": 0.378,
+        "ko_cops": 975,
+        "ko_encert": 0.84,
+        "ko_previst_i_no": 0.04,
+        "ko_real_no_previst": 0.555
+      },
+      "ara": {
+        "cops": 703,
+        "error_absolut_mitja": 8.89,
+        "biaix_mitja": 4.12,
+        "rati_mediana": 1.15,
+        "dins_10_punts": 0.706,
+        "ko_cops": 975,
+        "ko_encert": 0.92,
+        "ko_previst_i_no": 0.082,
+        "ko_real_no_previst": 0.217
+      }
+    },
+    "foulplay": {
+      "abans": {
+        "cops": 316,
+        "error_absolut_mitja": 14.58,
+        "biaix_mitja": -5.48,
+        "rati_mediana": 0.819,
+        "dins_10_punts": 0.563,
+        "ko_cops": 388,
+        "ko_encert": 0.863,
+        "ko_previst_i_no": 0.383,
+        "ko_real_no_previst": 0.306
+      },
+      "ara": {
+        "cops": 316,
+        "error_absolut_mitja": 12.68,
+        "biaix_mitja": -9.54,
+        "rati_mediana": 0.721,
+        "dins_10_punts": 0.475,
+        "ko_cops": 388,
+        "ko_encert": 0.894,
+        "ko_previst_i_no": 0.337,
+        "ko_real_no_previst": 0.125
+      }
+    },
+    "knockoff": {
+      "abans": {
+        "cops": 359,
+        "error_absolut_mitja": 9.47,
+        "biaix_mitja": 5.2,
+        "rati_mediana": 1.146,
+        "dins_10_punts": 0.674,
+        "ko_cops": 479,
+        "ko_encert": 0.908,
+        "ko_previst_i_no": 0.077,
+        "ko_real_no_previst": 0.306
+      },
+      "ara": {
+        "cops": 359,
+        "error_absolut_mitja": 8.52,
+        "biaix_mitja": -2.34,
+        "rati_mediana": 0.899,
+        "dins_10_punts": 0.721,
+        "ko_cops": 479,
+        "ko_encert": 0.923,
+        "ko_previst_i_no": 0.144,
+        "ko_real_no_previst": 0.165
+      }
+    },
+    "lastrespects": {
+      "abans": {
+        "cops": 335,
+        "error_absolut_mitja": 31.62,
+        "biaix_mitja": 31.59,
+        "rati_mediana": 2.601,
+        "dins_10_punts": 0.185,
+        "ko_cops": 773,
+        "ko_encert": 0.586,
+        "ko_previst_i_no": 0.0,
+        "ko_real_no_previst": 0.731
+      },
+      "ara": {
+        "cops": 335,
+        "error_absolut_mitja": 11.82,
+        "biaix_mitja": 9.92,
+        "rati_mediana": 1.198,
+        "dins_10_punts": 0.531,
+        "ko_cops": 773,
+        "ko_encert": 0.865,
+        "ko_previst_i_no": 0.02,
+        "ko_real_no_previst": 0.221
+      }
+    },
+    "weatherball": {
+      "abans": {
+        "cops": 172,
+        "error_absolut_mitja": 35.14,
+        "biaix_mitja": 34.91,
+        "rati_mediana": 3.568,
+        "dins_10_punts": 0.18,
+        "ko_cops": 334,
+        "ko_encert": 0.608,
+        "ko_previst_i_no": 0.0,
+        "ko_real_no_previst": 0.809
+      },
+      "ara": {
+        "cops": 172,
+        "error_absolut_mitja": 12.82,
+        "biaix_mitja": -5.28,
+        "rati_mediana": 0.941,
+        "dins_10_punts": 0.622,
+        "ko_cops": 334,
+        "ko_encert": 0.901,
+        "ko_previst_i_no": 0.114,
+        "ko_real_no_previst": 0.086
       }
     }
   }

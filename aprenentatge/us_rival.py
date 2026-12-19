@@ -19,6 +19,10 @@ Què es pot saber i què no, a partir de les repeticions:
     informació: no es fa servir per decidir.
   - Punts d'estadística: no es veuen mai. El supòsit de punts continua sent el de
     agent/estimator.py (SP_ASSUMED).
+  - Vista prèvia (secció "vista_previa"): de cada espècie, la fracció d'equips en què es porta
+    (entre els 3 de 6) i en què surt primer. Es compta amb l'ordre en què surten els Pokémon
+    (el primer és sempre el que comença, també amb la Il·lusió del Zoroark); per a "portat"
+    només compten els costats amb els 3 Pokémon vistos. Suavitzat cap a 1/2 i 1/6.
 """
 
 from __future__ import annotations
@@ -33,10 +37,13 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 SETS = ROOT / "aprenentatge" / "dades" / "dataset" / "conjunts.parquet"
+GAMES = ROOT / "aprenentatge" / "dades" / "dataset" / "partides.parquet"
 OUT = ROOT / "agent" / "data" / "us_rival.json"
 MIN_SETS = 20            # espècies amb menys conjunts revelats no entren a la taula
 PSEUDO_ABILITY = 10      # observacions fictícies repartides entre les habilitats possibles
 TOP_MOVES = 16
+PSEUDO_PREVIEW = 20      # equips fictícios de la vista prèvia (cap a 1/2 portat, 1/6 primer)
+MIN_TEAMS = 50
 
 
 def build(sets: pd.DataFrame) -> dict:
@@ -72,6 +79,36 @@ def build(sets: pd.DataFrame) -> dict:
     return table
 
 
+def preview_stats(games: pd.DataFrame) -> dict:
+    """Quantes vegades es porta i es posa primer cada espècie, per a cada equip on surt."""
+    from agent import dex
+
+    team, brought, first, seen = Counter(), Counter(), Counter(), Counter()
+    for k in ("p1", "p2"):
+        for eq, po in zip(games[f"equip_{k}"], games[f"portats_{k}"].fillna("")):
+            six = [s for s in eq.split("/") if s]
+            br = [s for s in po.split("/") if s]
+            if not br or len(six) != 6:
+                continue
+            first[br[0]] += 1
+            for s in six:
+                seen[s] += 1
+            if len(br) == 3:
+                for s in six:
+                    team[s] += 1
+                    brought[s] += s in br
+    out = {}
+    for s in seen:
+        if seen[s] < MIN_TEAMS:
+            continue
+        out[dex.to_id(s)] = {
+            "especie": s, "equips": int(seen[s]),
+            "portat": round((brought[s] + PSEUDO_PREVIEW / 2) / (team[s] + PSEUDO_PREVIEW), 4),
+            "primer": round((first[s] + PSEUDO_PREVIEW / 6) / (seen[s] + PSEUDO_PREVIEW), 4),
+        }
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description="Taula d'ús del rival a partir dels conjunts revelats")
     ap.add_argument("--totes", action="store_true", help="fer servir totes les partides, no només les d'entrenament")
@@ -81,9 +118,16 @@ def main():
     if not args.totes:
         sets = sets[sets["particio"] == "entrenament"]
     table = build(sets)
+    games = pd.read_parquet(GAMES)
+    games = games[games["apte"]]
+    if not args.totes:
+        games = games[games["particio"] == "entrenament"]
+    preview = preview_stats(games)
     meta = {"generat": time.strftime("%Y-%m-%d %H:%M"), "particions": "totes" if args.totes else "entrenament",
-            "conjunts": int(len(sets)), "especies": len(table), "min_conjunts": MIN_SETS}
-    OUT.write_text(json.dumps({"meta": meta, "especies": table}, ensure_ascii=False, indent=1), encoding="utf-8")
+            "conjunts": int(len(sets)), "especies": len(table), "min_conjunts": MIN_SETS,
+            "partides_vista_previa": int(len(games)), "especies_vista_previa": len(preview)}
+    OUT.write_text(json.dumps({"meta": meta, "especies": table, "vista_previa": preview},
+                              ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(meta, ensure_ascii=False))
 
 

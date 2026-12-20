@@ -1,0 +1,163 @@
+20-12-2026 · Preparar la prova amb jugadors
+
+OBJECTIU
+Deixar a punt tot el que cal per a la prova pilot amb 3–5 jugadors: que l'informe sigui fiable
+amb moltes partides, que els jugadors puguin jugar des de casa seva amb un enllaç, que rebin
+l'enllaç al seu informe sense que hi hagi de fer res jo, i els materials de la prova (protocol,
+consentiment i qüestionari). Abans de fer la prova encara cal la resposta del tutor sobre el
+consentiment.
+
+
+1. REVISIÓ DE L'INFORME AMB TOTES LES PARTIDES DE PROVA (aprenentatge/revisar_informes.py)
+-----------------------------------------------------------------------------------------
+Fa l'informe anònim de les 617 partides de prova de M-D des de cada costat (1.234 informes) i
+mira, en cadascun:
+  - que no falli;
+  - que les xifres quadrin: probabilitats entre 0 i 100, les parts de cada moment clau sumen
+    el canvi (±0,35 punts), cap pèrdua negativa, les marques (?!, ?, ??) coincideixen amb els
+    llindars i cada decisió marcada té el seu perquè;
+  - que el text no tingui restes: identificadors sense traduir (p. ex. "steelbeam"), None, nan,
+    {camp}, apòstrofs que falten ("de Aura Sphere"), espais abans de la puntuació...
+Només escriu resultats agregats a results/informe_revisio/ (sense identificadors de partida);
+el detall i una mostra de 12 pàgines van a aprenentatge/dades/informe_revisio/ (privat).
+
+Una prova amb 12 informes i la primera passada completa no van donar cap error, però sí:
+  - 83 avisos d'identificadors sense traduir (passada completa). Venien del "[from]" del log, que a vegades porta
+    l'identificador i no el nom ("steelbeam", "confusion", "psn", "Mimikyu-Busted"), i dels
+    canvis del rival a un Pokémon que encara no s'havia vist ("canviar a mimikyu"). Ara
+    Narrator._cause tradueix els estats i efectes (verí, cremada, retrocés, confusió,
+    absorció, Disguise...) i passa els identificadors de moviments al seu nom, i row_action
+    busca el nom al Pokédex.
+  - Apòstrofs: "en lloc de Aura Sphere" -> "en lloc d'Aura Sphere", trobat llegint les frases de
+    la prova amb 12 informes. Funció de() a informe.py, que fan servir el resum, els moments clau i
+    la pàgina; la revisió ara també ho comprova.
+  - 1 decisió marcada sense perquè (passada completa): la marca es posa amb la pèrdua arrodonida a 2 decimals i el
+    perquè es calculava amb la pèrdua sense arrodonir; una pèrdua de 4,999 rebia la marca ?! però
+    no el perquè. Ara es fa servir el mateix arrodoniment.
+Segona passada: 0 errors, 0 problemes, 0 avisos. 2,1 s per informe (mediana, un sol fil; el 90%
+per sota de 4,8 s, màxim 14,9 s), pàgines de 40 KB. 7,6 decisions jutjades i 1,5 de marcades per
+informe; 96 informes en tenen 5 o més: a la prova cal mirar si són massa per a un jugador.
+
+
+2. UN SOL SERVIDOR WEB (tools/servidor_web.js)
+----------------------------------------------
+Abans, 2_jugar_contra_agent.bat servia el client amb "python -m http.server" i el client es
+connectava directament al servidor del joc (port 8000). Això només funciona en aquest ordinador.
+Ara hi ha un servidor web propi, sense dependències (només Node), que ho dona tot en una adreça:
+  /                     -> jugar.html (el client)
+  /equips               -> els equips de prova, amb un botó per copiar-los
+  /informes/<codi>.html -> l'informe d'una partida; mentre es fa, una pàgina d'espera que es
+                           recarrega sola; si ha fallat, ho diu
+  /showdown/...         -> pont cap al servidor del joc, també el WebSocket
+Com que tot és a la mateixa adreça, funciona igual en local, des de la xarxa de casa (--lan) o
+des de fora amb un túnel https.
+
+Seguretat (pensada per obrir-lo a internet amb el túnel):
+  - Clau d'invitació (--clau): l'enllaç http://.../?clau=XXXX dona una galeta (HttpOnly,
+    SameSite=Lax, Secure si és https) i, sense, tot respon 403, també el WebSocket. La
+    comparació de la clau és de temps constant.
+  - Els informes no demanen la clau, però el codi és aleatori (128 bits): no es pot endevinar.
+    Tenen "no-store" i "noindex".
+  - Camins: mai fora de client/ (es normalitza el camí i es comprova que hi quedi a dins), ni
+    fitxers ocults, ni carpetes, ni ":" (fluxos alternatius de NTFS) ni "\". Ho comproven les
+    proves amb camins com /../README.md, /%2e%2e/... i /.gitignore.
+  - El servidor del joc no s'exposa: només escolta a 127.0.0.1 i hi arriba el pont.
+  - No es desen adreces IP. El servidor del joc veu totes les connexions des de 127.0.0.1.
+
+jugar.html (tools/fer_jugar_html.py) ha canviat per anar amb aquest servidor:
+  - Es connecta a la mateixa adreça des d'on s'obre; si és https, fa servir wss.
+  - No carrega la configuració remota de play.pokemonshowdown.com. L'he trobada mirant quines
+    adreces carregava la pàgina: hi afegia publicitat i scripts de seguiment (Playwire,
+    DoubleClick, Google Funding Choices...). Per a una prova amb participants no és acceptable.
+    El client ja porta una configuració local per funcionar sense connexió, i fa servir aquesta.
+    Ara només es carrega localhost i play.pokemonshowdown.com (gràfics i dades del Pokédex).
+  - No demana la sessió al servidor oficial d'inicis de sessió ("upkeep"). Quan no hi havia
+    sessió, el client deixava el botó a "Connecting..." per sempre (no es redibuixava). A més,
+    si el jugador tenia una sessió oberta a Showdown, hauria entrat amb el seu compte oficial.
+  - Les instruccions de la portada donen els noms dels botons en anglès i en castellà, perquè
+    el client surt en l'idioma del navegador. Les he escrit seguint el que es veu de debò al
+    client: Editor de equipos -> Nuevo equipo -> Importar/Exportar, el format es troba
+    escrivint "M-D", Buscar un usuario -> Retar.
+
+
+3. L'ENLLAÇ A L'INFORME ARRIBA AL JUGADOR (agent/play_vs_human.py)
+-------------------------------------------------------------------
+Cada combat té un codi d'informe que es crea en començar (vista prèvia) i s'apunta a
+informes/web/index.jsonl (codi, partida, jugador, costat i data; privat). L'agent escriu al xat
+del combat:
+  - en començar: la salutació i l'enllaç ("Quan acabi la partida, aquí tindràs l'informe...").
+    Així el jugador el té encara que tanqui el combat abans d'hora;
+  - en acabar: "Partida acabada! L'informe estarà a punt en uns segons: <enllaç>".
+
+Tres problemes que han sortit en provar-ho amb una partida de debò:
+  a) poke-env surt del combat (/leave) just després de _battle_finished_callback, i el missatge
+     final arribava quan l'agent ja no hi era. Ara el missatge final s'envia just abans del
+     /leave (s'embolcalla send_message del client de poke-env).
+  b) Els missatges privats no funcionen: el servidor només en deixa enviar i rebre als usuaris
+     registrats ("That user is unregistered and cannot be PMed"), i al servidor local no ho és
+     ningú. Per això l'enllaç va al xat del combat.
+  c) El servidor tampoc no deixa xatejar als combats els usuaris sense registrar ("You must be
+     registered to chat in temporary rooms"). Solució a l'extensió del servidor
+     (tools/showdown/tfg-equips.ts): en arrencar crea una clau aleatòria a
+     showdown/logs/tfg/agent.clau, que només es pot llegir des d'aquest ordinador. L'agent la
+     llegeix i l'envia amb la comanda /tfgagent; si coincideix i l'usuari és TFGAgent, el
+     servidor el marca com a autoconfirmed (com un usuari verificat) i ja pot escriure. Ningú
+     que es connecti des de fora no pot saber la clau. Cal tornar a obrir 1_servidor.bat perquè
+     copiï l'extensió nova.
+
+L'informe es fa en un procés a part, com abans; si falla, es desa <codi>.err i l'enllaç ho diu.
+Si la partida s'acaba a la vista prèvia (p. ex. el jugador es rendeix abans del primer torn), no
+hi ha res a analitzar: el .err ho marca ("sense-torns") i la pàgina ho explica així, en lloc de
+dir que hi ha hagut un problema. El detall de l'error no es mostra mai al jugador.
+--url dona l'adreça pública per als enllaços (llavors l'informe no s'obre en aquest ordinador).
+L'agent pot jugar diverses partides alhora (max_concurrent_battles): totes les dades de cada
+combat van per battle_tag.
+
+
+4. PROVA AMB JUGADORS (4_prova_amb_jugadors.bat, agent/prova_jugadors.py)
+--------------------------------------------------------------------------
+Engega el servidor web amb una clau nova, el túnel (si cal) i l'agent (fins a 3 partides
+alhora), i escriu l'enllaç d'invitació (també a informes/web/convidacio.txt).
+  - Túnel: cloudflared "quick tunnel" (sense compte; l'adreça *.trycloudflare.com canvia cada
+    vegada i es tanca en acabar). No està instal·lat: winget install --id Cloudflare.cloudflared
+    (o deixar-lo a tools/cloudflared/). El mode túnel encara no s'ha pogut provar per això.
+  - --lan: només la mateixa xarxa. No l'he provat: obrir el servidor a la xarxa faria sortir
+    l'avís del tallafocs de Windows, i això ho has de decidir tu.
+  - El nom és 4_ perquè ja hi havia 3_demo_consola.bat.
+Materials a prova_jugadors/:
+  - protocol.md: preparació, la sessió pas a pas (30–40 min, pensar en veu alta, sense ajudar),
+    què s'apunta, dades i privadesa, problemes coneguts i criteris orientatius (SUS ≥ 68,
+    comprensió ≥ 4/5, cap problema que impedeixi jugar).
+  - consentiment.md: esborrany per al tutor. Diu què es recull (nom d'usuari triat, equip,
+    partides, informes, respostes i notes), què no (nom real, IP), on es guarda (només en aquest
+    ordinador), com surt a la memòria (agregat o anònim, codis P1–P5), fins quan, i els drets.
+    Els claudàtors són per completar (correu, dates).
+  - questionari.md: perfil, preguntes després de cada partida (d'acord amb cada decisió
+    marcada?), 9 preguntes sobre l'informe, la SUS (Brooke, 1996) traduïda i com es puntua, i
+    preguntes sobre l'agent com a rival.
+prova_jugadors/respostes/ i tools/cloudflared/ no es versionen.
+
+
+5. COM S'HA PROVAT
+------------------
+  - agent/test_servidor_web.py (8 proves): clau d'invitació, sense clau, camins fora del client,
+    informes per codi (espera, error, sense torns, fet), equips de prova, una partida acabada a la
+    vista prèvia (el .err diu "sense-torns"), el WebSocket a través del pont amb
+    i sense galeta, i una partida sencera: un jugador (RandomPlayer) entra pel servidor web,
+    repta TFGAgent, rep els dos enllaços al xat (el mateix codi) i l'enllaç acaba donant
+    l'informe. La primera vegada amb tota la bateria, la partida va esperar 600 s: el jugador
+    reptava abans que l'agent hagués entrat al servidor i el repte es perdia. Ara la prova espera
+    que tots dos hi siguin.
+  - Al navegador, com un jugador: entrar amb l'enllaç (sense clau, 403), triar nom, importar un
+    equip a l'editor, triar el format, reptar TFGAgent, jugar dos torns i rendir-se. Els dos
+    enllaços surten al xat com a enllaços clicables, i l'informe s'obre bé.
+  - Les 142 proves passen (132 d'abans, 2 de noves de l'informe i 8 del servidor web).
+
+
+6. QUÈ QUEDA
+------------
+  - Resposta del tutor: consentiment i dates. Sense això no es fa la prova.
+  - Instal·lar cloudflared i provar el túnel des del mòbil amb dades mòbils.
+  - Idea per a després de la prova: fer servir les tries que desa el servidor (inputLog) per
+    jutjar també les decisions que no surten al log (quan el Pokémon es debilita abans de
+    moure's).

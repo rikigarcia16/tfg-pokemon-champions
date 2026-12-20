@@ -81,13 +81,13 @@ def arquitectura():
                                 linewidth=1, edgecolor=QUIET, facecolor="none", linestyle="--"))
     ax.text(0.45, 5.7, "Ordinador local (Windows)", fontsize=10, color=QUIET, va="center")
 
-    box(ax, 0.5, 3.85, 2.25, 1.45, "Client web", ["client oficial", "servit al port 8080"])
+    box(ax, 0.5, 3.85, 2.25, 1.45, "Servidor web", ["client i informes", "pont al joc · 8080"])
     box(ax, 3.85, 3.85, 2.3, 1.45, "Servidor Showdown", ["Node.js 22 portable", "mod Champions · 8000"], fill=FILL)
     box(ax, 7.25, 3.85, 2.25, 1.45, "Agent (Python)", ["HeuristicAgent", "poke-env 0.16.1"], fill=FILL)
     box(ax, 0.5, 1.95, 2.25, 1.3, "Avaluació", ["tournament.py", "IC 95% de Wilson"])
     box(ax, 3.85, 1.95, 2.3, 1.3, "Dades Champions", ["export_dex.js", "champions_dex.json"])
     box(ax, 7.25, 1.95, 2.25, 1.3, "Estimador de dany", ["View · damage_fraction", "best_damage"])
-    box(ax, 0.5, 0.45, 9.0, 1.05, "Fitxers", ["traces/ · replays/ · results/ · aprenentatge/dades/ (índex i repeticions)"], fill=FILL2)
+    box(ax, 0.5, 0.45, 9.0, 1.05, "Fitxers", ["traces/ · replays/ · informes/ · results/ · aprenentatge/dades/ (repeticions)"], fill=FILL2)
 
     arrow(ax, 2.75, 4.45, 3.85, 4.45, "WebSocket", dy=0.08, both=True)
     arrow(ax, 6.15, 4.45, 7.25, 4.45, "WebSocket", dy=0.08, both=True)

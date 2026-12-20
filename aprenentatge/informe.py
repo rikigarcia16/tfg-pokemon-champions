@@ -68,6 +68,10 @@ CANT_NAMES = {"par": "està paralitzat", "slp": "dorm", "frz": "està congelat",
               "attract": "està enamorat", "recharge": "ha de recarregar", "nopp": "no li queden PP",
               "taunt": "està provocat", "disable": "té el moviment anul·lat", "truant": "fa el gandul",
               "focuspunch": "perd la concentració", "imprison": "té el moviment segellat"}
+# D'on ve el dany o la curació ([from] del log): els estats i alguns efectes en català; els
+# moviments, objectes i habilitats amb el seu nom (com a la resta de l'informe).
+CAUSE_NAMES = {"psn": "verí", "tox": "verí", "brn": "cremada", "recoil": "retrocés", "confusion": "confusió",
+               "drain": "absorció", "mimikyubusted": "Disguise", "trapped": "atrapat"}
 # Estats que el moviment provoca sempre (no és sort), i retrocessos segurs.
 SURE_SECONDARY = {"nuzzle", "mortalspin", "zapcannon", "inferno", "dynamicpunch"}
 SURE_FLINCH = {"fakeout", "upperhand"}
@@ -123,6 +127,18 @@ class Narrator:
 
     def _lucky(self, beneficiary: str, reason: str, text: str) -> None:
         self.luck.setdefault(self.turn, []).append({"a_favor": beneficiary, "motiu": reason, "text": text})
+
+    @staticmethod
+    def _cause(src: str) -> str:
+        """'[from] item: Life Orb' -> 'Life Orb'; 'psn' -> 'verí'; 'steelbeam' -> 'Steel Beam'."""
+        cause = src.split(":", 1)[-1].strip()
+        cid = to_id(cause)
+        if cid in CAUSE_NAMES:
+            return CAUSE_NAMES[cid]
+        if cid in WEATHER_NAMES:
+            return WEATHER_NAMES[cid]
+        found = dex.move(cid)
+        return found["name"] if found and cause == cid else cause
 
     @staticmethod
     def _from(parts: list[str]) -> str:
@@ -220,8 +236,8 @@ class Narrator:
             if to_id(src) == "confusion":
                 self._lucky(other(side), "confusió",
                             f"{mon_ref(side, species)} es fa mal a si mateix per la confusió")
-            cause = src.split(":", 1)[-1].strip()
-            self._add("dany", f"{mon_ref(side, species)} perd un {pct(max(0.0, old - new))} ({cause})", side)
+            self._add("dany", f"{mon_ref(side, species)} perd un {pct(max(0.0, old - new))} "
+                              f"({self._cause(src)})", side)
 
     def _h_heal(self, a):
         side, name = self._ident(a[0])
@@ -230,7 +246,7 @@ class Narrator:
         old = self.hp.get(key, 1.0)
         self.hp[key] = new
         src = self._from(a[2:])
-        cause = f" ({src.split(':', 1)[-1].strip()})" if src else ""
+        cause = f" ({self._cause(src)})" if src else ""
         if new - old >= 0.01:
             self._add("cura", f"{mon_ref(side, self.species.get(key, name))} recupera un {pct(new - old)}{cause}", side)
 
@@ -289,7 +305,7 @@ class Narrator:
         status = a[1]
         src = self._from(a[2:])
         name = STATUS_NAMES.get(status, status)
-        cause = f" ({src.split(':', 1)[-1].strip()})" if src else ""
+        cause = f" ({self._cause(src)})" if src else ""
         self._add("estat", f"{mon_ref(side, species)} queda {name}{cause}", side)
         if src.startswith("ability:") and to_id(src[8:]) in CHANCE_ABILITIES:
             oside, ospecies = self._mon(self._of(a[2:])) if self._of(a[2:]) else (other(side), "")
@@ -357,7 +373,7 @@ class Narrator:
         if "[eat]" in a[2:]:
             text = f"{mon_ref(side, species)} es menja {a[1]}"
         elif src:
-            text = f"{mon_ref(side, species)} perd {a[1]} ({src.split(':', 1)[-1].strip()})"
+            text = f"{mon_ref(side, species)} perd {a[1]} ({self._cause(src)})"
         else:
             text = f"{mon_ref(side, species)} gasta {a[1]}"
         self._add("objecte", text, side)
@@ -450,11 +466,26 @@ def row_action(accio: str, mega: int, side) -> str:
     if kind == "move":
         return move_name(what) + (" amb megaevolució" if mega else "")
     if kind == "switch":
-        species = next((m.species for m in side.mons if to_id(m.species.split("-Mega")[0]) == what), what)
+        species = next((m.species for m in side.mons if to_id(m.species.split("-Mega")[0]) == what), None)
+        if species is None:
+            found = dex.species(what)
+            species = found["name"] if found else what
         return f"canviar a {species.split('-Mega')[0]}"
     if kind == "cant":
         return "no pot actuar"
     return accio
+
+
+def elides(word: str) -> bool:
+    """Si davant de 'word' "de" passa a ser "d'": vocal o h i vocal (també noms anglesos de
+    moviments i Pokémon: d'Earthquake, d'Heatran)."""
+    s = word.lower()
+    return s[:1] in "aeiouàèéíòóú" or (s[:1] == "h" and s[1:2] in "aeiou")
+
+
+def de(word: str) -> str:
+    """'de X' o "d'X"."""
+    return f"d'{word}" if elides(word) else f"de {word}"
 
 
 def capital(text: str) -> str:
@@ -620,7 +651,7 @@ def make_detail(me: str):
                "nom_millor": action_name(ev.actions[best]),
                "rival_esperat": [{"accio": action_name(o, "rival"), "p": round(float(p), 2)}
                                  for o, p in expected[:3] if p >= 0.15]}
-        if chosen != best and ev.values[best] - ev.values[chosen] >= DECISION_LABELS[-1][0]:
+        if chosen != best and round(float(ev.values[best] - ev.values[chosen]), 2) >= DECISION_LABELS[-1][0]:
             c, b = outcome(st, key, ev, chosen), outcome(st, key, ev, best)
             out["per_que"] = explain(action_name(ev.actions[chosen], "nom"),
                                      action_name(ev.actions[best], "nom"), c, b)
@@ -796,7 +827,7 @@ def _moment_cause(t: dict, parts: dict | None, luck: list[dict], me: str) -> tup
     if main == "previst":
         return "previst", "una situació que ja t'era " + ("favorable" if delta > 0 else "desfavorable")
     if main == "decisio":
-        return "decisio", f"la teva decisió ({d['nom_triada']} en lloc de {d['nom_millor']})"
+        return "decisio", f"la teva decisió ({d['nom_triada']} en lloc {de(d['nom_millor'])})"
     if main == "rival":
         if delta < 0:
             return "rival", f"la jugada del rival ({rival})"
@@ -943,8 +974,8 @@ def headline(r: dict) -> list[str]:
                    f"{m['win_despres']:.0f}%), sobretot per {m['frase']}.")
     worst = max(r["decisions"], key=lambda d: d["perdua"], default=None)
     if worst is not None and worst["perdua"] >= DECISION_LABELS[-1][0]:
-        out.append(f"La decisió que més t'ha costat: al torn {worst['torn']}, {worst['nom_triada']} en lloc de "
-                   f"{worst['nom_millor']} ({worst['perdua']:.0f} punts menys).")
+        out.append(f"La decisió que més t'ha costat: al torn {worst['torn']}, {worst['nom_triada']} en lloc "
+                   f"{de(worst['nom_millor'])} ({worst['perdua']:.0f} punts menys).")
     return out
 
 

@@ -28,3 +28,8 @@ memoria/Reunio-tutor-2026-12.pdf
 
 # Informes de partida (hi surten noms de jugadors)
 informes/
+
+# Prova amb jugadors: respostes i notes (dades personals, només en aquest ordinador)
+prova_jugadors/respostes/
+# cloudflared, si es deixa al projecte en lloc d'instal·lar-lo
+tools/cloudflared/

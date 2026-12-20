@@ -16,7 +16,7 @@ import html
 import json
 import re
 
-from aprenentatge.informe import DECISION_LABELS, capital
+from aprenentatge.informe import DECISION_LABELS, capital, de, elides
 
 MON_RE = re.compile("\x01(p[12])\x02([^\x03]*)\x03")
 SEVERITY = {"imprecisió": "avis", "error": "serios", "errada greu": "critic"}
@@ -270,8 +270,7 @@ ELIDE_RE = re.compile(r"(^|\s)de $", re.IGNORECASE)
 
 def _elide(before: str, species: str) -> str:
     """'de ' davant d'un nom que comença amb vocal (o h + vocal) passa a ser "d'"."""
-    s = species.lower()
-    if s[:1] in "aeiouàèéíòóú" or (s[:1] == "h" and s[1:2] in "aeiou"):
+    if elides(species):
         return ELIDE_RE.sub(lambda m: m.group(1) + ("D'" if m.group(0).strip()[:1] == "D" else "d'"), before)
     return before
 
@@ -664,7 +663,7 @@ def decisions_section(r: dict) -> str:
     for d in flagged:
         t = turns.get(d["torn"], {})
         who = f" (amb {t['actiu_jo']})" if t.get("actiu_jo") and not d["nom_triada"].startswith("canviar") else \
-              f" (de {t['actiu_jo']})" if t.get("actiu_jo") else ""
+              f" ({de(t['actiu_jo'])})" if t.get("actiu_jo") else ""
         out.append(f'<article class="decisio-c" id="decisio-{d["torn"]}"><header>{badge(d)}'
                    f'<h3><a href="#torn-{d["torn"]}">Torn {d["torn"]}</a></h3>'
                    f'<span class="canvi"><b>{esc(loss_text(d["perdua"]))}</b> punts respecte de la millor</span></header>'

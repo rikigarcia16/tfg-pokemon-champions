@@ -1,0 +1,56 @@
+{
+ "informes": 1234,
+ "partides": 617,
+ "amb_error": 0,
+ "errors": {},
+ "segons": {
+  "mitjana": 2.58,
+  "mediana": 2.12,
+  "p90": 4.77,
+  "p99": 9.25,
+  "maxim": 14.88
+ },
+ "kb": {
+  "mediana": 39.8,
+  "maxim": 114.6
+ },
+ "torns_mitjana": 9.4,
+ "jutjades": {
+  "mitjana": 7.6,
+  "sense_cap": 67
+ },
+ "marcades": {
+  "mitjana": 1.51,
+  "distribucio": {
+   "0": 475,
+   "1": 358,
+   "2": 144,
+   "3": 119,
+   "4": 42,
+   "5": 96
+  },
+  "amb_4_o_mes": 138,
+  "imprecisions": 799,
+  "errors": 718,
+  "errades_greus": 345
+ },
+ "moments": {
+  "mitjana": 2.64,
+  "sense_cap": 62,
+  "causes": {
+   "previst": 999,
+   "atzar": 827,
+   "rival": 651,
+   "torn": 576,
+   "decisio": 199
+  },
+  "sense_alternativa": 135
+ },
+ "precisio_mitjana": 89.0,
+ "problemes": {},
+ "avisos": {},
+ "frases": {
+  "total": 9811,
+  "diferents": 4730
+ }
+}

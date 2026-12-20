@@ -34,21 +34,28 @@ pesen molt). A Windows, des de la carpeta del repositori:
 
 **Jugar contra l'agent** (`2_jugar_contra_agent.bat`, amb `1_servidor.bat` obert):
 
-1. S'obre el navegador a `http://localhost:8080/jugar.html`.
-2. *Elegir nombre* → qualsevol nom (no cal contrasenya).
-3. *Editor de equipos* → *Nuevo equipo* → *Importar*, enganxar `teams/equip_b.txt`,
-   i triar el format *[Gen 9 Champions] BSS Reg M-D*.
+1. S'obre el navegador a `http://localhost:8080/`.
+2. *Elegir nombre* (*Choose name*) → qualsevol nom (no cal contrasenya).
+3. *Editor de equipos* → *Nuevo equipo* → pestanya *Importar/Exportar*, enganxar
+   `teams/equip_b.txt` i, al selector de dalt, triar el format *[Gen 9 Champions] BSS Reg M-D*
+   (escrivint «M-D» es troba de seguida).
 4. *Buscar un usuario* → `TFGAgent` → *Retar*, amb aquest format i equip. L'agent només
    accepta reptes del seu format: un repte a un altre format s'ignora sense avís.
-5. A la finestra de l'agent es veu el raonament de cada torn.
+5. A la finestra de l'agent es veu el raonament de cada torn. Al xat del combat, l'agent
+   saluda i deixa l'enllaç a l'informe en començar i en acabar.
 6. En acabar cada combat s'obre al navegador l'**informe de la partida** (vegeu
    [Informe de partida per al jugador](#informe-de-partida-per-al-jugador)).
 
-El client de Showdown (`client/`, `smogon/pokemon-showdown-client`, commit `702e90d`)
-es serveix en local perquè `http://localhost:8000` redirigeix a `localhost.psim.us`, que
-el 27-10-2026 donava error 522. `jugar.html` el genera `tools/fer_jugar_html.py`: és el
-client de prova amb el nom d'usuari enviat directament al servidor local, sense passar
-pel servidor d'inicis de sessió oficial.
+El client de Showdown (`client/`, `smogon/pokemon-showdown-client`, commit `702e90d`) el
+serveix `tools/servidor_web.js`: una sola adreça per al client, els equips de prova
+(`/equips`), els informes i el joc, perquè fa de pont cap al servidor del port 8000 (també el
+WebSocket). `http://localhost:8000` sol no serveix: redirigeix a `localhost.psim.us`, que el
+27-10-2026 donava error 522. `jugar.html` el genera `tools/fer_jugar_html.py` a partir del
+client de prova: es connecta a la mateixa adreça des d'on s'obre (també per https, a través d'un
+túnel), envia el nom d'usuari directament al servidor local i no demana res al servidor d'inicis
+de sessió oficial. Tampoc no carrega la configuració remota de play.pokemonshowdown.com, que hi
+afegeix publicitat i scripts de seguiment de tercers (Playwire, DoubleClick, Google); els gràfics
+i les dades del Pokédex sí que es baixen de play.pokemonshowdown.com.
 
 ## Torneig contra baselines
 
@@ -72,18 +79,22 @@ poke-env, sense errors. En quatre execucions el resultat ha estat estable (94–
 ## Proves
 
 ```
-.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador aprenentatge.test_informe -v
+.venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador aprenentatge.test_informe agent.test_servidor_web -v
 ```
 
-132 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús, pantalles,
+142 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús, pantalles,
 Body Press, Foul Play, Knock Off, Last Respects, Weather Ball, Slow Start, el que s'aprèn del rival, la
 velocitat amb Tailwind, Trick Room i el temps, la velocitat apresa de l'ordre dels torns, els
 atacs amb prioritat del rival i l'estimador del 18-12 del rival de referència), la vista
 prèvia per trios, el lector de repeticions (estat per torn, accions, Il·lusió, finals de
 partida), les característiques del model (simetria, velocitat efectiva, avantatge de tipus), la
 precisió i el simulador d'un torn (ordre, precisió, Protect, trampes, megues, baixades pròpies,
-U-turn, dos torns, joc de suma zero) i l'informe de partida (narració i sort, frases del «per
-què», equips del servidor, escapament del HTML i una prova de punta a punta). No cal el servidor.
+U-turn, dos torns, joc de suma zero), l'informe de partida (narració i sort, d'on ve el dany,
+apostrofació, frases del «per què», equips del servidor, escapament del HTML i una prova de punta
+a punta) i el servidor web (clau d'invitació, camins fora del client, informes per codi, equips
+de prova, una partida acabada a la vista prèvia, pont al WebSocket del joc i una partida sencera
+d'un jugador que entra pel servidor web, rep l'enllaç al xat i obre l'informe). Les dues últimes necessiten el servidor del joc obert (si
+no hi és, se salten) i la partida sencera, que no hi hagi cap altre `TFGAgent` connectat.
 
 ## Dades de partides públiques
 
@@ -216,17 +227,65 @@ teclat. Opcions: `--jugador` (nom o `p1`/`p2`), `--sortida`, `--anonim` (sense n
 identificador), `--no-obrir` i `--sense-aprendre`.
 
 **Automàtic contra l'agent.** `2_jugar_contra_agent.bat` (`python -m agent.play_vs_human`)
-genera l'informe en acabar cada combat i l'obre al navegador (`--sense-informe` i `--no-obrir`
-per evitar-ho). L'agent per defecte és ara el que fa servir el model (`--agent heuristic` per a
-l'altre). Les repeticions públiques només mostren els moviments que s'han fet servir, i l'informe
+fa l'informe en acabar cada combat i el desa a `informes/web/<codi>.html`, amb un codi aleatori
+(128 bits) que només té el jugador; `informes/web/index.jsonl` diu de quina partida és cada codi.
+L'agent deixa l'enllaç al xat del combat en començar, amb la salutació (així el jugador el té
+encara que tanqui el combat abans d'hora), i en acabar, i en local també l'obre al navegador
+(`--sense-informe` i `--no-obrir` per evitar-ho, `--url` per donar l'adreça pública). Mentre
+es fa, l'enllaç mostra una pàgina d'espera que es recarrega sola; si falla, ho diu (i si la
+partida s'ha acabat a la vista prèvia, explica que no hi ha res a analitzar). L'agent per
+defecte és el que fa servir el model (`--agent heuristic` per a l'altre). Les repeticions públiques només mostren els moviments que s'han fet servir, i l'informe
 compararia menys opcions de les que hi havia: per això `1_servidor.bat` copia l'extensió
 `tools/showdown/tfg-equips.ts` al servidor, que en acabar cada combat de `TFGAgent` desa els
 equips i els tres Pokémon triats per cada jugador a `showdown/logs/tfg/`. L'informe fa servir
 l'equip complet del jugador, però no el de l'agent, que el jugador no coneixia. En una partida
 de prova va jutjar 7 decisions en lloc de 3, i la precisió va passar d'un 98,3 inflat a 86,5.
+L'extensió també deixa escriure l'agent al xat: el servidor només hi deixa xatejar els usuaris
+registrats, i al servidor local no n'hi ha cap. En arrencar, crea una clau a
+`showdown/logs/tfg/agent.clau` que només es pot llegir des d'aquest ordinador; l'agent l'envia
+amb `/tfgagent` i el servidor el tracta com un usuari verificat. Els missatges privats no són
+possibles: els jugadors sense registrar no en poden rebre.
 
 **Privacitat.** Els informes porten els noms dels jugadors: es desen a `informes/` i, com
 `replays/` i `showdown/logs/tfg/`, no es versionen. Per a exemples i figures, `--anonim`.
+
+### Revisió amb totes les partides de prova
+
+```
+.venv\Scripts\python.exe -m aprenentatge.revisar_informes
+```
+
+Fa l'informe anònim de les 617 partides de prova de M-D des de cada costat (1.234 informes) i
+comprova que no falli, que les xifres quadrin (probabilitats entre 0 i 100, les parts de cada
+moment clau sumen el canvi, cada decisió marcada té el seu perquè) i que el text no tingui restes
+(identificadors sense traduir, apòstrofs que falten, `None`...). Resultat
+([results/informe_revisio/resum.md](results/informe_revisio/resum.md)): cap error, cap problema
+i cap avís; 2,1 s per informe (mediana, un fil; el 90% per sota de 4,8 s); pàgines de 40 KB;
+7,6 decisions jutjades i 1,5 de marcades per informe, de mitjana. La primera passada va trobar
+83 noms interns al text («psn», «steelbeam» en lloc de «verí» i «Steel Beam») i una decisió
+marcada sense perquè per una diferència d'arrodoniment, i llegint les frases d'una prova amb 12
+informes van sortir apòstrofs que faltaven («en lloc de Aura Sphere»). Tot està corregit. Les dades de cada informe i una mostra de pàgines són
+a `aprenentatge/dades/informe_revisio/` (no es versiona).
+
+## Prova amb jugadors
+
+`4_prova_amb_jugadors.bat` (amb `1_servidor.bat` obert; `python -m agent.prova_jugadors`)
+prepara la prova pilot amb 3–5 jugadors: engega el servidor web amb una clau d'invitació nova, un
+túnel de Cloudflare perquè s'hi pugui entrar des de qualsevol lloc, i l'agent, que accepta fins a
+3 partides alhora. Escriu l'enllaç d'invitació, que també desa a `informes/web/convidacio.txt`.
+
+- Cal `cloudflared` (`winget install --id Cloudflare.cloudflared`, o deixar-lo a
+  `tools/cloudflared/`). És un túnel ràpid: no cal compte, l'adreça (`*.trycloudflare.com`) canvia
+  cada vegada i el túnel es tanca en acabar. Sense túnel: `4_prova_amb_jugadors.bat --lan`
+  (mateixa xarxa). Altres opcions: `--port`, `--partides`, `--simultanies`, `--team`.
+- **Seguretat.** Tot el servidor web, llevat dels informes, demana la galeta que es dona en entrar
+  amb l'enllaç d'invitació: sense, respon 403, també al WebSocket. Cada informe té el seu codi
+  aleatori. El servidor del joc no s'exposa: només el servidor web, que fa de pont. El servidor
+  web no desa adreces IP i no serveix res de fora del client (ni fitxers ocults, ni carpetes).
+- El [protocol](prova_jugadors/protocol.md), el
+  [full de consentiment](prova_jugadors/consentiment.md) (esborrany per revisar amb el tutor) i
+  el [qüestionari](prova_jugadors/questionari.md) (SUS i preguntes sobre l'informe) són a
+  `prova_jugadors/`. Les respostes van a `prova_jugadors/respostes/`, que no es versiona.
 
 ## Què porta el rival (taula d'ús)
 
@@ -342,7 +401,9 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `tools/export_dex.js` | Exporta espècies, moviments i taula de tipus del mod Champions |
 | `tools/validate.js` | Valida un equip contra un format: `node tools/validate.js <format> <fitxer>` |
 | `tools/megapedres.js` | Llista les megapedres de Champions i la forma que donen a cada espècie |
-| `tools/showdown/tfg-equips.ts` | Extensió del servidor: desa els equips dels combats de `TFGAgent` per a l'informe (la copia `1_servidor.bat`) |
+| `tools/showdown/tfg-equips.ts` | Extensió del servidor: desa els equips dels combats de `TFGAgent` per a l'informe i el deixa escriure al xat dels combats (la copia `1_servidor.bat`) |
+| `tools/servidor_web.js` | Servidor web: client, equips de prova, informes per codi i pont al servidor del joc, amb clau d'invitació |
+| `tools/fer_jugar_html.py` | Genera `jugar.html`: el client de prova que es connecta a la mateixa adreça, sense publicitat |
 | `agent/config.py` | Format que juga l'agent |
 | `agent/data/champions_dex.json` | Dades de Champions exportades del simulador (`tools/export_dex.js`) |
 | `agent/dex.py` | Dades de Champions i fórmula d'estadístiques (punts en lloc d'EV) |
@@ -355,7 +416,9 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `agent/tournament.py` | Torneig reproduïble amb IC del 95% (Wilson) |
 | `agent/banc.py` | Banc de proves: tots els parells d'equips del metajoc contra cada rival |
 | `agent/resum_banc.py` | Taula resum de diverses execucions del banc (`results/banc_19-12/resum.md`) |
-| `agent/play_vs_human.py` | Jugar contra una persona: decisions narrades i informe de partida en acabar cada combat |
+| `agent/play_vs_human.py` | Jugar contra una persona: decisions narrades, enllaç a l'informe al xat i informe en acabar cada combat |
+| `agent/prova_jugadors.py` | Prova amb jugadors: servidor web amb clau d'invitació, túnel i agent |
+| `agent/test_servidor_web.py` | Proves del servidor web i del lliurament de l'informe (amb una partida sencera) |
 | `agent/demo.py`, `agent/pilot.py` | Combat narrat contra el bot de poke-env i prova mínima amb jugadors aleatoris |
 | `agent/test_estimator.py` | Proves de l'estimador |
 | `results/` | Resultats dels torneigs (`resultats.json`: prova de concepte a M-C; `regmd/`: M-D) |
@@ -381,11 +444,13 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `aprenentatge/informe.py` | Informe de partida: narració, sort, decisions, per què i moments clau |
 | `aprenentatge/informe_html.py` | Pàgina web de l'informe (un sol fitxer, mode clar i fosc) |
 | `aprenentatge/test_informe.py` | Proves de l'informe |
+| `aprenentatge/revisar_informes.py` | Revisió de l'informe amb les 617 partides de prova (`results/informe_revisio/`) |
 | `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C); `teams/meta/`: 10 equips del metajoc |
 | `memoria/` | Memòria del TFG, figures i Product Vision Board |
 | `notes/` | Notes de treball de cada pas |
-| `informes/`, `replays/` | Informes i logs dels combats contra l'agent (no es versionen: hi surten noms) |
+| `prova_jugadors/` | Protocol, full de consentiment i qüestionari de la prova pilot |
+| `informes/`, `replays/` | Informes (a `informes/web/`, per codi) i logs dels combats contra l'agent (no es versionen: hi surten noms) |
 
 ## Reproduir la prova de concepte (Reg M-C)
 
@@ -440,7 +505,12 @@ git -C showdown checkout cbdc851
   no amb les de Champions.
 - L'informe de partida hereta els límits del simulador (un sol torn endavant: una jugada que
   prepara els torns següents pot semblar pitjor del que és) i, a les repeticions públiques,
-  només coneix els moviments que s'han vist. Encara no s'ha provat amb jugadors.
+  només coneix els moviments que s'han vist. Si el Pokémon del jugador es debilita abans de
+  moure's, la seva tria no surt al log i no es jutja (el servidor la desa, però encara no es fa
+  servir). Encara no s'ha provat amb jugadors.
+- El nom `TFGAgent` només està protegit mentre l'agent és connectat; la protecció de la prova
+  amb jugadors és la clau d'invitació. Algunes imatges de megaevolucions de Champions no surten
+  al client local.
 
 ## Llicència
 

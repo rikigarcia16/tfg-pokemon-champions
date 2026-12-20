@@ -145,6 +145,21 @@ class TestNarracio(unittest.TestCase):
         self.assertEqual(row_action("move:earthquake", 0, b.sides["p1"]), "Earthquake")
         self.assertEqual(row_action("move:dracometeor", 1, b.sides["p1"]), "Draco Meteor amb megaevolució")
         self.assertEqual(row_action("cant:par", 0, b.sides["p1"]), "no pot actuar")
+        # Un Pokémon del rival que encara no s'havia vist: el nom del Pokédex, no l'identificador.
+        self.assertEqual(row_action("switch:mimikyu", 0, b.sides["p1"]), "canviar a Mimikyu")
+        self.assertEqual(row_action("switch:floetteeternal", 0, b.sides["p1"]), "canviar a Floette-Eternal")
+
+    def test_causa_del_dany(self):
+        cause = informe.Narrator._cause
+        self.assertEqual(cause("psn"), "verí")
+        self.assertEqual(cause("brn"), "cremada")
+        self.assertEqual(cause("Recoil"), "retrocés")
+        self.assertEqual(cause("confusion"), "confusió")
+        self.assertEqual(cause("Sandstorm"), "tempesta de sorra")
+        self.assertEqual(cause("Mimikyu-Busted"), "Disguise")
+        self.assertEqual(cause("steelbeam"), "Steel Beam")          # identificador al log -> nom
+        self.assertEqual(cause("item: Life Orb"), "Life Orb")
+        self.assertEqual(cause("Stealth Rock"), "Stealth Rock")
 
 
 class TestText(unittest.TestCase):
@@ -154,6 +169,13 @@ class TestText(unittest.TestCase):
         self.assertEqual(plain(f"Cop crític de {mon_ref('p1', 'Garchomp')}", "p1"), "Cop crític de Garchomp")
         self.assertIn('Fake Out d&#x27;<span class="mon jo">Incineroar</span>',
                       rich(f"Fake Out de {mon_ref('p1', 'Incineroar')}", "p1"))
+
+    def test_de(self):
+        self.assertEqual(informe.de("Aura Sphere"), "d'Aura Sphere")
+        self.assertEqual(informe.de("Heatran"), "d'Heatran")
+        self.assertEqual(informe.de("Earthquake"), "d'Earthquake")
+        self.assertEqual(informe.de("Garchomp"), "de Garchomp")
+        self.assertEqual(informe.de("canviar a Toxapex"), "de canviar a Toxapex")
 
     def test_valoracio(self):
         self.assertEqual(decision_label(0.0, True), ("la millor", "✓"))

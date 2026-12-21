@@ -11,7 +11,7 @@ import numpy as np
 
 from aprenentatge.parser import Battle, Mon
 from aprenentatge.simulador import (Action, clone, legal_actions, mega_form, option_values, resolve,
-                                    solve_zero_sum)
+                                    solve_zero_sum, _outcomes, _p_survive, view)
 
 
 def state(p1, p2, **extra):
@@ -136,6 +136,8 @@ class Resolve(unittest.TestCase):
         # Garchomp a 1 PS: si Kangaskhan mou primer (Extreme Speed), Garchomp no ataca
         b = state([("Garchomp", ["earthquake"]), ("Charizard", [])], [("Kangaskhan", ["extremespeed"])])
         b.sides["p1"].active.hp = 0.01
+        # habilitat i objecte coneguts: ni Rough Skin ni Rocky Helmet (Extreme Speed és de contacte)
+        b.sides["p1"].active.ability, b.sides["p1"].active.item = "Sand Veil", "Leftovers"
         br = resolve(b, move("earthquake"), move("extremespeed"))
         self.assertTrue(all(s.sides["p2"].active.hp == 1.0 for _, s in br))
         self.assertTrue(all(s.sides["p1"].active.species == "Charizard" for _, s in br))
@@ -253,6 +255,18 @@ class Values(unittest.TestCase):
         attack = sum(p for a, p in zip(labels, ev.opponent_mix) if not a.startswith("canvi"))
         self.assertGreater(attack, 0.5)
 
+    def test_forced_switch_looks_ahead(self):
+        # Primarina ha caigut davant Heatran. Mirant el torn següent, Garchomp (Earthquake ×4)
+        # és molt millor que Mawile (Acer/Fada: Magma Storm i Earth Power li fan ×2).
+        b = state([("Primarina", ["moonblast"]), ("Mawile", ["playrough", "suckerpunch"]),
+                   ("Garchomp", ["earthquake", "scaleshot"])],
+                  [("Heatran", ["magmastorm", "earthpower", "flashcannon"])])
+        b.sides["p1"].active.hp, b.sides["p1"].active.fainted = 0.0, True
+        mine = [switch(b, "p1", 1), switch(b, "p1", 2)]
+        ev = option_values(b, "p1", self.model, mine=mine, forced=True, lookahead=True)
+        self.assertEqual(ev.opponent_actions[0].kind, "pass")
+        self.assertGreater(ev.values[1], ev.values[0] + 10)
+
     def test_two_turns(self):
         from aprenentatge.simulador import option_values_deep
         b = state([("Garchomp", ["earthquake", "swordsdance"]), ("Kangaskhan", []), ("Rotom-Wash", [])],
@@ -331,3 +345,130 @@ class SlowStart(unittest.TestCase):
         self.assertNotIn("slowstart", side.volatiles)
         _switch(b, "p1", gigas)
         self.assertIn("slowstart", side.volatiles)
+
+
+class Fidelitat(unittest.TestCase):
+    """Correccions del simulador del 20-12-2026 (SIM_OPTIONS["fidel"] i ["rolls"])."""
+
+    @staticmethod
+    def known(mon, ability, item):
+        mon.ability, mon.item = ability, item
+        return mon
+
+    def test_fake_out_nomes_el_primer_torn_i_fa_retrocedir(self):
+        b = state([("Incineroar", ["fakeout"])], [("Garchomp", ["earthquake"])])
+        self.known(b.sides["p1"].active, "Blaze", "Leftovers")
+        self.known(b.sides["p2"].active, "Sand Veil", "Leftovers")
+        br = resolve(b, move("fakeout"), move("earthquake"))
+        self.assertTrue(all(s.sides["p1"].active.hp == 1.0 for _, s in br))     # Garchomp no s'ha mogut
+        self.assertTrue(all(s.sides["p2"].active.hp < 1.0 for _, s in br))
+        b.sides["p1"].moves_this_entry = ["fakeout"]                             # ja s'havia mogut
+        br = resolve(b, move("fakeout"), move("earthquake"))
+        self.assertTrue(all(s.sides["p1"].active.hp < 1.0 for _, s in br))
+        self.assertAlmostEqual(expected(br, lambda s: s.sides["p2"].active.hp), 1.0, places=6)
+
+    def test_sucker_punch_falla_si_el_rival_no_ataca(self):
+        b = state([("Kingambit", ["suckerpunch"])], [("Garchomp", ["swordsdance", "earthquake"])])
+        self.known(b.sides["p2"].active, "Sand Veil", "Leftovers")
+        br = resolve(b, move("suckerpunch"), move("swordsdance"))
+        self.assertTrue(all(s.sides["p2"].active.hp == 1.0 for _, s in br))
+        br = resolve(b, move("suckerpunch"), move("earthquake"))
+        self.assertTrue(all(s.sides["p2"].active.hp < 1.0 for _, s in br))
+
+    def test_focus_sash_i_atacs_de_diversos_cops(self):
+        b = state([("Garchomp", ["earthquake"])], [("Heatran", ["protect"])])
+        self.known(b.sides["p2"].active, "Flash Fire", "Focus Sash")
+        br = resolve(b, move("earthquake"), move("swordsdance"))
+        for _, s in br:
+            heatran = s.sides["p2"].active
+            self.assertFalse(heatran.fainted)
+            self.assertTrue(heatran.item_lost)
+        mon = b.sides["p2"].active
+        v = view(b, "p2", mon)
+        self.assertEqual(_p_survive(mon, v, {"multihit": [2, 5]}, False), 0.0)
+        self.assertEqual(_p_survive(mon, v, {"multihit": None}, False), 1.0)
+
+    def test_objectes_del_rival_no_vistos(self):
+        from aprenentatge import simulador as sim
+        b = state([("Garchomp", ["earthquake"])], [("Baxcalibur", ["iceshard"])])
+        mon = b.sides["p2"].active
+        mon.ability = "Thermal Exchange"                 # l'objecte no s'ha vist
+        v = view(b, "p2", mon)
+        self.assertTrue(v.is_opponent)
+        self.assertGreater(_p_survive(mon, v, {"multihit": None}, False), 0.1)   # Focus Sash probable
+        sim.SIM_OPTIONS["objectes"] = False
+        try:
+            self.assertEqual(_p_survive(mon, v, {"multihit": None}, False), 0.0)
+            mon.item = "Focus Sash"                      # si se sap, sí que compta
+            self.assertEqual(_p_survive(mon, view(b, "p2", mon), {"multihit": None}, False), 1.0)
+        finally:
+            sim.SIM_OPTIONS["objectes"] = True
+
+    def test_disguise_para_el_primer_cop(self):
+        b = state([("Garchomp", ["earthquake"])], [("Mimikyu", ["swordsdance"])])
+        br = resolve(b, move("earthquake"), move("swordsdance"))
+        for _, s in br:
+            self.assertEqual(s.sides["p2"].active.species, "Mimikyu-Busted")
+            self.assertAlmostEqual(s.sides["p2"].active.hp, 7 / 8)
+
+    def test_intimidate_en_entrar(self):
+        b = state([("Garchomp", ["earthquake"]), ("Salamence", [])], [("Garchomp", ["protect"])])
+        self.known(b.sides["p1"].mons[1], "Intimidate", "Leftovers")
+        br = resolve(b, switch(b, "p1", 1), move("protect"))
+        self.assertTrue(all(s.sides["p2"].boosts["atk"] == -1 for _, s in br))
+        b = state([("Garchomp", ["earthquake"]), ("Salamence", [])], [("Metagross", ["protect"])])
+        self.known(b.sides["p1"].mons[1], "Intimidate", "Leftovers")
+        self.known(b.sides["p2"].active, "Clear Body", "Leftovers")
+        br = resolve(b, switch(b, "p1", 1), move("protect"))
+        self.assertTrue(all(s.sides["p2"].boosts["atk"] == 0 for _, s in br))
+
+    def test_rocky_helmet_amb_contacte(self):
+        b = state([("Garchomp", ["dragonclaw"])], [("Hippowdon", ["slackoff"])])
+        self.known(b.sides["p1"].active, "Sand Veil", "Leftovers")
+        self.known(b.sides["p2"].active, "Sand Force", "Rocky Helmet")
+        b.sides["p1"].active.hp = 0.5
+        br = resolve(b, move("dragonclaw"), move("slackoff"), residual=False)
+        self.assertTrue(all(abs(s.sides["p1"].active.hp - (0.5 - 1 / 6)) < 1e-9 for _, s in br))
+
+    def test_variacio_del_dany_i_critics(self):
+        two = _outcomes(0.5, 0.5)                      # pot debilitar o no: dues branques
+        self.assertEqual(len(two), 2)
+        self.assertAlmostEqual(sum(p for p, _ in two), 1.0)
+        self.assertEqual(two[0][1], 0.5)
+        (p, d), = _outcomes(0.2, 1.0)                  # no pot debilitar ni amb un crític
+        self.assertEqual(p, 1.0)
+        self.assertAlmostEqual(d, 0.2 * (1 + 0.5 / 24))  # els crítics hi sumen de mitjana
+        self.assertEqual(_outcomes(2.0, 0.5), [(1.0, 0.5)])
+
+    def test_habilitat_de_la_mega(self):
+        b = state([("Mawile", ["playrough"])], [("Garchomp", ["protect"])])
+        self.known(b.sides["p1"].active, "Intimidate", "Mawilite")
+        br = resolve(b, Action("move", "playrough", mega=True), move("protect"))
+        for _, s in br:
+            mon = s.sides["p1"].active
+            self.assertEqual(mon.species, "Mawile-Mega")
+            self.assertEqual(view(s, "p1", mon).ability, "hugepower")
+
+
+class Pantalles(unittest.TestCase):
+    def test_reflect_divideix_el_dany_una_sola_vegada(self):
+        # Dragon Claw contra Heatran (poc eficaç): no debilita, i amb Reflect fa la meitat
+        b = state([("Garchomp", ["dragonclaw"])], [("Heatran", ["protect"])])
+        b.sides["p1"].active.ability, b.sides["p1"].active.item = "Sand Veil", "Leftovers"
+        b.sides["p2"].active.ability, b.sides["p2"].active.item = "Flash Fire", "Leftovers"
+        lost = lambda s: 1 - s.sides["p2"].active.hp      # noqa: E731
+        sense = expected(resolve(b, move("dragonclaw"), move("swordsdance"), residual=False), lost)
+        b.sides["p2"].conditions["reflect"] = 1
+        amb = expected(resolve(b, move("dragonclaw"), move("swordsdance"), residual=False), lost)
+        self.assertGreater(sense, 0.05)
+        self.assertAlmostEqual(amb / sense, 0.5, delta=0.03)
+        from aprenentatge import simulador as sim     # com fins al 20-12: per quatre
+        saved = dict(sim.SIM_OPTIONS)
+        sim.SIM_OPTIONS.update({"fidel": False, "pantalles_un_cop": False})
+        try:
+            twice = expected(resolve(b, move("dragonclaw"), move("swordsdance"), residual=False), lost)
+        finally:
+            sim.SIM_OPTIONS.clear()
+            sim.SIM_OPTIONS.update(saved)
+        b.sides["p2"].conditions.pop("reflect")
+        self.assertAlmostEqual(twice / sense, 0.25, delta=0.03)

@@ -49,8 +49,9 @@ REFERENCE = {False: ROOT / "results" / "qualitat" / "resultats.json",          #
              True: ROOT / "results" / "qualitat_apren" / "resultats.json"}     # aprenent (per defecte)
 
 # Valoració d'una decisió per la pèrdua de Win% respecte de la millor opció. A les 58.974
-# decisions de validació i prova, el 17% perden 5 punts o més, el 9% 10 o més i el 2,7% 20
-# o més: una partida típica té 0-2 decisions marcades per jugador.
+# decisions de validació i prova (aprenent del rival, com l'informe; simulador del 20-12), el 16%
+# perden 5 punts o més, el 8% 10 o més i el 2,3% 20 o més: una partida típica té 0-2 decisions
+# marcades per jugador.
 DECISION_LABELS = ((20.0, "errada greu", "??"), (10.0, "error", "?"), (5.0, "imprecisió", "?!"))
 BEST_TOLERANCE = 0.5                          # a menys de mig punt de la millor, és la millor
 KEY_MOMENTS, KEY_MIN_DELTA = 3, 8.0           # moments clau: com a molt 3, de 8 punts o més
@@ -974,8 +975,10 @@ def headline(r: dict) -> list[str]:
                    f"{m['win_despres']:.0f}%), sobretot per {m['frase']}.")
     worst = max(r["decisions"], key=lambda d: d["perdua"], default=None)
     if worst is not None and worst["perdua"] >= DECISION_LABELS[-1][0]:
+        # Truncat, com a la targeta de la decisió (informe_html.loss_text): 17,6 punts surt 17 a tot
+        # arreu, i no 18 aquí i −17 a la targeta.
         out.append(f"La decisió que més t'ha costat: al torn {worst['torn']}, {worst['nom_triada']} en lloc "
-                   f"{de(worst['nom_millor'])} ({worst['perdua']:.0f} punts menys).")
+                   f"{de(worst['nom_millor'])} ({int(worst['perdua'])} punts menys).")
     return out
 
 

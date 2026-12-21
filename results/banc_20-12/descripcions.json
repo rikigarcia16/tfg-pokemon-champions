@@ -1,0 +1,21 @@
+{
+ "_nota": "Rival «AgentHeuristic»: l'agent heurístic del 18-12-2026 (no aprèn, vista prèvia i estimador d'abans). Si no es diu el contrari, l'agent amb el model (equilibri, marge 4). «Correccions del 20-12»: simulador fidel (moviments del primer torn, Sucker Punch, Focus Sash, Sturdy, Disguise, Intimidate, baies, Rocky Helmet), variació del dany i crítics, i habilitats i objectes a l'estimador. «Vista prèvia del 19-12»: la vista prèvia amb el dany del 19-12 (opció preview_20_12=0, la de per defecte). Les tres primeres files són amb el codi del 19-12.",
+ "valor_mega_2700": "Megaevolucionar de seguida (mega_now)",
+ "valor_forcats_2700": "Mirar un torn endavant als canvis forçats (forced_lookahead)",
+ "valor_mega_forcats_2700": "mega_now + forced_lookahead",
+ "valor_simulador_estimador_2700": "Correccions del 20-12, vista prèvia amb el dany nou",
+ "valor_forcats_regles_2700": "El mateix + regles als canvis forçats (forced_rules)",
+ "valor_sense_rolls_2700": "Correccions del 20-12 sense la variació del dany, vista prèvia amb el dany nou",
+ "valor_correccions_2700": "Correccions del 20-12, vista prèvia del 19-12",
+ "valor_correccions_marge6_2700": "El mateix, marge 6",
+ "valor_correccions_marge8_2700": "El mateix, marge 8",
+ "valor_sense_objectes_2700": "El mateix, sense els objectes del rival no vistos (sim_items=0)",
+ "valor_sense_habilitats_2700": "Només el simulador del 20-12 (sense les habilitats a l'estimador)",
+ "valor_habilitats_2700": "Només l'estimador del 20-12 (habilitats i objectes), vista prèvia del 19-12",
+ "valor_control_2700": "Control: codi del 20-12 amb les correccions desactivades (configuració per defecte)",
+ "valor_control_repeticio_2700": "Control, repetició",
+ "valor_control_bots": "Control (configuració per defecte) contra els bots, 1.080 combats per rival",
+ "valor_correccions_bots": "Correccions del 20-12, vista prèvia del 19-12, contra els bots",
+ "heuristic_habilitats_2700": "Agent heurístic amb l'estimador del 20-12, vista prèvia del 19-12",
+ "heuristic_habilitats_vista_nova_2700": "Agent heurístic amb l'estimador del 20-12, també a la vista prèvia"
+}

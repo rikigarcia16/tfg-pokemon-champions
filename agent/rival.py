@@ -74,3 +74,11 @@ def likely_mega(species: str) -> str | None:
         return None
     form = max(u["formes_mega"].items(), key=lambda kv: kv[1])[0]
     return form if dex.species(form) else None
+
+
+def item_rate(species: str, item: str) -> float:
+    """Fracció dels objectes revelats de l'espècie que són 'item' (nom de Showdown, p. ex.
+    "Focus Sash"). Un objecte només es veu quan fa efecte: és una aproximació de la probabilitat
+    que el porti."""
+    u = usage(species)
+    return float(((u or {}).get("objectes_revelats") or {}).get(item, 0.0))

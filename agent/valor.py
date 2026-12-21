@@ -12,6 +12,24 @@ A cada torn:
      que valgui almenys MARGIN punts de Win% més: llavors tria aquesta. La traça desa les
      opcions amb el seu valor, la tria de les regles i què s'esperava que fes el rival: és la
      base de les explicacions. Amb margin=0 tria sempre l'opció de més valor.
+Opcions provades el 20-12-2026 i desactivades per defecte, perquè al banc de proves no
+milloren (notes/2026-12-20_millores_agent.txt):
+  - mega_now: si el Pokémon que la vista prèvia ha triat per megaevolucionar és al camp,
+    megaevoluciona amb el primer moviment, com fan les regles (el model ho pot endarrerir,
+    perquè valora tenir la mega per gastar). −1,3 ± 0,9 punts.
+  - forced_lookahead: en un canvi forçat (després d'un KO) cada opció es valora mirant el
+    torn següent, en lloc del model directament. −2,6 ± 1,8 punts.
+  - forced_rules: en un canvi forçat també es fa el que diuen les regles (el Pokémon amb
+    millor enfrontament), llevat que el model en vegi un que valgui MARGIN punts més.
+  - sim_fidel, sim_rolls, sim_items i abilities_20_12 (aquesta, de l'agent heurístic): les
+    correccions del 20-12 al simulador (moviments del primer torn, Sucker Punch, Focus Sash,
+    Sturdy, Disguise, Intimidate, baies, Rocky Helmet; variació del dany i crítics; objectes del
+    rival no vistos) i a l'estimador (habilitats i objectes). Fan més precisos el dany i els KO
+    previstos, i l'informe de partida les fa servir, però al banc de proves l'agent guanya menys
+    amb qualsevol d'elles: el 56,7–57,8% (marge 4, 6 o 8) contra el 59,7% sense. Per això, per
+    decidir, estan desactivades per defecte (notes/2026-12-20_millores_agent.txt).
+  - sim_screens_once: les pantalles divideixen el dany per dos una sola vegada (fins al 20-12
+    es comptaven dues vegades). Activada: és un error, i cap equip del banc de proves en porta.
 La vista prèvia (quins 3 Pokémon porta) és la de l'agent heurístic. Si el model no s'ha
 entrenat o el simulador falla en un torn, decideix l'agent heurístic.
 """
@@ -45,13 +63,23 @@ class ValueAgent(HeuristicAgent):
     # això el torneig del 17-12 no feia servir la taula per als moviments del rival.
     def __init__(self, *args, opponent: str = "nash", hypothetical_stab: bool | str = "usage",
                  switch_penalty: float = 0.0, margin: float | None = None, depth: int = 1,
-                 sim_self_drops: bool = True, sim_pivots: bool = True, **kwargs):
+                 sim_self_drops: bool = True, sim_pivots: bool = True, mega_now: bool = False,
+                 forced_lookahead: bool = False, forced_rules: bool = False, sim_fidel: bool = False,
+                 sim_rolls: bool = False, sim_items: bool = True, sim_screens_once: bool = True,
+                 **kwargs):
         super().__init__(*args, **kwargs)
         # Per mesurar les correccions del simulador per separat (afecta tot el procés).
         from aprenentatge import simulador
         simulador.SIM_OPTIONS["self_drops"] = sim_self_drops not in (False, "0", "False")
         simulador.SIM_OPTIONS["pivots"] = sim_pivots not in (False, "0", "False")
         simulador.SIM_OPTIONS["classic"] = self.classic     # també el simulador, com el 18-12
+        simulador.SIM_OPTIONS["fidel"] = sim_fidel not in (False, "0", "False")
+        simulador.SIM_OPTIONS["rolls"] = sim_rolls not in (False, "0", "False")
+        simulador.SIM_OPTIONS["objectes"] = sim_items not in (False, "0", "False")
+        simulador.SIM_OPTIONS["pantalles_un_cop"] = sim_screens_once not in (False, "0", "False")
+        self.mega_now = mega_now not in (False, "0", "False")
+        self.forced_lookahead = forced_lookahead not in (False, "0", "False")
+        self.forced_rules = forced_rules not in (False, "0", "False")
         self.opponent, self.hypothetical_stab = opponent, hypothetical_stab
         self.switch_penalty = switch_penalty
         # Amb margin, l'agent fa el que diuen les regles (agent heurístic) i només en canvia
@@ -139,8 +167,9 @@ class ValueAgent(HeuristicAgent):
         if not battle.force_switch:
             mega = self.may_mega(battle)
             for move in battle.available_moves:
-                mine.append(Action("move", move.id))
-                orders.append(self.create_order(move))
+                if not (mega and self.mega_now):     # amb mega_now, només les opcions amb mega
+                    mine.append(Action("move", move.id))
+                    orders.append(self.create_order(move))
                 if mega:
                     mine.append(Action("move", move.id, mega=True))
                     orders.append(self.create_order(move, mega=True))
@@ -152,7 +181,8 @@ class ValueAgent(HeuristicAgent):
         if len(mine) == 1:
             return orders[0]
         rule = None
-        if self.margin > 0 and not battle.force_switch:
+        use_rules = self.margin > 0 and (not battle.force_switch or self.forced_rules)
+        if use_rules:
             cands, _ = self._candidates(battle)
             if cands:
                 msgs = [o.message for o in orders]
@@ -165,7 +195,8 @@ class ValueAgent(HeuristicAgent):
                                     extra_rows=[] if rule is None else [rule])
         else:
             ev = option_values(st, key, self._model, mine=mine, forced=bool(battle.force_switch),
-                               opponent=self.opponent, hypothetical_stab=self.hypothetical_stab)
+                               opponent=self.opponent, hypothetical_stab=self.hypothetical_stab,
+                               lookahead=self.forced_lookahead)
         if ev is None:
             return None
         if self.switch_penalty and not battle.force_switch:
@@ -174,7 +205,7 @@ class ValueAgent(HeuristicAgent):
                     ev.values[i] -= self.switch_penalty
         rows = getattr(ev, "deep_rows", None) if deep else None
         best = max(rows, key=lambda i: ev.values[i]) if rows else ev.best()
-        if self.margin > 0 and not battle.force_switch:
+        if use_rules:
             if rule is not None and ev.values[best] - ev.values[rule] < self.margin:
                 best = rule
             elif rule is not None and best != rule:

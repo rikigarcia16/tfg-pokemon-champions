@@ -77,6 +77,35 @@ TYPE_BOOST_ABILITIES = {"transistor": ("Electric", 5325 / 4096), "dragonsmaw": (
 MOLD_BREAKERS = ("moldbreaker", "teravolt", "turboblaze")
 POISONED = (Status.PSN, Status.TOX)
 
+# Habilitats i objectes afegits el 20-12-2026 (l'estimador del 18-12, classic, no els té).
+# Multiplicadors de showdown/data/abilities.ts i items.ts; el mod champions no els canvia.
+# ABILITIES_20_12 = False els treu (aprenentatge/validar_dany.py el fa servir per comparar).
+ABILITIES_20_12 = True
+# Ofensives segons una marca del moviment (flags de showdown/data/moves.ts).
+FLAG_BOOST_ABILITIES = {"toughclaws": ("contact", 5325 / 4096), "ironfist": ("punch", 4915 / 4096),
+                        "strongjaw": ("bite", 1.5), "sharpness": ("slicing", 1.5),
+                        "megalauncher": ("pulse", 1.5), "punkrock": ("sound", 5325 / 4096)}
+TYPE_BOOST_ABILITIES_20_12 = {"steelworker": ("Steel", 1.5), "rockypayload": ("Rock", 1.5),
+                              "waterbubble": ("Water", 2.0)}
+# Defensives: tipus (o marca) del moviment que redueixen a la meitat.
+HALVING_ABILITIES = {"thickfat": ("Fire", "Ice"), "heatproof": ("Fire",), "waterbubble": ("Fire",),
+                     "purifyingsalt": ("Ghost",)}
+HALVING_FLAG_ABILITIES = {"fluffy": "contact", "auraguard": "contact", "punkrock": "sound"}
+RESIST_BERRIES = {
+    "occaberry": "Fire", "passhoberry": "Water", "wacanberry": "Electric", "rindoberry": "Grass",
+    "yacheberry": "Ice", "chopleberry": "Fighting", "kebiaberry": "Poison", "shucaberry": "Ground",
+    "cobaberry": "Flying", "payapaberry": "Psychic", "tangaberry": "Bug", "chartiberry": "Rock",
+    "kasibberry": "Ghost", "habanberry": "Dragon", "colburberry": "Dark", "babiriberry": "Steel",
+    "roseliberry": "Fairy", "chilanberry": "Normal",
+}
+
+
+def resist_berry(item: str | None, move_type: str, eff: float) -> bool:
+    """La baia redueix a la meitat aquest cop (supereficaç del seu tipus; Chilan, qualsevol
+    atac Normal)."""
+    berry_type = RESIST_BERRIES.get(item or "")
+    return berry_type == move_type and (eff > 1 or berry_type == "Normal")
+
 
 def is_mega(species: str) -> bool:
     """Forma mega ("Gengar-Mega", "gengarmega", "Charizard-Mega-Y"...)."""
@@ -291,6 +320,10 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
     el resultat és una esperança, no el pitjor cas.
     """
     breaks = any(att.has_ability(a) for a in MOLD_BREAKERS)
+    new = ABILITIES_20_12 and not att.classic      # habilitats i objectes del 20-12-2026
+    flags = ((dex.move(move_id) or {}).get("flags") or []) if (new and move_id) else []
+    if new and bp <= 60:           # Technician (abans dels altres canvis de potència)
+        bp *= 1 + 0.5 * att.chance("technician")
     if move_type == "Normal":
         for ability, new_type in ATE_ABILITIES.items():
             if att.has_ability(ability):
@@ -339,20 +372,64 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
     for ability, (boost_type, factor) in TYPE_BOOST_ABILITIES.items():
         if move_type == boost_type and att.has_ability(ability):
             attack *= factor
+    weather = weather or {}
+    sunny = (Weather.SUNNYDAY in weather or Weather.DESOLATELAND in weather
+             or att.has_ability("megasol"))  # Mega Sol: els seus atacs es fan com amb sol
+    if new:
+        if physical and move_id not in ("bodypress", "foulplay"):   # Huge Power, Pure Power: Atac ×2
+            attack *= 1 + att.chance("hugepower") + att.chance("purepower")
+        if not physical and sunny:                    # Solar Power: At. Esp. ×1,5 amb sol
+            attack *= 1 + 0.5 * att.chance("solarpower")
+        for ability, (boost_type, factor) in TYPE_BOOST_ABILITIES_20_12.items():
+            if move_type == boost_type:
+                attack *= 1 + (factor - 1) * att.chance(ability)
+        if physical and not breaks:                   # Fur Coat: Defensa ×2
+            defense *= 1 + dfn.chance("furcoat")
     damage = math.floor(math.floor(22 * bp * attack / defense) / 50) + 2
 
     mods = RANDOM_ROLL_MEAN * eff * hits * not_immune
     if move_type in att.types:
         mods *= 2.0 if att.has_ability("adaptability") else 1.5
+    elif new:                                         # Protean, Libero: STAB amb tots els moviments
+        mods *= 1 + 0.5 * min(1.0, att.chance("protean") + att.chance("libero"))
+    if new:
+        for ability, (flag, factor) in FLAG_BOOST_ABILITIES.items():
+            if flag in flags:
+                mods *= 1 + (factor - 1) * att.chance(ability)
+        if hits == 1:                                 # Parental Bond: un segon cop al 25%
+            mods *= 1 + 0.25 * att.chance("parentalbond")
+        if att.fainted_allies:                        # Supreme Overlord: +10% per company caigut
+            mods *= 1 + 0.1 * min(att.fainted_allies, 5) * att.chance("supremeoverlord")
+        if Weather.SANDSTORM in weather and move_type in ("Rock", "Ground", "Steel"):
+            mods *= 1 + (5325 / 4096 - 1) * att.chance("sandforce")
+        if move_type == "Fairy":                      # Fairy Aura (de qualsevol dels dos)
+            aura = 1 - (1 - att.chance("fairyaura")) * (1 - dfn.chance("fairyaura"))
+            mods *= 1 + (5448 / 4096 - 1) * aura
+        if eff < 1:                                   # Tinted Lens: els no gaire eficaços ×2
+            mods *= 1 + att.chance("tintedlens")
+        if not breaks:
+            for ability, types in HALVING_ABILITIES.items():
+                if move_type in types:
+                    mods *= 1 - 0.5 * dfn.chance(ability)
+            for ability, flag in HALVING_FLAG_ABILITIES.items():
+                if flag in flags:
+                    mods *= 1 - 0.5 * dfn.chance(ability)
+            if move_type == "Fire":                   # Fluffy: el foc li fa el doble
+                mods *= 1 + dfn.chance("fluffy")
+            if not physical:
+                mods *= 1 - 0.5 * dfn.chance("icescales")
+            if eff > 1:                               # Filter, Solid Rock: supereficaços ×0,75
+                mods *= 1 - 0.25 * (dfn.chance("filter") + dfn.chance("solidrock"))
+        if eff > 1:
+            mods *= 1 - 0.25 * dfn.chance("prismarmor")   # Prism Armor no es pot ignorar
+        if not dfn.item_lost and resist_berry(dfn.item, move_type, eff):
+            mods *= 0.5
     if physical and statused:
         # Guts: ×1,5 i la cremada no redueix el dany; sense Guts, la cremada el redueix a la
         # meitat (Facade no). Amb l'habilitat desconeguda, esperança entre les dues opcions.
         burn = 0.5 if att.status == Status.BRN and move_id != "facade" else 1.0
         p_guts = att.chance("guts")
         mods *= p_guts * 1.5 + (1 - p_guts) * burn
-    weather = weather or {}
-    sunny = (Weather.SUNNYDAY in weather or Weather.DESOLATELAND in weather
-             or att.has_ability("megasol"))  # Mega Sol: els seus atacs es fan com amb sol
     if sunny:
         mods *= {"Fire": 1.5, "Water": 0.5}.get(move_type, 1.0)
     elif Weather.RAINDANCE in weather or Weather.PRIMORDIALSEA in weather:

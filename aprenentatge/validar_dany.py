@@ -36,8 +36,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import agent.estimator as estimator
 from agent import dex
-from agent.estimator import _damage, damage_fraction
+from agent.estimator import RANDOM_ROLL_MEAN, _damage, damage_fraction
 from agent.inferencia import Calibrador, mon_key
 from aprenentatge.construir_dataset import read_replays
 from aprenentatge.cops import Hit, HitTracker
@@ -75,6 +76,11 @@ def hit_record(h: Hit, calibrators: dict) -> dict | None:
            "defensor": h.dfn.species, "ps_abans": h.hp_before, "real": real,
            "debilita": h.hp_after <= 0, "pantalla": bool(h.screens)}
     out["pred_agent"] = damage_fraction(h.att, h.dfn, h.move, h.weather)
+    estimator.ABILITIES_20_12 = False      # l'estimador sense les habilitats i objectes del 20-12
+    try:
+        out["pred_19_12"] = damage_fraction(h.att, h.dfn, h.move, h.weather)
+    finally:
+        estimator.ABILITIES_20_12 = True
     if dex.to_id(h.move) in SPECIAL_MOVES:
         hits = mv["multihit"] or 1
         out["pred_abans"] = _damage(h.att, h.dfn, mv["type"], mv["basePower"], mv["category"] == "Physical",
@@ -107,13 +113,28 @@ def game_hits(log: str) -> list[dict]:
     return rows
 
 
+ROLLS = np.linspace(0.85, 1.0, 16)      # variació aleatòria del dany, sobre el màxim
+
+
+def p_ko_rolls(pred: pd.Series, hp: pd.Series) -> np.ndarray:
+    """Probabilitat de KO amb la variació aleatòria del dany (sense crítics, que aquí no hi
+    són): la fracció dels 16 valors, del 85% al 100% del màxim, que arriben als PS que tenia.
+    És el que fa el simulador des del 20-12-2026 (aprenentatge/simulador.py, _outcomes)."""
+    top = pred.to_numpy()[:, None] / RANDOM_ROLL_MEAN * ROLLS[None, :]
+    return (top >= hp.to_numpy()[:, None] - 1e-9).mean(axis=1)
+
+
 def summary(d: pd.DataFrame, col: str) -> dict:
     x = d[~d["debilita"]]
     err = x["real"] - x[col]
     ratio = np.log(np.clip(x["real"], 1e-3, None) / np.clip(x[col], 1e-3, None))
     ko = d[d["real"] > 0]
     pred_ko = ko[col] >= ko["ps_abans"]
+    real_ko = ko["debilita"].to_numpy(dtype=float)
+    brier_det = float(((pred_ko.to_numpy(dtype=float) - real_ko) ** 2).mean()) if len(ko) else float("nan")
+    brier_rolls = float(((p_ko_rolls(ko[col], ko["ps_abans"]) - real_ko) ** 2).mean()) if len(ko) else float("nan")
     return {"cops": int(len(x)), "error_absolut_mitja": round(float(err.abs().mean()) * 100, 2),
+            "brier_ko_determinista": round(brier_det, 4), "brier_ko_rolls": round(brier_rolls, 4),
             "biaix_mitja": round(float(err.mean()) * 100, 2),
             "rati_mediana": round(float(np.exp(ratio.median())), 3),
             "dins_10_punts": round(float((err.abs() <= 0.10).mean()), 3),
@@ -178,6 +199,13 @@ def main():
     res = {"partides": len(games), "cops": int(len(d)), "partides_ajust": TUNING_GAMES,
            "ajust_n0_error_absolut": tuning, "n0": float(best),
            "grups": {g: {c: summary(x, c) for c in cols} for g, x in groups.items()}}
+    # Les habilitats i objectes del 20-12-2026: només els cops on canvia la predicció.
+    changed = d[((d["pred_agent"] - d["pred_19_12"]).abs() > 1e-9) & ~d["pantalla"]]
+    res["habilitats_20_12"] = {"cops_afectats": int(len(changed)),
+                               "fraccio_afectats": round(len(changed) / max(1, int((~d["pantalla"]).sum())), 3),
+                               "abans": summary(changed, "pred_19_12"), "ara": summary(changed, "pred_agent"),
+                               "tots_abans": summary(d[~d["pantalla"]], "pred_19_12"),
+                               "tots_ara": summary(d[~d["pantalla"]], "pred_agent")}
     special = d[d["moviment"].map(dex.to_id).isin(SPECIAL_MOVES) & ~d["pantalla"]] if "pred_abans" in d else d.iloc[:0]
     res["moviments_especials"] = {
         m: {"abans": summary(x, "pred_abans"), "ara": summary(x, "pred_agent")}
@@ -197,6 +225,21 @@ def main():
             L.append(f"| {grp} | {lab} | {s['cops']} | {s['error_absolut_mitja']} | {s['biaix_mitja']:+} | "
                      f"{s['rati_mediana']} | {s['dins_10_punts']:.0%} | {s['ko_encert']:.0%} | "
                      f"{s['ko_previst_i_no']:.0%} | {s['ko_real_no_previst']:.0%} |")
+    h20 = res["habilitats_20_12"]
+    L += ["", "## Habilitats i objectes afegits el 20-12-2026", "",
+          "Huge Power, Tough Claws, Parental Bond, Protean, Solar Power, Technician, Fur Coat, Thick Fat,",
+          "Fluffy, Filter, Aura Guard, les baies que redueixen el dany i unes quantes més. Primer, només els cops",
+          f"on canvia la predicció ({h20['cops_afectats']}, el {h20['fraccio_afectats']:.0%} dels cops sense pantalles);",
+          "després, tots els cops sense pantalles.", "",
+          "| Cops | Estimador | Error absolut mitjà | Biaix | Dins ±10 punts | Encert de KO | Brier del KO (sí/no) | Brier del KO (amb rolls) |",
+          "|---|---|---|---|---|---|---|---|"]
+    for grp, a, n in (("on canvia", h20["abans"], h20["ara"]), ("tots", h20["tots_abans"], h20["tots_ara"])):
+        for lab, s_ in (("19-12", a), ("20-12", n)):
+            L.append(f"| {grp} | {lab} | {s_['error_absolut_mitja']} | {s_['biaix_mitja']:+} | {s_['dins_10_punts']:.0%} | "
+                     f"{s_['ko_encert']:.0%} | {s_['brier_ko_determinista']} | {s_['brier_ko_rolls']} |")
+    L += ["", "«Brier del KO»: error quadràtic mitjà de la probabilitat de KO prevista (0 és perfecte). «Sí/no»: KO si",
+          "el dany mitjà arriba als PS, com feia el simulador fins al 19-12; «amb rolls»: la fracció dels 16 valors de",
+          "dany que hi arriben, com fa ara."]
     if res["moviments_especials"]:
         L += ["", "## Moviments amb potència o estadística especials", "",
               "Abans del 19-12-2026 l'estimador els calculava com un atac normal del seu tipus "

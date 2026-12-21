@@ -4,14 +4,14 @@
  "amb_error": 0,
  "errors": {},
  "segons": {
-  "mitjana": 2.58,
-  "mediana": 2.12,
-  "p90": 4.77,
-  "p99": 9.25,
-  "maxim": 14.88
+  "mitjana": 3.55,
+  "mediana": 3.07,
+  "p90": 6.02,
+  "p99": 12.37,
+  "maxim": 21.79
  },
  "kb": {
-  "mediana": 39.8,
+  "mediana": 39.6,
   "maxim": 114.6
  },
  "torns_mitjana": 9.4,
@@ -20,37 +20,37 @@
   "sense_cap": 67
  },
  "marcades": {
-  "mitjana": 1.51,
+  "mitjana": 1.44,
   "distribucio": {
-   "0": 475,
-   "1": 358,
-   "2": 144,
-   "3": 119,
-   "4": 42,
-   "5": 96
+   "0": 510,
+   "1": 330,
+   "2": 165,
+   "3": 87,
+   "4": 55,
+   "5": 87
   },
-  "amb_4_o_mes": 138,
-  "imprecisions": 799,
-  "errors": 718,
-  "errades_greus": 345
+  "amb_4_o_mes": 142,
+  "imprecisions": 785,
+  "errors": 686,
+  "errades_greus": 304
  },
  "moments": {
   "mitjana": 2.64,
   "sense_cap": 62,
   "causes": {
-   "previst": 999,
-   "atzar": 827,
-   "rival": 651,
+   "previst": 1026,
+   "atzar": 785,
+   "rival": 672,
    "torn": 576,
-   "decisio": 199
+   "decisio": 193
   },
   "sense_alternativa": 135
  },
- "precisio_mitjana": 89.0,
+ "precisio_mitjana": 89.9,
  "problemes": {},
  "avisos": {},
  "frases": {
-  "total": 9811,
-  "diferents": 4730
+  "total": 9709,
+  "diferents": 4675
  }
 }

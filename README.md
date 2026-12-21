@@ -82,16 +82,19 @@ poke-env, sense errors. En quatre execucions el resultat ha estat estable (94–
 .venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador aprenentatge.test_informe agent.test_servidor_web -v
 ```
 
-142 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús, pantalles,
+161 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús, pantalles,
 Body Press, Foul Play, Knock Off, Last Respects, Weather Ball, Slow Start, el que s'aprèn del rival, la
 velocitat amb Tailwind, Trick Room i el temps, la velocitat apresa de l'ordre dels torns, els
-atacs amb prioritat del rival i l'estimador del 18-12 del rival de referència), la vista
-prèvia per trios, el lector de repeticions (estat per torn, accions, Il·lusió, finals de
+atacs amb prioritat del rival, l'estimador del 18-12 del rival de referència, les habilitats i
+els objectes del 20-12 i la configuració amb què decideixen els agents), la vista prèvia per
+trios (també amb el dany del 19-12), el lector de repeticions (estat per torn, accions, Il·lusió, finals de
 partida), les característiques del model (simetria, velocitat efectiva, avantatge de tipus), la
 precisió i el simulador d'un torn (ordre, precisió, Protect, trampes, megues, baixades pròpies,
-U-turn, dos torns, joc de suma zero), l'informe de partida (narració i sort, d'on ve el dany,
-apostrofació, frases del «per què», equips del servidor, escapament del HTML i una prova de punta
-a punta) i el servidor web (clau d'invitació, camins fora del client, informes per codi, equips
+U-turn, dos torns, joc de suma zero, pantalles comptades un sol cop, i la fidelitat del 20-12:
+Fake Out, Sucker Punch, Focus Sash, Disguise, Intimidate, Rocky Helmet, variació del dany i crítics,
+objectes del rival que no s'han vist), l'informe de partida (narració i sort, d'on ve el dany,
+apostrofació, frases del «per què», el resum i la targeta diuen la mateixa pèrdua, equips del
+servidor, escapament del HTML i una prova de punta a punta) i el servidor web (clau d'invitació, camins fora del client, informes per codi, equips
 de prova, una partida acabada a la vista prèvia, pont al WebSocket del joc i una partida sencera
 d'un jugador que entra pel servidor web, rep l'enllaç al xat i obre l'informe). Les dues últimes necessiten el servidor del joc obert (si
 no hi és, se salten) i la partida sencera, que no hi hagi cap altre `TFGAgent` connectat.
@@ -197,11 +200,30 @@ del 42% al 22% de victòries, i ara en guanya el 58%. Totes les variants:
 [`results/banc_19-12/resum.md`](results/banc_19-12/resum.md); detall a
 `notes/2026-12-19_millores_agent.txt`.
 
-Amb la taula d'ús i el simulador corregit del 19-12-2026 (3.500 partides, 58.974 decisions):
-els jugadors trien la millor opció el 61% de les vegades, i cada 100 punts de rànquing ho fan
-un 1,3% més sovint (± 0,4; entre persones, +1,6% ± 1,1). Amb `--aprendre`, a cada torn es fa
-servir també el que s'ha après del rival als torns anteriors (dany i velocitat;
-`results/qualitat_apren/`): surt el mateix, +1,2% ± 0,4.
+El 20-12-2026 es van afegir a l'estimador les habilitats i els objectes que més canvien el dany
+a M-D (Huge Power, Tough Claws, Parental Bond, Thick Fat, Fluffy, baies...), i al simulador els
+moviments del primer torn, Sucker Punch, Focus Sash i Sturdy, Disguise, Intimidate, Rocky Helmet
+i la variació del dany amb els crítics. El dany i els KO previstos s'acosten molt més als reals
+(secció següent), però **l'agent amb el model hi guanya menys**: al banc de proves, amb
+qualsevol d'aquestes correccions es queda entre el 52% i el 58%. La causa més gran era la vista
+prèvia, que amb el dany nou triava uns altres trios. Per això, per decidir, els dos agents fan
+servir l'estimador i el simulador del 19-12, amb l'habilitat de la mega a la vista i les
+pantalles comptades un sol cop (fins al 20-12 el simulador les comptava dues vegades). Així
+l'agent amb el model guanya el **59,7%** (3.223 de 5.400 combats, IC 95% 58–61%). El 19-12 en feia el
+58,3%: la diferència, +1,4 ± 1,2 punts (error estàndard), no és significativa. Contra els bots juga com el 19-12: 94,8% contra
+l'aleatori, 91,8% contra el de màxima potència i 80,6% contra el de poke-env (1.080 combats per
+rival).
+Les correccions es queden com a opcions (`--opcio abilities_20_12=1`, `sim_fidel=1`,
+`sim_rolls=1`), i l'informe de partida i `aprenentatge.qualitat` les fan servir. Totes les
+variants: [`results/banc_20-12/resum.md`](results/banc_20-12/resum.md); detall a
+`notes/2026-12-20_millores_agent.txt`.
+
+Amb l'estimador i el simulador del 20-12-2026, que són els que fa servir l'informe (3.500
+partides, 58.974 decisions): els jugadors trien la millor opció el 62% de les vegades, i cada 100
+punts de rànquing ho fan un 1,4% més sovint (± 0,4, IC 95%; entre persones, +2,3% ± 1,1). Amb els
+del 19-12 sortia pràcticament el mateix (+1,3% ± 0,4). Amb `--aprendre`, a cada torn es fa servir
+també el que s'ha après del rival als torns anteriors (dany i velocitat;
+`results/qualitat_apren/`, d'on surt la mitjana dels jugadors de l'informe): +1,3% ± 0,4.
 
 ## Informe de partida per al jugador
 
@@ -260,8 +282,9 @@ comprova que no falli, que les xifres quadrin (probabilitats entre 0 i 100, les 
 moment clau sumen el canvi, cada decisió marcada té el seu perquè) i que el text no tingui restes
 (identificadors sense traduir, apòstrofs que falten, `None`...). Resultat
 ([results/informe_revisio/resum.md](results/informe_revisio/resum.md)): cap error, cap problema
-i cap avís; 2,1 s per informe (mediana, un fil; el 90% per sota de 4,8 s); pàgines de 40 KB;
-7,6 decisions jutjades i 1,5 de marcades per informe, de mitjana. La primera passada va trobar
+i cap avís; 3,1 s per informe (mediana, un fil; el 90% per sota de 6,0 s); pàgines de 40 KB;
+7,6 decisions jutjades i 1,4 de marcades per informe, de mitjana. (Són les xifres amb l'estimador
+i el simulador del 20-12, els que fa servir l'informe; amb els del 19-12, 2,1 s i 1,5 marcades.) La primera passada va trobar
 83 noms interns al text («psn», «steelbeam» en lloc de «verí» i «Steel Beam») i una decisió
 marcada sense perquè per una diferència d'arrodoniment, i llegint les frases d'una prova amb 12
 informes van sortir apòstrofs que faltaven («en lloc de Aura Sphere»). Tot està corregit. Les dades de cada informe i una mostra de pàgines són
@@ -351,7 +374,11 @@ pocs cops. Quan ja s'han vist cops del mateix Pokémon, l'error baixa de 8,5 a 5
 PS i els KO reals que no s'esperaven, del 14% al 10%. Des del 19-12-2026 l'estimador també
 calcula bé Body Press, Foul Play, Knock Off, Last Respects i Weather Ball (gairebé el 4% dels
 atacs); per exemple, l'error de Last Respects baixa de 31,6 a 11,8 punts i el de Body Press,
-de 19,8 a 8,9.
+de 19,8 a 8,9. Des del 20-12-2026 també té les habilitats i els objectes que més canvien el dany
+a M-D: als 6.503 cops on canvia la predicció, l'error baixa de 13,4 a 9,2 punts i el biaix, de
++8,0 a −0,8. La probabilitat de KO amb la variació del dany (16 valors del 85% al 100% del màxim)
+i els crítics baixa l'error de Brier de 0,099 a 0,080. Per decidir, els agents fan servir
+l'estimador del 19-12, perquè al banc de proves hi guanyen més (secció de l'agent amb el model).
 
 Els dos agents ho fan servir en directe (`learn=True`, per defecte) i també aprenen la
 velocitat del rival (`learn_speed=True`): quan els dos fan un moviment de la mateixa
@@ -447,7 +474,7 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `aprenentatge/revisar_informes.py` | Revisió de l'informe amb les 617 partides de prova (`results/informe_revisio/`) |
 | `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C); `teams/meta/`: 10 equips del metajoc |
-| `memoria/` | Memòria del TFG, figures i Product Vision Board |
+| `memoria/` | Memòria del TFG, figures i Product Vision Board (figures: `memoria/font/figures.py`; captures de l'informe: `memoria/font/captures_informe.py`) |
 | `notes/` | Notes de treball de cada pas |
 | `prova_jugadors/` | Protocol, full de consentiment i qüestionari de la prova pilot |
 | `informes/`, `replays/` | Informes (a `informes/web/`, per codi) i logs dels combats contra l'agent (no es versionen: hi surten noms) |
@@ -486,6 +513,15 @@ git -C showdown checkout cbdc851
   (`aprenentatge.qualitat`) cal posar-ne un per procés, o tot va unes 3 vegades més lent.
 - Un model que prediu bé qui guanya (AUC) no és per força bo per triar jugades: sense
   restriccions monòtones, l'agent que en feia cas guanyava el 7% contra l'agent heurístic.
+- El mateix passa amb les peces de l'agent: un estimador de dany i un simulador més precisos,
+  validats amb cops reals, el van fer guanyar 2–3 punts menys al banc de proves (secció de
+  l'agent amb el model). Arreglar els combats perduts que s'han mirat tampoc no vol dir guanyar-ne
+  més: cada canvi s'ha de mesurar amb el banc complet.
+- Al banc de proves, el mateix codi dona gairebé el mateix resultat (1.612 i 1.611 victòries de
+  2.700): els dos agents són deterministes i cada parell d'equips acaba quasi sempre igual. Per
+  això les variants es comparen parell a parell.
+- Amb molts processos alhora (24 del banc de proves i 8 de `aprenentatge.qualitat`), Windows es
+  pot quedar sense memòria virtual en carregar XGBoost (WinError 1455): cal repartir-los.
 
 ## Limitacions conegudes (feina del TFG)
 
@@ -498,6 +534,10 @@ git -C showdown checkout cbdc851
 - El simulador mira un sol torn endavant (mirar-ne dos no millora). Fer cas del model a totes
   les decisions fa l'agent massa prudent: per això segueix les regles de l'agent heurístic
   llevat que el model hi vegi una opció 4 punts de Win% millor.
+- Per decidir, els agents fan servir l'estimador i el simulador del 19-12, menys precisos que
+  els del 20-12: amb els nous guanyen 2–3 punts menys al banc de proves, i no se n'ha trobat la
+  causa exacta. La vista prèvia puntua cada Pokémon només pel dany (sense velocitat, prioritat
+  ni habilitats com Emergency Exit).
 - No es modelen el bloqueig dels objectes Choice del rival, Weakness Policy, Unaware ni els
   terrenys (Psychic Terrain bloqueja la prioritat; Expanding Force, Grassy Glide). Choice
   Band, Choice Specs i Assault Vest del rival només es tenen en compte si s'han revelat.

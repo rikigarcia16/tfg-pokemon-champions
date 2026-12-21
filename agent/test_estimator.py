@@ -549,3 +549,122 @@ class SlowStart(unittest.TestCase):
         self.assertTrue(at_preview(v).slow_start)
         v.slow_start, v.classic = False, True
         self.assertFalse(at_preview(v).slow_start)      # el rival de referència no el tenia
+
+
+class HabilitatsIObjectes20_12(unittest.TestCase):
+    """Habilitats i objectes que canvien el dany, afegits el 20-12-2026. L'estimador del 18-12
+    (classic) no els té."""
+
+    def assertRatio(self, a: float, b: float, expected: float, delta: float = 0.04):
+        self.assertAlmostEqual(ratio(a, b), expected, delta=delta)
+
+    def test_huge_power_dobla_els_atacs_fisics(self):
+        import dataclasses
+        rival = opponent("garchomp", ability="roughskin")
+        mega = own("mawilemega", ability="hugepower")
+        base = own("mawilemega", ability="intimidate")
+        self.assertRatio(damage_fraction(mega, rival, "playrough"), damage_fraction(base, rival, "playrough"), 2.0)
+        self.assertEqual(damage_fraction(mega, rival, "moonblast"), damage_fraction(base, rival, "moonblast"))
+        classic = dataclasses.replace(mega, classic=True)
+        self.assertEqual(damage_fraction(classic, rival, "playrough"), damage_fraction(base, rival, "playrough"))
+
+    def test_tough_claws_nomes_amb_contacte(self):
+        rival = opponent("heatran", ability="flamebody")
+        claws, other = own("garchomp", ability="toughclaws"), own("garchomp", ability="roughskin")
+        self.assertRatio(damage_fraction(claws, rival, "dragonclaw"), damage_fraction(other, rival, "dragonclaw"), 1.3)
+        self.assertEqual(damage_fraction(claws, rival, "earthquake"), damage_fraction(other, rival, "earthquake"))
+
+    def test_technician_parental_bond_i_protean(self):
+        rival = opponent("garchomp", ability="roughskin")
+        self.assertRatio(damage_fraction(own("scizor", ability="technician"), rival, "bulletpunch"),
+                         damage_fraction(own("scizor", ability="swarm"), rival, "bulletpunch"), 1.5)
+        self.assertEqual(damage_fraction(own("scizor", ability="technician"), rival, "uturn"),
+                         damage_fraction(own("scizor", ability="swarm"), rival, "uturn"))
+        self.assertRatio(damage_fraction(own("kangaskhanmega", ability="parentalbond"), rival, "doubleedge"),
+                         damage_fraction(own("kangaskhanmega", ability="scrappy"), rival, "doubleedge"), 1.25)
+        self.assertRatio(damage_fraction(own("greninja", ability="protean"), rival, "icebeam"),
+                         damage_fraction(own("greninja", ability="torrent"), rival, "icebeam"), 1.5)
+
+    def test_habilitats_defensives_i_mold_breaker(self):
+        att = own("charizard", ability="blaze")
+        thick, plain = dex_opponent("snorlax", ability="thickfat"), dex_opponent("snorlax", ability="immunity")
+        self.assertRatio(damage_fraction(att, thick, "flamethrower"), damage_fraction(att, plain, "flamethrower"), 0.5)
+        breaker = own("garchomp", ability="moldbreaker")
+        self.assertEqual(damage_fraction(breaker, thick, "fireblast"), damage_fraction(breaker, plain, "fireblast"))
+        filt, other = dex_opponent("garchomp", ability="filter"), dex_opponent("garchomp", ability="roughskin")
+        self.assertRatio(damage_fraction(own("weavile"), filt, "iciclecrash"),
+                         damage_fraction(own("weavile"), other, "iciclecrash"), 0.75)
+        fur, nofur = dex_opponent("persian", ability="furcoat"), dex_opponent("persian", ability="limber")
+        self.assertRatio(damage_fraction(own("garchomp"), fur, "earthquake"),
+                         damage_fraction(own("garchomp"), nofur, "earthquake"), 0.5, delta=0.06)
+
+    def test_baia_que_redueix_el_dany(self):
+        att = own("dragonite", ability="multiscale")
+        held = dex_opponent("garchomp", ability="roughskin")
+        held.item = "habanberry"
+        plain = dex_opponent("garchomp", ability="roughskin")
+        self.assertRatio(damage_fraction(att, held, "dragonclaw"), damage_fraction(att, plain, "dragonclaw"), 0.5)
+        held.item_lost = True
+        self.assertEqual(damage_fraction(att, held, "dragonclaw"), damage_fraction(att, plain, "dragonclaw"))
+        self.assertEqual(damage_fraction(att, dex_opponent("garchomp", ability="roughskin"), "earthquake"),
+                         damage_fraction(att, plain, "earthquake"))
+
+
+class VistaPreviaAmbElDanyDel19_12(unittest.TestCase):
+    def test_la_vista_previa_no_fa_servir_les_habilitats_noves(self):
+        from unittest import mock
+
+        from . import estimator
+        from .heuristic import HeuristicAgent
+        agent = HeuristicAgent.__new__(HeuristicAgent)      # sense connectar-se al servidor
+        seen = []
+
+        def fake(self, battle):
+            seen.append(estimator.ABILITIES_20_12)
+            return "/team 123456"
+        with mock.patch.object(HeuristicAgent, "_teampreview", fake):
+            agent.preview_20_12 = False
+            self.assertEqual(agent.teampreview(None), "/team 123456")
+            agent.preview_20_12 = True
+            agent.teampreview(None)
+        self.assertEqual(seen, [False, True])
+        self.assertTrue(estimator.ABILITIES_20_12)          # després es torna a activar
+
+
+class ConfiguracioPerDecidir(unittest.TestCase):
+    """Per decidir, els agents fan servir el dany i el simulador del 19-12 (més les pantalles un
+    sol cop); l'informe i les validacions, els del 20-12 (els valors per defecte dels mòduls)."""
+
+    def setUp(self):
+        from aprenentatge import simulador
+        from . import estimator
+        self.saved = estimator.ABILITIES_20_12, dict(simulador.SIM_OPTIONS)
+
+    def tearDown(self):
+        from aprenentatge import simulador
+        from . import estimator
+        estimator.ABILITIES_20_12 = self.saved[0]
+        simulador.SIM_OPTIONS.clear()
+        simulador.SIM_OPTIONS.update(self.saved[1])
+
+    def test_valors_per_defecte(self):
+        from poke_env import AccountConfiguration
+
+        from aprenentatge import simulador
+        from . import estimator
+        from .heuristic import HeuristicAgent
+        from .valor import ValueAgent
+        self.assertTrue(estimator.ABILITIES_20_12)                     # mòdul: el del 20-12
+        self.assertTrue(simulador.SIM_OPTIONS["fidel"] and simulador.SIM_OPTIONS["rolls"])
+        HeuristicAgent(AccountConfiguration("ProvaConfig1", None), start_listening=False)
+        self.assertFalse(estimator.ABILITIES_20_12)
+        estimator.ABILITIES_20_12 = True
+        HeuristicAgent(AccountConfiguration("ProvaConfig2", None), start_listening=False, classic=True)
+        self.assertTrue(estimator.ABILITIES_20_12)                     # la referència no el toca
+        ValueAgent(AccountConfiguration("ProvaConfig3", None), start_listening=False)
+        self.assertFalse(estimator.ABILITIES_20_12)
+        self.assertFalse(simulador.SIM_OPTIONS["fidel"] or simulador.SIM_OPTIONS["rolls"])
+        self.assertTrue(simulador.SIM_OPTIONS["pantalles_un_cop"])
+        ValueAgent(AccountConfiguration("ProvaConfig4", None), start_listening=False,
+                   sim_fidel="1", sim_rolls="1", abilities_20_12="1")
+        self.assertTrue(estimator.ABILITIES_20_12 and simulador.SIM_OPTIONS["fidel"])

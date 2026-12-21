@@ -1,0 +1,1986 @@
+{
+ "format": "gen9championsbssregmd",
+ "agent": "valor",
+ "opcions_agent": {
+  "sim_items": "0"
+ },
+ "equips": [
+  "meta01",
+  "meta02",
+  "meta03",
+  "meta04",
+  "meta05",
+  "meta06",
+  "meta07",
+  "meta08",
+  "meta09",
+  "meta10"
+ ],
+ "combats_per_parell": 30,
+ "resum": [
+  {
+   "rival": "AgentHeuristic",
+   "victories": 1474,
+   "combats": 2700,
+   "taxa": 0.5459259259259259,
+   "ic95": [
+    0.5270935263591989,
+    0.5646278229979527
+   ],
+   "decisions": {
+    "decisions": 28229,
+    "overrides": 5573,
+    "fallbacks": 0,
+    "fraccio_canviades": 0.19742109178504375
+   },
+   "ordre": {
+    "torns": 12550,
+    "encert_suposit": 10684.5,
+    "encert_apres": 11368.0,
+    "torns_amb_previ": 7025,
+    "encert_suposit_previ": 5795.0,
+    "encert_apres_previ": 6478.5,
+    "taxa_encert_suposit": 0.8513545816733068,
+    "taxa_encert_apres": 0.905816733067729,
+    "taxa_encert_suposit_previ": 0.8249110320284697,
+    "taxa_encert_apres_previ": 0.9222064056939502
+   }
+  }
+ ],
+ "per_equip": {
+  "AgentHeuristic": {
+   "meta01": {
+    "com_agent": 0.5407407407407407,
+    "com_rival": 0.5037037037037038
+   },
+   "meta02": {
+    "com_agent": 0.5777777777777777,
+    "com_rival": 0.14814814814814814
+   },
+   "meta03": {
+    "com_agent": 0.31851851851851853,
+    "com_rival": 0.32592592592592595
+   },
+   "meta04": {
+    "com_agent": 0.8222222222222222,
+    "com_rival": 0.7888888888888889
+   },
+   "meta05": {
+    "com_agent": 0.6296296296296297,
+    "com_rival": 0.6666666666666667
+   },
+   "meta06": {
+    "com_agent": 0.37407407407407406,
+    "com_rival": 0.3407407407407408
+   },
+   "meta07": {
+    "com_agent": 0.7111111111111111,
+    "com_rival": 0.5444444444444445
+   },
+   "meta08": {
+    "com_agent": 0.6148148148148148,
+    "com_rival": 0.5814814814814815
+   },
+   "meta09": {
+    "com_agent": 0.29259259259259257,
+    "com_rival": 0.3555555555555555
+   },
+   "meta10": {
+    "com_agent": 0.5777777777777777,
+    "com_rival": 0.2851851851851852
+   }
+  }
+ },
+ "detall": [
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 162,
+    "encert_suposit": 162.0,
+    "encert_apres": 162.0,
+    "torns_amb_previ": 74,
+    "encert_suposit_previ": 74.0,
+    "encert_apres_previ": 74.0
+   },
+   "decisions": {
+    "decisions": 276,
+    "overrides": 24,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 1,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 147,
+    "encert_suposit": 135.0,
+    "encert_apres": 140.0,
+    "torns_amb_previ": 88,
+    "encert_suposit_previ": 79.0,
+    "encert_apres_previ": 84.0
+   },
+   "decisions": {
+    "decisions": 290,
+    "overrides": 26,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 61,
+    "encert_suposit": 61.0,
+    "encert_apres": 61.0,
+    "torns_amb_previ": 1,
+    "encert_suposit_previ": 1.0,
+    "encert_apres_previ": 1.0
+   },
+   "decisions": {
+    "decisions": 241,
+    "overrides": 89,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 24,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 60,
+    "encert_suposit": 48.0,
+    "encert_apres": 48.0,
+    "torns_amb_previ": 10,
+    "encert_suposit_previ": 1.0,
+    "encert_apres_previ": 1.0
+   },
+   "decisions": {
+    "decisions": 289,
+    "overrides": 70,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 14,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 103,
+    "encert_suposit": 75.0,
+    "encert_apres": 73.0,
+    "torns_amb_previ": 33,
+    "encert_suposit_previ": 19.0,
+    "encert_apres_previ": 17.0
+   },
+   "decisions": {
+    "decisions": 275,
+    "overrides": 23,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 16,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 58,
+    "encert_suposit": 58.0,
+    "encert_apres": 58.0,
+    "torns_amb_previ": 25,
+    "encert_suposit_previ": 25.0,
+    "encert_apres_previ": 25.0
+   },
+   "decisions": {
+    "decisions": 301,
+    "overrides": 93,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 19,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 90,
+    "encert_suposit": 89.0,
+    "encert_apres": 89.0,
+    "torns_amb_previ": 11,
+    "encert_suposit_previ": 10.0,
+    "encert_apres_previ": 10.0
+   },
+   "decisions": {
+    "decisions": 255,
+    "overrides": 67,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 12,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 58,
+    "encert_suposit": 56.0,
+    "encert_apres": 56.0,
+    "torns_amb_previ": 14,
+    "encert_suposit_previ": 14.0,
+    "encert_apres_previ": 14.0
+   },
+   "decisions": {
+    "decisions": 264,
+    "overrides": 40,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 4,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 333,
+    "encert_suposit": 59.0,
+    "encert_apres": 306.0,
+    "torns_amb_previ": 272,
+    "encert_suposit_previ": 19.0,
+    "encert_apres_previ": 266.0
+   },
+   "decisions": {
+    "decisions": 621,
+    "overrides": 203,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta01",
+   "combats": 30,
+   "victories": 14,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 88,
+    "encert_suposit": 59.0,
+    "encert_apres": 72.0,
+    "torns_amb_previ": 41,
+    "encert_suposit_previ": 12.0,
+    "encert_apres_previ": 25.0
+   },
+   "decisions": {
+    "decisions": 287,
+    "overrides": 69,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 6,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 134,
+    "encert_suposit": 120.0,
+    "encert_apres": 120.0,
+    "torns_amb_previ": 61,
+    "encert_suposit_previ": 53.0,
+    "encert_apres_previ": 53.0
+   },
+   "decisions": {
+    "decisions": 286,
+    "overrides": 26,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 27,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 93,
+    "encert_suposit": 0.0,
+    "encert_apres": 5.0,
+    "torns_amb_previ": 5,
+    "encert_suposit_previ": 0.0,
+    "encert_apres_previ": 5.0
+   },
+   "decisions": {
+    "decisions": 297,
+    "overrides": 30,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 253,
+    "encert_suposit": 253.0,
+    "encert_apres": 253.0,
+    "torns_amb_previ": 167,
+    "encert_suposit_previ": 167.0,
+    "encert_apres_previ": 167.0
+   },
+   "decisions": {
+    "decisions": 337,
+    "overrides": 198,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 26,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 130,
+    "encert_suposit": 73.0,
+    "encert_apres": 90.5,
+    "torns_amb_previ": 76,
+    "encert_suposit_previ": 36.0,
+    "encert_apres_previ": 53.5
+   },
+   "decisions": {
+    "decisions": 346,
+    "overrides": 148,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 158,
+    "encert_suposit": 125.0,
+    "encert_apres": 128.0,
+    "torns_amb_previ": 71,
+    "encert_suposit_previ": 68.0,
+    "encert_apres_previ": 71.0
+   },
+   "decisions": {
+    "decisions": 252,
+    "overrides": 87,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 26,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 105,
+    "encert_suposit": 91.5,
+    "encert_apres": 91.5,
+    "torns_amb_previ": 54,
+    "encert_suposit_previ": 53.5,
+    "encert_apres_previ": 53.5
+   },
+   "decisions": {
+    "decisions": 276,
+    "overrides": 36,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 199,
+    "encert_suposit": 198.0,
+    "encert_apres": 198.0,
+    "torns_amb_previ": 112,
+    "encert_suposit_previ": 112.0,
+    "encert_apres_previ": 112.0
+   },
+   "decisions": {
+    "decisions": 373,
+    "overrides": 157,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 394,
+    "encert_suposit": 389.0,
+    "encert_apres": 389.0,
+    "torns_amb_previ": 320,
+    "encert_suposit_previ": 320.0,
+    "encert_apres_previ": 320.0
+   },
+   "decisions": {
+    "decisions": 576,
+    "overrides": 360,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 2,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 40,
+    "encert_suposit": 40.0,
+    "encert_apres": 40.0,
+    "torns_amb_previ": 3,
+    "encert_suposit_previ": 3.0,
+    "encert_apres_previ": 3.0
+   },
+   "decisions": {
+    "decisions": 198,
+    "overrides": 31,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta02",
+   "combats": 30,
+   "victories": 27,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 383,
+    "encert_suposit": 383.0,
+    "encert_apres": 383.0,
+    "torns_amb_previ": 300,
+    "encert_suposit_previ": 300.0,
+    "encert_apres_previ": 300.0
+   },
+   "decisions": {
+    "decisions": 538,
+    "overrides": 351,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 3,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 75,
+    "encert_suposit": 63.5,
+    "encert_apres": 63.5,
+    "torns_amb_previ": 4,
+    "encert_suposit_previ": 4.0,
+    "encert_apres_previ": 4.0
+   },
+   "decisions": {
+    "decisions": 248,
+    "overrides": 12,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 6,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 108,
+    "encert_suposit": 91.0,
+    "encert_apres": 91.0,
+    "torns_amb_previ": 40,
+    "encert_suposit_previ": 36.0,
+    "encert_apres_previ": 36.0
+   },
+   "decisions": {
+    "decisions": 260,
+    "overrides": 28,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 98,
+    "encert_suposit": 98.0,
+    "encert_apres": 98.0,
+    "torns_amb_previ": 39,
+    "encert_suposit_previ": 39.0,
+    "encert_apres_previ": 39.0
+   },
+   "decisions": {
+    "decisions": 324,
+    "overrides": 38,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 62,
+    "encert_suposit": 62.0,
+    "encert_apres": 62.0,
+    "torns_amb_previ": 2,
+    "encert_suposit_previ": 2.0,
+    "encert_apres_previ": 2.0
+   },
+   "decisions": {
+    "decisions": 229,
+    "overrides": 0,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 27,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 103,
+    "encert_suposit": 73.0,
+    "encert_apres": 73.0,
+    "torns_amb_previ": 32,
+    "encert_suposit_previ": 32.0,
+    "encert_apres_previ": 32.0
+   },
+   "decisions": {
+    "decisions": 256,
+    "overrides": 0,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 17,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 166,
+    "encert_suposit": 124.0,
+    "encert_apres": 148.0,
+    "torns_amb_previ": 128,
+    "encert_suposit_previ": 99.0,
+    "encert_apres_previ": 123.0
+   },
+   "decisions": {
+    "decisions": 498,
+    "overrides": 34,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 11,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 171,
+    "encert_suposit": 79.0,
+    "encert_apres": 134.5,
+    "torns_amb_previ": 98,
+    "encert_suposit_previ": 15.0,
+    "encert_apres_previ": 70.5
+   },
+   "decisions": {
+    "decisions": 350,
+    "overrides": 88,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 212,
+    "encert_suposit": 134.0,
+    "encert_apres": 183.0,
+    "torns_amb_previ": 124,
+    "encert_suposit_previ": 75.0,
+    "encert_apres_previ": 124.0
+   },
+   "decisions": {
+    "decisions": 355,
+    "overrides": 0,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 5,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 109,
+    "encert_suposit": 34.0,
+    "encert_apres": 81.0,
+    "torns_amb_previ": 73,
+    "encert_suposit_previ": 26.0,
+    "encert_apres_previ": 73.0
+   },
+   "decisions": {
+    "decisions": 272,
+    "overrides": 21,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta03",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 75,
+    "encert_suposit": 73.0,
+    "encert_apres": 74.0,
+    "torns_amb_previ": 17,
+    "encert_suposit_previ": 15.0,
+    "encert_apres_previ": 16.0
+   },
+   "decisions": {
+    "decisions": 219,
+    "overrides": 2,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 4,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 77,
+    "encert_suposit": 56.0,
+    "encert_apres": 54.0,
+    "torns_amb_previ": 20,
+    "encert_suposit_previ": 13.0,
+    "encert_apres_previ": 11.0
+   },
+   "decisions": {
+    "decisions": 295,
+    "overrides": 27,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 2,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 208,
+    "encert_suposit": 143.0,
+    "encert_apres": 180.0,
+    "torns_amb_previ": 148,
+    "encert_suposit_previ": 106.0,
+    "encert_apres_previ": 143.0
+   },
+   "decisions": {
+    "decisions": 325,
+    "overrides": 88,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 118,
+    "encert_suposit": 118.0,
+    "encert_apres": 118.0,
+    "torns_amb_previ": 69,
+    "encert_suposit_previ": 69.0,
+    "encert_apres_previ": 69.0
+   },
+   "decisions": {
+    "decisions": 290,
+    "overrides": 87,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 27,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 89,
+    "encert_suposit": 82.0,
+    "encert_apres": 82.0,
+    "torns_amb_previ": 30,
+    "encert_suposit_previ": 30.0,
+    "encert_apres_previ": 30.0
+   },
+   "decisions": {
+    "decisions": 260,
+    "overrides": 22,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 8,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 93,
+    "encert_suposit": 89.5,
+    "encert_apres": 89.5,
+    "torns_amb_previ": 2,
+    "encert_suposit_previ": 2.0,
+    "encert_apres_previ": 2.0
+   },
+   "decisions": {
+    "decisions": 283,
+    "overrides": 1,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 25,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 98,
+    "encert_suposit": 91.0,
+    "encert_apres": 91.0,
+    "torns_amb_previ": 31,
+    "encert_suposit_previ": 31.0,
+    "encert_apres_previ": 31.0
+   },
+   "decisions": {
+    "decisions": 279,
+    "overrides": 46,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 15,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 74,
+    "encert_suposit": 61.0,
+    "encert_apres": 61.0,
+    "torns_amb_previ": 31,
+    "encert_suposit_previ": 31.0,
+    "encert_apres_previ": 31.0
+   },
+   "decisions": {
+    "decisions": 265,
+    "overrides": 30,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 165,
+    "encert_suposit": 165.0,
+    "encert_apres": 165.0,
+    "torns_amb_previ": 115,
+    "encert_suposit_previ": 115.0,
+    "encert_apres_previ": 115.0
+   },
+   "decisions": {
+    "decisions": 311,
+    "overrides": 121,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 67,
+    "encert_suposit": 67.0,
+    "encert_apres": 67.0,
+    "torns_amb_previ": 31,
+    "encert_suposit_previ": 31.0,
+    "encert_apres_previ": 31.0
+   },
+   "decisions": {
+    "decisions": 407,
+    "overrides": 189,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta04",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 0,
+    "encert_suposit": 0.0,
+    "encert_apres": 0.0,
+    "torns_amb_previ": 0,
+    "encert_suposit_previ": 0.0,
+    "encert_apres_previ": 0.0
+   },
+   "decisions": {
+    "decisions": 150,
+    "overrides": 0,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 137,
+    "encert_suposit": 137.0,
+    "encert_apres": 137.0,
+    "torns_amb_previ": 94,
+    "encert_suposit_previ": 94.0,
+    "encert_apres_previ": 94.0
+   },
+   "decisions": {
+    "decisions": 345,
+    "overrides": 63,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 83,
+    "encert_suposit": 83.0,
+    "encert_apres": 83.0,
+    "torns_amb_previ": 23,
+    "encert_suposit_previ": 23.0,
+    "encert_apres_previ": 23.0
+   },
+   "decisions": {
+    "decisions": 245,
+    "overrides": 24,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 140,
+    "encert_suposit": 77.0,
+    "encert_apres": 88.5,
+    "torns_amb_previ": 91,
+    "encert_suposit_previ": 42.0,
+    "encert_apres_previ": 53.5
+   },
+   "decisions": {
+    "decisions": 323,
+    "overrides": 38,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 3,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 100,
+    "encert_suposit": 94.5,
+    "encert_apres": 94.5,
+    "torns_amb_previ": 55,
+    "encert_suposit_previ": 55.0,
+    "encert_apres_previ": 55.0
+   },
+   "decisions": {
+    "decisions": 267,
+    "overrides": 34,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 20,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 92,
+    "encert_suposit": 92.0,
+    "encert_apres": 92.0,
+    "torns_amb_previ": 28,
+    "encert_suposit_previ": 28.0,
+    "encert_apres_previ": 28.0
+   },
+   "decisions": {
+    "decisions": 297,
+    "overrides": 80,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 2,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 88,
+    "encert_suposit": 88.0,
+    "encert_apres": 88.0,
+    "torns_amb_previ": 31,
+    "encert_suposit_previ": 31.0,
+    "encert_apres_previ": 31.0
+   },
+   "decisions": {
+    "decisions": 297,
+    "overrides": 30,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 27,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 155,
+    "encert_suposit": 127.0,
+    "encert_apres": 130.0,
+    "torns_amb_previ": 67,
+    "encert_suposit_previ": 48.0,
+    "encert_apres_previ": 51.0
+   },
+   "decisions": {
+    "decisions": 278,
+    "overrides": 82,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 13,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 104,
+    "encert_suposit": 94.0,
+    "encert_apres": 94.0,
+    "torns_amb_previ": 35,
+    "encert_suposit_previ": 35.0,
+    "encert_apres_previ": 35.0
+   },
+   "decisions": {
+    "decisions": 246,
+    "overrides": 10,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 12,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 82,
+    "encert_suposit": 82.0,
+    "encert_apres": 82.0,
+    "torns_amb_previ": 32,
+    "encert_suposit_previ": 32.0,
+    "encert_apres_previ": 32.0
+   },
+   "decisions": {
+    "decisions": 289,
+    "overrides": 46,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta05",
+   "combats": 30,
+   "victories": 3,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 288,
+    "encert_suposit": 247.0,
+    "encert_apres": 244.5,
+    "torns_amb_previ": 222,
+    "encert_suposit_previ": 181.0,
+    "encert_apres_previ": 178.5
+   },
+   "decisions": {
+    "decisions": 466,
+    "overrides": 259,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 21,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 385,
+    "encert_suposit": 355.0,
+    "encert_apres": 358.0,
+    "torns_amb_previ": 297,
+    "encert_suposit_previ": 277.0,
+    "encert_apres_previ": 280.0
+   },
+   "decisions": {
+    "decisions": 560,
+    "overrides": 13,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 118,
+    "encert_suposit": 83.0,
+    "encert_apres": 88.0,
+    "torns_amb_previ": 58,
+    "encert_suposit_previ": 32.0,
+    "encert_apres_previ": 37.0
+   },
+   "decisions": {
+    "decisions": 407,
+    "overrides": 92,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 16,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 442,
+    "encert_suposit": 389.0,
+    "encert_apres": 404.5,
+    "torns_amb_previ": 356,
+    "encert_suposit_previ": 318.0,
+    "encert_apres_previ": 333.5
+   },
+   "decisions": {
+    "decisions": 566,
+    "overrides": 31,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 94,
+    "encert_suposit": 83.0,
+    "encert_apres": 85.5,
+    "torns_amb_previ": 36,
+    "encert_suposit_previ": 27.0,
+    "encert_apres_previ": 29.5
+   },
+   "decisions": {
+    "decisions": 201,
+    "overrides": 22,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 19,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 126,
+    "encert_suposit": 108.0,
+    "encert_apres": 109.5,
+    "torns_amb_previ": 41,
+    "encert_suposit_previ": 38.0,
+    "encert_apres_previ": 39.5
+   },
+   "decisions": {
+    "decisions": 289,
+    "overrides": 76,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 1,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 94,
+    "encert_suposit": 15.0,
+    "encert_apres": 66.0,
+    "torns_amb_previ": 58,
+    "encert_suposit_previ": 5.0,
+    "encert_apres_previ": 56.0
+   },
+   "decisions": {
+    "decisions": 276,
+    "overrides": 11,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 18,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 136,
+    "encert_suposit": 136.0,
+    "encert_apres": 136.0,
+    "torns_amb_previ": 83,
+    "encert_suposit_previ": 83.0,
+    "encert_apres_previ": 83.0
+   },
+   "decisions": {
+    "decisions": 329,
+    "overrides": 78,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 28,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 142,
+    "encert_suposit": 120.0,
+    "encert_apres": 127.5,
+    "torns_amb_previ": 81,
+    "encert_suposit_previ": 60.0,
+    "encert_apres_previ": 67.5
+   },
+   "decisions": {
+    "decisions": 372,
+    "overrides": 140,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 23,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 249,
+    "encert_suposit": 249.0,
+    "encert_apres": 249.0,
+    "torns_amb_previ": 168,
+    "encert_suposit_previ": 168.0,
+    "encert_apres_previ": 168.0
+   },
+   "decisions": {
+    "decisions": 764,
+    "overrides": 516,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta06",
+   "combats": 30,
+   "victories": 27,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 163,
+    "encert_suposit": 139.0,
+    "encert_apres": 138.0,
+    "torns_amb_previ": 89,
+    "encert_suposit_previ": 76.0,
+    "encert_apres_previ": 75.0
+   },
+   "decisions": {
+    "decisions": 340,
+    "overrides": 90,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 3,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 119,
+    "encert_suposit": 119.0,
+    "encert_apres": 119.0,
+    "torns_amb_previ": 48,
+    "encert_suposit_previ": 48.0,
+    "encert_apres_previ": 48.0
+   },
+   "decisions": {
+    "decisions": 293,
+    "overrides": 1,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 12,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 260,
+    "encert_suposit": 199.0,
+    "encert_apres": 241.0,
+    "torns_amb_previ": 179,
+    "encert_suposit_previ": 130.0,
+    "encert_apres_previ": 172.0
+   },
+   "decisions": {
+    "decisions": 370,
+    "overrides": 51,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 1,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 204,
+    "encert_suposit": 204.0,
+    "encert_apres": 204.0,
+    "torns_amb_previ": 146,
+    "encert_suposit_previ": 146.0,
+    "encert_apres_previ": 146.0
+   },
+   "decisions": {
+    "decisions": 400,
+    "overrides": 49,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 27,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 92,
+    "encert_suposit": 92.0,
+    "encert_apres": 92.0,
+    "torns_amb_previ": 38,
+    "encert_suposit_previ": 38.0,
+    "encert_apres_previ": 38.0
+   },
+   "decisions": {
+    "decisions": 229,
+    "overrides": 36,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 16,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 73,
+    "encert_suposit": 73.0,
+    "encert_apres": 73.0,
+    "torns_amb_previ": 20,
+    "encert_suposit_previ": 20.0,
+    "encert_apres_previ": 20.0
+   },
+   "decisions": {
+    "decisions": 237,
+    "overrides": 31,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 3,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 64,
+    "encert_suposit": 64.0,
+    "encert_apres": 64.0,
+    "torns_amb_previ": 18,
+    "encert_suposit_previ": 18.0,
+    "encert_apres_previ": 18.0
+   },
+   "decisions": {
+    "decisions": 255,
+    "overrides": 23,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 25,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 225,
+    "encert_suposit": 205.0,
+    "encert_apres": 204.5,
+    "torns_amb_previ": 141,
+    "encert_suposit_previ": 128.0,
+    "encert_apres_previ": 127.5
+   },
+   "decisions": {
+    "decisions": 361,
+    "overrides": 33,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 3,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 118,
+    "encert_suposit": 74.0,
+    "encert_apres": 101.0,
+    "torns_amb_previ": 51,
+    "encert_suposit_previ": 20.0,
+    "encert_apres_previ": 47.0
+   },
+   "decisions": {
+    "decisions": 281,
+    "overrides": 63,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 51,
+    "encert_suposit": 51.0,
+    "encert_apres": 51.0,
+    "torns_amb_previ": 1,
+    "encert_suposit_previ": 1.0,
+    "encert_apres_previ": 1.0
+   },
+   "decisions": {
+    "decisions": 187,
+    "overrides": 1,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta07",
+   "combats": 30,
+   "victories": 4,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 60,
+    "encert_suposit": 57.0,
+    "encert_apres": 59.0,
+    "torns_amb_previ": 3,
+    "encert_suposit_previ": 1.0,
+    "encert_apres_previ": 3.0
+   },
+   "decisions": {
+    "decisions": 160,
+    "overrides": 45,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 21,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 268,
+    "encert_suposit": 268.0,
+    "encert_apres": 268.0,
+    "torns_amb_previ": 200,
+    "encert_suposit_previ": 200.0,
+    "encert_apres_previ": 200.0
+   },
+   "decisions": {
+    "decisions": 512,
+    "overrides": 62,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 24,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 112,
+    "encert_suposit": 112.0,
+    "encert_apres": 112.0,
+    "torns_amb_previ": 55,
+    "encert_suposit_previ": 55.0,
+    "encert_apres_previ": 55.0
+   },
+   "decisions": {
+    "decisions": 261,
+    "overrides": 34,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 9,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 333,
+    "encert_suposit": 333.0,
+    "encert_apres": 333.0,
+    "torns_amb_previ": 276,
+    "encert_suposit_previ": 276.0,
+    "encert_apres_previ": 276.0
+   },
+   "decisions": {
+    "decisions": 477,
+    "overrides": 14,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 26,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 107,
+    "encert_suposit": 104.0,
+    "encert_apres": 104.0,
+    "torns_amb_previ": 24,
+    "encert_suposit_previ": 23.5,
+    "encert_apres_previ": 23.5
+   },
+   "decisions": {
+    "decisions": 265,
+    "overrides": 16,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 7,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 121,
+    "encert_suposit": 114.0,
+    "encert_apres": 114.0,
+    "torns_amb_previ": 61,
+    "encert_suposit_previ": 57.0,
+    "encert_apres_previ": 57.0
+   },
+   "decisions": {
+    "decisions": 254,
+    "overrides": 54,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 10,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 82,
+    "encert_suposit": 80.5,
+    "encert_apres": 80.5,
+    "torns_amb_previ": 30,
+    "encert_suposit_previ": 30.0,
+    "encert_apres_previ": 30.0
+   },
+   "decisions": {
+    "decisions": 325,
+    "overrides": 56,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 18,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 26,
+    "encert_suposit": 26.0,
+    "encert_apres": 26.0,
+    "torns_amb_previ": 0,
+    "encert_suposit_previ": 0.0,
+    "encert_apres_previ": 0.0
+   },
+   "decisions": {
+    "decisions": 229,
+    "overrides": 39,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 68,
+    "encert_suposit": 68.0,
+    "encert_apres": 68.0,
+    "torns_amb_previ": 15,
+    "encert_suposit_previ": 15.0,
+    "encert_apres_previ": 15.0
+   },
+   "decisions": {
+    "decisions": 215,
+    "overrides": 18,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 4,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 90,
+    "encert_suposit": 90.0,
+    "encert_apres": 90.0,
+    "torns_amb_previ": 34,
+    "encert_suposit_previ": 34.0,
+    "encert_apres_previ": 34.0
+   },
+   "decisions": {
+    "decisions": 240,
+    "overrides": 30,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta08",
+   "combats": 30,
+   "victories": 22,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 176,
+    "encert_suposit": 122.0,
+    "encert_apres": 116.5,
+    "torns_amb_previ": 89,
+    "encert_suposit_previ": 67.0,
+    "encert_apres_previ": 61.5
+   },
+   "decisions": {
+    "decisions": 287,
+    "overrides": 11,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta01",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 317,
+    "encert_suposit": 317.0,
+    "encert_apres": 317.0,
+    "torns_amb_previ": 255,
+    "encert_suposit_previ": 255.0,
+    "encert_apres_previ": 255.0
+   },
+   "decisions": {
+    "decisions": 440,
+    "overrides": 3,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta02",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 24,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 200,
+    "encert_suposit": 158.0,
+    "encert_apres": 176.0,
+    "torns_amb_previ": 110,
+    "encert_suposit_previ": 68.0,
+    "encert_apres_previ": 86.0
+   },
+   "decisions": {
+    "decisions": 295,
+    "overrides": 30,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta03",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 0,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 115,
+    "encert_suposit": 115.0,
+    "encert_apres": 115.0,
+    "torns_amb_previ": 55,
+    "encert_suposit_previ": 55.0,
+    "encert_apres_previ": 55.0
+   },
+   "decisions": {
+    "decisions": 262,
+    "overrides": 20,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta04",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 30,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 30,
+    "encert_suposit": 30.0,
+    "encert_apres": 30.0,
+    "torns_amb_previ": 0,
+    "encert_suposit_previ": 0.0,
+    "encert_apres_previ": 0.0
+   },
+   "decisions": {
+    "decisions": 122,
+    "overrides": 0,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta05",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 41,
+    "encert_suposit": 32.0,
+    "encert_apres": 32.0,
+    "torns_amb_previ": 2,
+    "encert_suposit_previ": 2.0,
+    "encert_apres_previ": 2.0
+   },
+   "decisions": {
+    "decisions": 203,
+    "overrides": 22,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta06",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 1,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 231,
+    "encert_suposit": 208.0,
+    "encert_apres": 204.5,
+    "torns_amb_previ": 167,
+    "encert_suposit_previ": 146.0,
+    "encert_apres_previ": 142.5
+   },
+   "decisions": {
+    "decisions": 398,
+    "overrides": 84,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta07",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 133,
+    "encert_suposit": 122.0,
+    "encert_apres": 123.5,
+    "torns_amb_previ": 67,
+    "encert_suposit_previ": 57.0,
+    "encert_apres_previ": 58.5
+   },
+   "decisions": {
+    "decisions": 231,
+    "overrides": 12,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta08",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 22,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 285,
+    "encert_suposit": 156.0,
+    "encert_apres": 161.5,
+    "torns_amb_previ": 223,
+    "encert_suposit_previ": 114.0,
+    "encert_apres_previ": 119.5
+   },
+   "decisions": {
+    "decisions": 418,
+    "overrides": 37,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta09",
+   "equip_rival": "meta10",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 29,
+    "encert_suposit": 29.0,
+    "encert_apres": 29.0,
+    "torns_amb_previ": 0,
+    "encert_suposit_previ": 0.0,
+    "encert_apres_previ": 0.0
+   },
+   "decisions": {
+    "decisions": 181,
+    "overrides": 1,
+    "fallbacks": 0
+   }
+  },
+  {
+   "rival": "AgentHeuristic",
+   "equip_agent": "meta10",
+   "equip_rival": "meta09",
+   "combats": 30,
+   "victories": 29,
+   "errors_agent": 0,
+   "ordre": {
+    "torns": 85,
+    "encert_suposit": 85.0,
+    "encert_apres": 85.0,
+    "torns_amb_previ": 0,
+    "encert_suposit_previ": 0.0,
+    "encert_apres_previ": 0.0
+   },
+   "decisions": {
+    "decisions": 230,
+    "overrides": 0,
+    "fallbacks": 0
+   }
+  }
+ ]
+}

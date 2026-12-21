@@ -19,8 +19,17 @@ Un torn (resolve):
        pantalles, Tailwind, Trick Room, Substitute, Leech Seed, Protect
   4. final del torn: cremada, verí, tempesta de sorra, Leftovers, Leech Seed, Grassy Terrain
   5. qui cau és substituït (el que té més PS dels coneguts; si no, un de la vista prèvia)
-No modela: atacs de dos torns, objectes Choice del rival, cops crítics (van dins de la
-mitjana de dany de l'estimador), efectes secundaris amb probabilitat (cremar, retrocedir...).
+Des del 20-12-2026 (SIM_OPTIONS["fidel"] i ["rolls"]; notes/2026-12-20_millores_agent.txt):
+  - Fake Out i First Impression només funcionen el primer torn al camp; Fake Out fa retrocedir
+  - Sucker Punch i Thunderclap fallen si el rival canvia, fa un moviment d'estat o ja s'ha mogut
+  - Focus Sash i Sturdy (amb tots els PS, un cop que debilitaria el deixa a 1 PS), Disguise,
+    Intimidate en entrar, les baies que redueixen el dany (es gasten), Sitrus Berry, Rocky
+    Helmet, Rough Skin, Iron Barbs i el retrocés de Life Orb
+  - variació aleatòria del dany (16 valors del 85% al 100% del màxim) i cops crítics (1/24,
+    ×1,5): si un cop pot debilitar o no, dues branques (la del KO i la que no)
+  - la forma mega fa servir la seva habilitat (Mawile-Mega: Huge Power, no Intimidate)
+No modela: atacs de dos torns, objectes Choice del rival, efectes secundaris amb probabilitat
+(cremar, retrocedir llevat de Fake Out...).
 
 Valor de les opcions (option_values): els dos jugadors trien alhora, així que es construeix
 la matriu W[a][b] = Win% del jugador si ell fa a i el rival fa b, i es resol com un joc de
@@ -42,8 +51,9 @@ from poke_env.battle import Status, Weather
 from scipy.optimize import linprog
 
 from agent import dex, rival
-from agent.estimator import (HYPOTHETICAL_STAB_BP, SP_ASSUMED, SPEED_NATURE_ASSUMED, View, _damage,
-                             best_damage, damage_fraction)
+from agent.estimator import (HYPOTHETICAL_STAB_BP, MOLD_BREAKERS, RANDOM_ROLL_MEAN, SP_ASSUMED,
+                             SPEED_NATURE_ASSUMED, View, _damage, best_damage, damage_fraction,
+                             resist_berry)
 from aprenentatge.caracteristiques import views
 from aprenentatge.parser import STATS, Battle, Mon, to_id
 
@@ -58,8 +68,26 @@ CANT_CHANCE = {"slp": 2 / 3, "par": 0.25, "frz": 0.8}
 # Correccions del 19-12-2026 (per poder-les mesurar per separat al banc de proves): baixades
 # pròpies dels atacs i canvi després d'U-turn, Flip Turn, Volt Switch...
 SIM_OPTIONS = {"self_drops": True, "pivots": True, "classic": False}   # classic: estimador del 18-12
+# Correccions del 20-12-2026 (notes/2026-12-20_millores_agent.txt): "fidel" (moviments del primer
+# torn, Sucker Punch, Focus Sash i Sturdy, Disguise, Intimidate, baies, Rocky Helmet...) i "rolls"
+# (variació aleatòria del dany i cops crítics: branca de KO i branca sense).
+SIM_OPTIONS.update({"fidel": True, "rolls": True})
+# "objectes": amb "fidel", si els objectes del rival que encara no s'han vist (Focus Sash, Sitrus
+# Berry, Rocky Helmet) es tenen en compte amb la seva freqüència a les repeticions.
+SIM_OPTIONS["objectes"] = True
+# "pantalles_un_cop": Reflect, Light Screen i Aurora Veil divideixen el dany per dos una sola
+# vegada. Fins al 20-12 es dividia aquí i a l'estimador (la vista porta les pantalles des del
+# 18-12), és a dir, per quatre; "classic" ho manté com era.
+SIM_OPTIONS["pantalles_un_cop"] = True
 OPPONENT_UNIFORM_MIX = 0.25
 NOT_FOE_TARGETS = ("self", "allySide", "foeSide", "all", "allyTeam", "adjacentAllyOrSelf")
+FIRST_TURN_MOVES = {"fakeout", "firstimpression", "matblock"}
+SUCKER_MOVES = {"suckerpunch", "thunderclap"}
+CRIT_CHANCE = 1 / 24
+ROLLS = np.linspace(0.85, 1.0, 16)          # variació aleatòria del dany, sobre el màxim
+# Habilitats que no deixen que Intimidate baixi l'Atac (Guard Dog el puja).
+INTIMIDATE_IMMUNE = ("clearbody", "whitesmoke", "fullmetalbody", "hypercutter", "innerfocus",
+                     "oblivious", "owntempo", "scrappy", "mirrorarmor", "guarddog")
 
 
 # ------------------------------------------------------------------ accions
@@ -112,6 +140,7 @@ def clone(b: Battle) -> Battle:
         ns.boosts = dict(s.boosts)
         ns.volatiles = set(s.volatiles)
         ns.conditions = dict(s.conditions)
+        ns.moves_this_entry = list(getattr(s, "moves_this_entry", []))
         ns.by_ident = {}
         ns.stats = getattr(s, "stats", {})
         nb.sides[key] = ns
@@ -145,6 +174,10 @@ def view(b: Battle, key: str, mon: Mon) -> View:
         stats["spe"] = int(stats["spe"] * SPEED_NATURE_ASSUMED)
     active = mon is side.active
     possible = [to_id(a) for a in entry.get("abilities", [])]
+    ability = to_id(mon.ability) if mon.ability else None
+    if ability and possible and ability not in possible and not SIM_OPTIONS["classic"]:
+        # l'habilitat revelada era la d'abans de megaevolucionar (Mawile: Intimidate → Huge Power)
+        ability = possible[0] if len(possible) == 1 else None
     has_slow_start = to_id(mon.ability) == "slowstart" if mon.ability else possible == ["slowstart"]
     v = View(
         species=mon.species, types=entry["types"], stats=stats, hp_frac=mon.hp,
@@ -152,7 +185,7 @@ def view(b: Battle, key: str, mon: Mon) -> View:
         item=None if mon.item_lost or not mon.item else to_id(mon.item),
         item_lost=bool(mon.item_lost),
         fainted_allies=sum(m.fainted for m in side.mons),
-        ability=to_id(mon.ability) if mon.ability else None,
+        ability=ability,
         possible_abilities=possible,
         moves=list(mon.moves), is_opponent=not exact,
         slow_start=has_slow_start and (not active or "slowstart" in side.volatiles),
@@ -252,6 +285,7 @@ def _switch(b: Battle, key: str, target: Mon) -> None:
     side.active = target
     side.boosts = dict.fromkeys(STATS, 0)
     side.volatiles = set()
+    side.moves_this_entry = []
     possible = [to_id(a) for a in (_entry(target.species) or {}).get("abilities", [])]
     if (to_id(target.ability) == "slowstart") if target.ability else possible == ["slowstart"]:
         side.volatiles.add("slowstart")      # Slow Start torna a començar en entrar
@@ -267,6 +301,28 @@ def _switch(b: Battle, key: str, target: Mon) -> None:
     if side.conditions.get("stickyweb") and "Flying" not in types:
         side.boosts["spe"] = -1
     _faint_check(target)
+
+
+def _entry_ability(b: Battle, key: str) -> None:
+    """Intimidate quan entra el Pokémon de 'key': −1 d'Atac a l'actiu del rival, llevat de les
+    habilitats que ho impedeixen (Defiant hi suma +2 d'Atac i Competitive +2 d'At. Esp.)."""
+    if not _fidel():
+        return
+    me, opp = b.sides[key].active, b.sides[_other(key)]
+    foe = opp.active
+    if me is None or me.fainted or foe is None or foe.fainted or not view(b, key, me).likely("intimidate"):
+        return
+    fv = view(b, _other(key), foe)
+    if fv.likely("guarddog"):
+        opp.boosts["atk"] = min(6, opp.boosts.get("atk", 0) + 1)
+        return
+    if any(fv.likely(a) for a in INTIMIDATE_IMMUNE):
+        return
+    opp.boosts["atk"] = max(-6, opp.boosts.get("atk", 0) - 1)
+    if fv.likely("defiant"):
+        opp.boosts["atk"] = min(6, opp.boosts["atk"] + 2)
+    if fv.likely("competitive"):
+        opp.boosts["spa"] = min(6, opp.boosts.get("spa", 0) + 2)
 
 
 def _status_immune(status: str, types: list[str], move_id: str) -> bool:
@@ -288,11 +344,189 @@ def _move_data(b: Battle, key: str, act: Action) -> tuple[dict | None, str | Non
     return dex.move(act.what), act.what
 
 
-def _apply_move(b: Battle, key: str, act: Action) -> list[tuple[float, Battle]]:
-    """Aplica el moviment de 'key' i retorna les branques (probabilitat, estat)."""
+def _fidel() -> bool:
+    """Correccions del 20-12-2026 (SIM_OPTIONS["fidel"]); mai amb l'estimador del 18-12."""
+    return SIM_OPTIONS["fidel"] and not SIM_OPTIONS["classic"]
+
+
+def _attacks_later(b: Battle, opp_key: str, opp_act: Action | None, first: bool) -> bool:
+    """Si el rival farà un atac després d'aquest moviment (Sucker Punch i Thunderclap fallen
+    si el rival canvia, fa un moviment d'estat o ja s'ha mogut)."""
+    if opp_act is None:
+        return True
+    if not first or opp_act.kind not in ("move", "stab"):
+        return False
+    if opp_act.kind == "stab":
+        return True
+    mv, _ = _move_data(b, opp_key, opp_act)
+    return mv is not None and mv["category"] != "Status"
+
+
+def _item_p(mon: Mon, v: View, item_id: str, item_name: str) -> float:
+    """Probabilitat que porti l'objecte: 1 o 0 si se sap (o s'ha gastat); si és del rival i no
+    s'ha vist, la fracció d'objectes revelats de l'espècie a la taula d'ús."""
+    if mon.item_lost:
+        return 0.0
+    if mon.item:
+        return float(to_id(mon.item) == item_id)
+    return rival.item_rate(mon.species, item_name) if v.is_opponent and SIM_OPTIONS["objectes"] else 0.0
+
+
+def _disguised(mon: Mon) -> bool:
+    return to_id(mon.species) == "mimikyu" and (not mon.ability or to_id(mon.ability) == "disguise")
+
+
+def _outcomes(dmg: float, hp: float) -> list[tuple[float, float]]:
+    """Dany d'un cop amb la variació aleatòria i els crítics. L'estimador dona la mitjana
+    (×0,925 del màxim); cada cop fa del 85% al 100% del màxim (16 valors igual de probables) i
+    un crític (1/24) en fa ×1,5. Dues branques: la del KO i la que no (amb el seu dany mitjà);
+    per sota del 2% de probabilitat una branca no es fa."""
+    if dmg <= 0 or hp <= 0:
+        return [(1.0, dmg)]
+    top = dmg / RANDOM_ROLL_MEAN
+    vals = np.concatenate([top * ROLLS, 1.5 * top * ROLLS])
+    w = np.concatenate([np.full(16, (1 - CRIT_CHANCE) / 16), np.full(16, CRIT_CHANCE / 16)])
+    ko = vals >= hp - 1e-9
+    p_ko = float(w[ko].sum())
+    if p_ko >= 0.98:
+        return [(1.0, hp)]
+    rest = float((w[~ko] * vals[~ko]).sum() / w[~ko].sum())
+    if p_ko <= 0.02:
+        return [(1.0, rest)]
+    return [(p_ko, hp), (1 - p_ko, rest)]
+
+
+def _p_survive(mon: Mon, v: View, mv: dict, breaks: bool) -> float:
+    """Focus Sash o Sturdy: amb tots els PS, un cop que el debilitaria el deixa a 1 PS (no
+    amb els atacs de diversos cops; Mold Breaker ignora Sturdy, no la Focus Sash)."""
+    if mv.get("multihit"):
+        return 0.0
+    p_sash = _item_p(mon, v, "focussash", "Focus Sash")
+    p_sturdy = 0.0 if breaks else v.chance("sturdy")
+    return 1 - (1 - p_sash) * (1 - p_sturdy)
+
+
+def _hit(hit: Battle, key: str, act: Action, mv: dict, move_id: str | None) -> list[tuple[float, Battle]]:
+    """Un atac que encerta. Branques (probabilitat, estat): amb rolls, la del KO i la que no;
+    amb Focus Sash o Sturdy, la que el deixa a 1 PS."""
+    opp_key = _other(key)
+    hs, ho = hit.sides[key], hit.sides[opp_key]
+    me_h, foe_h = hs.active, ho.active
+    att, dfn = view(hit, key, me_h), view(hit, opp_key, foe_h)
+    physical = mv["category"] == "Physical"
+    if act.kind == "stab":
+        dmg = _damage(att, dfn, act.what, HYPOTHETICAL_STAB_BP, physical, _weather(hit))
+    else:
+        dmg = damage_fraction(att, dfn, move_id, _weather(hit))
+    twice = SIM_OPTIONS["classic"] or not (_fidel() or SIM_OPTIONS["pantalles_un_cop"])
+    if twice and (ho.conditions.get("auroraveil") or (physical and ho.conditions.get("reflect"))
+                  or (not physical and ho.conditions.get("lightscreen"))):
+        dmg *= 0.5                         # com fins al 20-12: un altre cop, a més de l'estimador
+    if "substitute" in ho.volatiles:
+        if dmg >= 0.25:
+            ho.volatiles.discard("substitute")
+        return [(1.0, hit)]
+    fidel = _fidel()
+    breaks = any(att.has_ability(a) for a in MOLD_BREAKERS)
+    if fidel and dmg > 0 and not breaks and _disguised(foe_h):
+        foe_h.hp -= 1 / 8                  # Disguise: no rep el cop, perd 1/8 dels PS i es trenca
+        foe_h.species = "Mimikyu-Busted"
+        _faint_check(foe_h)
+        return [(1.0, hit)]
+    outcomes = _outcomes(dmg, foe_h.hp) if fidel and SIM_OPTIONS["rolls"] else [(1.0, dmg)]
+    survive = _p_survive(foe_h, dfn, mv, breaks) if fidel and foe_h.hp >= 1 - 1e-9 else 0.0
+    branches = []
+    for q, d in outcomes:
+        splits = [(1.0, False)]
+        if survive > 0 and d >= foe_h.hp - 1e-9:
+            splits = [(survive, True), (1 - survive, False)] if survive < 1 else [(1.0, True)]
+        for r, saved in splits:
+            if q * r <= 1e-12:
+                continue
+            st = hit if (len(outcomes) == 1 and len(splits) == 1) else clone(hit)
+            _deal(st, key, mv, move_id, d, saved, att, dfn, fidel)
+            branches.append((q * r, st))
+    return branches
+
+
+def _deal(st: Battle, key: str, mv: dict, move_id: str | None, d: float, saved: bool,
+          att: View, dfn: View, fidel: bool) -> None:
+    """Treu d al defensor de st i aplica el que va lligat al cop."""
+    opp_key = _other(key)
+    me_h, foe_h = st.sides[key].active, st.sides[opp_key].active
+    if saved:                              # Focus Sash o Sturdy: es queda amb 1 PS
+        d = foe_h.hp - 1 / max(dfn.max_hp, 1)
+        if to_id(foe_h.item or "") == "focussash":
+            foe_h.item_lost = True
+    dealt = max(0.0, min(d, foe_h.hp))
+    before = foe_h.hp
+    foe_h.hp -= dealt
+    ratio = dfn.stats["hp"] / att.stats["hp"] if att.stats.get("hp") else 1.0
+    if mv["recoil"]:
+        me_h.hp -= dealt * ratio * mv["recoil"][0] / mv["recoil"][1]
+    if mv["drain"]:
+        me_h.hp = min(1.0, me_h.hp + dealt * ratio * mv["drain"][0] / mv["drain"][1])
+    _faint_check(foe_h)
+    if fidel and dealt > 0:
+        eff = dex.type_effectiveness(mv["type"], dfn.types)
+        if foe_h.item and not foe_h.item_lost and resist_berry(to_id(foe_h.item), mv["type"], eff):
+            foe_h.item_lost = True         # la baia que redueix el dany s'ha gastat
+        if not foe_h.fainted and before > 0.5 >= foe_h.hp:   # Sitrus Berry: +25% en baixar de la meitat
+            heal = 0.25 * _item_p(foe_h, dfn, "sitrusberry", "Sitrus Berry")
+            if heal:
+                foe_h.hp = min(1.0, foe_h.hp + heal)
+                if to_id(foe_h.item or "") == "sitrusberry":
+                    foe_h.item_lost = True
+        guard = 1 - att.chance("magicguard")
+        if "contact" in (mv.get("flags") or []):      # Rocky Helmet (1/6), Rough Skin, Iron Barbs (1/8)
+            me_h.hp -= guard * (_item_p(foe_h, dfn, "rockyhelmet", "Rocky Helmet") / 6
+                                + (dfn.chance("roughskin") + dfn.chance("ironbarbs")) / 8)
+        if me_h.item and not me_h.item_lost and to_id(me_h.item) == "lifeorb":
+            me_h.hp -= 0.1 * guard         # Life Orb (si se sap que la porta)
+    _faint_check(me_h)
+
+
+def _status_move(hit: Battle, key: str, mv: dict, move_id: str | None, targets_foe: bool) -> None:
+    opp_key = _other(key)
+    hs, ho = hit.sides[key], hit.sides[opp_key]
+    me_h, foe_h = hs.active, ho.active
+    boosts = mv["selfBoost"] or (mv["boosts"] if mv["target"] == "self" else None)
+    if boosts:
+        for st, n in boosts.items():
+            hs.boosts[st] = max(-6, min(6, hs.boosts.get(st, 0) + n))
+    elif mv["boosts"] and targets_foe and "substitute" not in ho.volatiles:
+        for st, n in mv["boosts"].items():
+            ho.boosts[st] = max(-6, min(6, ho.boosts.get(st, 0) + n))
+    if mv["heal"]:
+        me_h.hp = min(1.0, me_h.hp + mv["heal"][0] / mv["heal"][1])
+    if mv["status"] and targets_foe and not foe_h.status and "substitute" not in ho.volatiles:
+        if not _status_immune(mv["status"], _types(foe_h.species), move_id or ""):
+            foe_h.status = mv["status"]
+    if move_id in HAZARDS:
+        ho.conditions[move_id] = min(HAZARDS[move_id], ho.conditions.get(move_id, 0) + 1)
+    elif move_id in SCREENS or move_id == "tailwind":
+        hs.conditions[move_id] = 1
+    elif move_id == "trickroom":
+        hit.pseudo ^= {"trickroom"}
+    elif move_id == "substitute" and me_h.hp > 0.25 and "substitute" not in hs.volatiles:
+        me_h.hp -= 0.25
+        hs.volatiles.add("substitute")
+    elif move_id == "leechseed" and "Grass" not in _types(foe_h.species):
+        ho.volatiles.add("leechseed")
+
+
+def _apply_move(b: Battle, key: str, act: Action, opp_act: Action | None = None,
+                first: bool = True) -> list[tuple[float, Battle]]:
+    """Aplica el moviment de 'key' i retorna les branques (probabilitat, estat).
+
+    opp_act és el que fa el rival aquest torn i first, si 'key' es mou abans que ell: Sucker
+    Punch falla si el rival no ataca o ja s'ha mogut, i Fake Out el fa retrocedir."""
     opp_key = _other(key)
     me = b.sides[key].active
     if me is None or me.fainted:
+        return [(1.0, b)]
+    fidel = _fidel()
+    if fidel and "flinch" in b.sides[key].volatiles:   # ha rebut Fake Out: no es mou
         return [(1.0, b)]
     out = []
     cant = CANT_CHANCE.get(me.status, 0.0)
@@ -303,8 +537,16 @@ def _apply_move(b: Battle, key: str, act: Action) -> list[tuple[float, Battle]]:
     mv, move_id = _move_data(b, key, act)
     if mv is None:
         return out + [(p_act, b)]
-    previous = b.sides[key].last_move
-    b.sides[key].last_move = move_id or ""
+    side = b.sides[key]
+    previous = side.last_move
+    side.last_move = move_id or ""
+    if fidel:
+        first_action = not side.moves_this_entry
+        side.moves_this_entry = list(side.moves_this_entry) + [move_id or act.what]
+        if move_id in FIRST_TURN_MOVES and not first_action:
+            return out + [(p_act, b)]        # Fake Out, First Impression: només el primer torn
+        if move_id in SUCKER_MOVES and not _attacks_later(b, opp_key, opp_act, first):
+            return out + [(p_act, b)]
     acc = 1.0 if mv["accuracy"] is True else mv["accuracy"] / 100
     foe = b.sides[opp_key].active
     targets_foe = mv["target"] not in NOT_FOE_TARGETS
@@ -320,64 +562,27 @@ def _apply_move(b: Battle, key: str, act: Action) -> list[tuple[float, Battle]]:
         return out + [(p_act, b)]
 
     hit = clone(b) if acc < 1 else b
-    hs, ho = hit.sides[key], hit.sides[opp_key]
-    me_h, foe_h = hs.active, ho.active
     if mv["category"] != "Status":
-        att, dfn = view(hit, key, me_h), view(hit, opp_key, foe_h)
-        physical = mv["category"] == "Physical"
-        if act.kind == "stab":
-            dmg = _damage(att, dfn, act.what, HYPOTHETICAL_STAB_BP, physical, _weather(hit))
-        else:
-            dmg = damage_fraction(att, dfn, move_id, _weather(hit))
-        if ho.conditions.get("auroraveil") or (physical and ho.conditions.get("reflect")) \
-                or (not physical and ho.conditions.get("lightscreen")):
-            dmg *= 0.5
-        if "substitute" in ho.volatiles:
-            if dmg >= 0.25:
-                ho.volatiles.discard("substitute")
-        else:
-            dealt = min(dmg, foe_h.hp)
-            foe_h.hp -= dealt
-            ratio = dfn.stats["hp"] / att.stats["hp"] if att.stats.get("hp") else 1.0
-            if mv["recoil"]:
-                me_h.hp -= dealt * ratio * mv["recoil"][0] / mv["recoil"][1]
-            if mv["drain"]:
-                me_h.hp = min(1.0, me_h.hp + dealt * ratio * mv["drain"][0] / mv["drain"][1])
-            _faint_check(foe_h)
-            _faint_check(me_h)
-        if mv["selfBoost"] and not me_h.fainted and SIM_OPTIONS["self_drops"]:   # Draco Meteor, Close Combat...
-            for st, n in mv["selfBoost"].items():
-                hs.boosts[st] = max(-6, min(6, hs.boosts.get(st, 0) + n))
+        branches = _hit(hit, key, act, mv, move_id)
     else:
-        boosts = mv["selfBoost"] or (mv["boosts"] if mv["target"] == "self" else None)
-        if boosts:
-            for st, n in boosts.items():
-                hs.boosts[st] = max(-6, min(6, hs.boosts.get(st, 0) + n))
-        elif mv["boosts"] and targets_foe and "substitute" not in ho.volatiles:
-            for st, n in mv["boosts"].items():
-                ho.boosts[st] = max(-6, min(6, ho.boosts.get(st, 0) + n))
-        if mv["heal"]:
-            me_h.hp = min(1.0, me_h.hp + mv["heal"][0] / mv["heal"][1])
-        if mv["status"] and targets_foe and not foe_h.status and "substitute" not in ho.volatiles:
-            if not _status_immune(mv["status"], _types(foe_h.species), move_id or ""):
-                foe_h.status = mv["status"]
-        if move_id in HAZARDS:
-            ho.conditions[move_id] = min(HAZARDS[move_id], ho.conditions.get(move_id, 0) + 1)
-        elif move_id in SCREENS or move_id == "tailwind":
-            hs.conditions[move_id] = 1
-        elif move_id == "trickroom":
-            hit.pseudo ^= {"trickroom"}
-        elif move_id == "substitute" and me_h.hp > 0.25 and "substitute" not in hs.volatiles:
-            me_h.hp -= 0.25
-            hs.volatiles.add("substitute")
-        elif move_id == "leechseed" and "Grass" not in _types(foe_h.species):
-            ho.volatiles.add("leechseed")
-    if mv.get("selfSwitch") is True and not me_h.fainted and SIM_OPTIONS["pivots"]:
-        passed = (dict(hs.boosts), {"substitute"} & hs.volatiles) if move_id == "batonpass" else None
-        _pivot(hit, key)
-        if passed is not None and hs.active is not me_h:      # Baton Pass passa les millores
-            hs.boosts, hs.volatiles = passed[0], hs.volatiles | passed[1]
-    out.append((p_act * acc, hit))
+        _status_move(hit, key, mv, move_id, targets_foe)
+        branches = [(1.0, hit)]
+    for q, st in branches:
+        hs = st.sides[key]
+        me_h = hs.active
+        if mv["category"] != "Status" and mv["selfBoost"] and not me_h.fainted and SIM_OPTIONS["self_drops"]:
+            for s_, n in mv["selfBoost"].items():          # Draco Meteor, Close Combat...
+                hs.boosts[s_] = max(-6, min(6, hs.boosts.get(s_, 0) + n))
+        if fidel and move_id == "fakeout" and first:
+            foe_h = st.sides[opp_key].active
+            if foe_h is not None and not foe_h.fainted and not view(st, opp_key, foe_h).likely("innerfocus"):
+                st.sides[opp_key].volatiles.add("flinch")
+        if mv.get("selfSwitch") is True and not me_h.fainted and SIM_OPTIONS["pivots"]:
+            passed = (dict(hs.boosts), {"substitute"} & hs.volatiles) if move_id == "batonpass" else None
+            _pivot(st, key)
+            if passed is not None and hs.active is not me_h:      # Baton Pass passa les millores
+                hs.boosts, hs.volatiles = passed[0], hs.volatiles | passed[1]
+        out.append((p_act * acc * q, st))
     if acc < 1:
         out.append((p_act * (1 - acc), b))
     return out
@@ -402,6 +607,7 @@ def _pivot(b: Battle, key: str) -> None:
             return best_damage(mv_, fv)[0] - best_damage(fv, mv_)[0]
         target = max(bench, key=score)
     _switch(b, key, target)
+    _entry_ability(b, key)
 
 
 def _end_of_turn(b: Battle) -> None:
@@ -440,6 +646,7 @@ def _replace_fainted(b: Battle) -> None:
         options = [m for m in side.mons + getattr(side, "reserve", []) if not m.fainted]
         if options:
             _switch(b, key, max(options, key=lambda m: m.hp))
+            _entry_ability(b, key)
         elif side.alive() > 0:   # en queda algun que no s'ha vist: un de la vista prèvia
             seen = {to_id(m.species.split("-Mega")[0]) for m in side.mons}
             pool = [p.rstrip("-*") for p in side.preview
@@ -448,6 +655,7 @@ def _replace_fainted(b: Battle) -> None:
             mon = Mon(species=pool[0] if pool else "", preview_species=pool[0] if pool else "")
             side.mons.append(mon)
             _switch(b, key, mon)
+            _entry_ability(b, key)
 
 
 def _priority(b: Battle, key: str, act: Action) -> int:
@@ -461,6 +669,7 @@ def resolve(b: Battle, a1: Action, a2: Action, residual: bool = True) -> list[tu
     residual=False per als canvis forçats (després d'un KO): no hi ha final de torn."""
     start = clone(b)
     acts = {"p1": a1, "p2": a2}
+    switched = []
     for key, a in acts.items():
         if a.kind == "switch":
             side = start.sides[key]
@@ -468,6 +677,9 @@ def resolve(b: Battle, a1: Action, a2: Action, residual: bool = True) -> list[tu
                            if m.species == a.target.species and not m.fainted), None)
             if target is not None:
                 _switch(start, key, target)
+                switched.append(key)
+    for key in switched:                   # les habilitats d'entrada, quan ja han entrat tots dos
+        _entry_ability(start, key)
     for key, a in acts.items():
         side = start.sides[key]
         if a.mega and not side.mega_used and side.active is not None:
@@ -489,13 +701,16 @@ def resolve(b: Battle, a1: Action, a2: Action, residual: bool = True) -> list[tu
     results = []
     for p_order, order in orders:
         branches = [(p_order, clone(start) if len(orders) > 1 else start)]
-        for k in order:
-            branches = [(p * q, nb) for p, st in branches for q, nb in _apply_move(st, k, acts[k])]
+        for idx, k in enumerate(order):
+            branches = [(p * q, nb) for p, st in branches
+                        for q, nb in _apply_move(st, k, acts[k], acts[_other(k)], first=idx == 0)]
         for p, st in branches:
             if residual:
                 _end_of_turn(st)
             _replace_fainted(st)
             st.protected = set()
+            for s_ in st.sides.values():
+                s_.volatiles.discard("flinch")
             st.turn = b.turn + 1
             results.append((p, st))
     return results
@@ -567,10 +782,13 @@ def opponent_mix(W: np.ndarray, how: str) -> np.ndarray:
 
 def option_values(b: Battle, key: str, model, mine=None, theirs=None,
                   forced: bool = False, opponent: str = "nash",
-                  hypothetical_stab: bool | str = "usage") -> Evaluation | None:
+                  hypothetical_stab: bool | str = "usage", lookahead: bool = False) -> Evaluation | None:
     """Valor (Win% esperada, 0-100) de cada opció del jugador 'key' en l'estat b.
 
-    forced=True: canvi forçat després d'un KO; el rival no actua i no hi ha final de torn."""
+    forced=True: canvi forçat després d'un KO; el rival no actua i no hi ha final de torn.
+    lookahead=True (només amb forced): cada estat es valora mirant el torn següent
+    (continuation_value), perquè sense cap torn simulat el model no veu si el Pokémon que
+    entra té bon enfrontament contra l'actiu del rival."""
     opp_key = _other(key)
     b = clone(b)
     b.sides[opp_key].reserve = []      # el jugador no sap què porta el rival sense revelar
@@ -587,7 +805,10 @@ def option_values(b: Battle, key: str, model, mine=None, theirs=None,
             for p, st in resolve(b, *pair, residual=not forced):
                 states.append(st)
                 index.append((i, j, p))
-    win = predict_win_p1(states, model)
+    if forced and lookahead:
+        win = _lookahead_p1(states, key, model, opponent, hypothetical_stab)
+    else:
+        win = predict_win_p1(states, model)
     if key == "p2":
         win = 100 - win
     W = np.zeros((len(mine), len(theirs)))
@@ -615,6 +836,23 @@ def continuation_value(st: Battle, key: str, model, opponent: str = "nash",
         return None
     ev = option_values(st, key, model, opponent=opponent, hypothetical_stab=hypothetical_stab)
     return None if ev is None else float(ev.values.max())
+
+
+def _lookahead_p1(states: list[Battle], key: str, model, opponent: str,
+                  hypothetical_stab: bool | str) -> np.ndarray:
+    """Win% de p1 de cada estat mirant el torn següent des del punt de vista de 'key' (el
+    model directament si la partida s'ha acabat o cal un altre canvi forçat)."""
+    win = np.empty(len(states))
+    leaf = []
+    for i, st in enumerate(states):
+        v = continuation_value(st, key, model, opponent, hypothetical_stab)
+        if v is None:
+            leaf.append(i)
+        else:
+            win[i] = v if key == "p1" else 100 - v
+    if leaf:
+        win[leaf] = predict_win_p1([states[i] for i in leaf], model)
+    return win
 
 
 def option_values_deep(b: Battle, key: str, model, mine=None, theirs=None, opponent: str = "nash",

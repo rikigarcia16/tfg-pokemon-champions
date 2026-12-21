@@ -190,6 +190,14 @@ class TestText(unittest.TestCase):
         self.assertEqual(loss_text(18.0), "−18")
         self.assertEqual(loss_text(0.02, 1), "0")
 
+    def test_resum_i_targeta_diuen_la_mateixa_perdua(self):
+        # 17,6 punts: la targeta diu −17 (truncat), i el resum també ha de dir 17, no 18.
+        r = minimal_report("Ana")
+        r["decisions"][0]["perdua"] = 17.6
+        last = informe.headline(r)[-1]
+        self.assertIn("(17 punts menys)", last)
+        self.assertEqual(loss_text(17.6), "−17")
+
     @staticmethod
     def effect(**kw):
         base = {"dany_fet": 0.0, "dany_rebut": 0.0, "ko_fet": 0.0, "ko_rebut": 0.0, "estat_rival": 0.0,

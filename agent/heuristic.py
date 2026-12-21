@@ -174,7 +174,7 @@ class HeuristicAgent(Player):
     def __init__(self, *args, trace_dir: Path | None = None, learn: bool = True,
                  learn_speed: bool = True, preview: str = "18-12", preview_beta: float = 0.5,
                  preview_kind: str = "duel", preview_priors: bool = True, classic: bool = False,
-                 **kwargs):
+                 preview_20_12: bool = False, abilities_20_12: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
         # classic: l'agent tal com era el 18-12-2026 (rival de referència d'agent/banc.py):
         # estimador sense els moviments especials ni la velocitat amb Tailwind, temps o Trick Room.
@@ -183,6 +183,17 @@ class HeuristicAgent(Player):
         # "cobertura" (el millor trio; agent/vista_previa.py).
         self.preview, self.preview_beta = preview, float(preview_beta)
         self.preview_kind, self.preview_priors = preview_kind, preview_priors not in (False, "0", "False")
+        # preview_20_12: la vista prèvia amb les habilitats i objectes de l'estimador del 20-12.
+        # Per defecte no: es fa com fins al 19-12, perquè amb el dany nou la puntuació tria uns
+        # altres trios i al banc de proves juga pitjor (notes/2026-12-20_millores_agent.txt).
+        self.preview_20_12 = preview_20_12 in (True, "1", "True")
+        # abilities_20_12: decidir amb les habilitats i objectes de l'estimador del 20-12. Per
+        # defecte no: fan el dany més precís (l'informe i les validacions les fan servir), però al
+        # banc de proves els agents guanyen menys (notes/2026-12-20_millores_agent.txt). Afecta tot
+        # el procés (estimator.ABILITIES_20_12); l'agent de referència (classic) no el toca.
+        if not self.classic:
+            from . import estimator
+            estimator.ABILITIES_20_12 = abilities_20_12 in (True, "1", "True")
         # Quin Pokémon ha de megaevolucionar (clau de battle.team), si la vista prèvia ho ha triat.
         self._mega_plan: dict[str, str] = {}
         self.traces: dict[str, list[dict]] = {}
@@ -329,6 +340,16 @@ class HeuristicAgent(Player):
         return v
 
     def teampreview(self, battle: AbstractBattle) -> str:
+        from . import estimator
+        if self.preview_20_12 or not estimator.ABILITIES_20_12:
+            return self._teampreview(battle)
+        estimator.ABILITIES_20_12 = False      # la vista prèvia, amb el dany com fins al 19-12
+        try:
+            return self._teampreview(battle)
+        finally:
+            estimator.ABILITIES_20_12 = True
+
+    def _teampreview(self, battle: AbstractBattle) -> str:
         team = list(battle.team.values())
         rivals = [at_preview(self._mark(view_opponent(p))) for p in battle.teampreview_opponent_team]
         if not rivals:

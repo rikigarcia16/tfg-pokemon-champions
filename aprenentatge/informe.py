@@ -744,12 +744,16 @@ def _team_info(side, sets: list[dict] | None = None) -> list[dict]:
         moves = [move_name(x) for x in (m.moves if m else [])]
         if s is not None:
             moves = [move_name(to_id(x)) for x in s.get("moves", []) if x]
+        ability = (m.ability if m else "") or (s or {}).get("ability", "") or ""
+        mega_abilities = list(entry.get("abilities") or []) if m is not None and m.mega else []
+        if len(mega_abilities) == 1:      # megaevolucionat: la de la mega (l'equip porta la d'abans)
+            ability = mega_abilities[0]
         out.append({"especie": m.species if m else name.rstrip("-*"),
                     "tipus": entry.get("types", []),
                     "ha_sortit": m is not None, "debilitat": bool(m and m.fainted),
                     "portat": None if sets is None else s is not None,
                     "objecte": (m.item if m else "") or (s or {}).get("item", "") or "",
-                    "habilitat": (m.ability if m else "") or (s or {}).get("ability", "") or "",
+                    "habilitat": ability,
                     "moviments": moves})
     return out
 
@@ -1008,6 +1012,7 @@ def main() -> None:
     ap.add_argument("--esperar-equips", type=float, default=0.0, metavar="SEGONS",
                     help="esperar els equips que desa el servidor local en acabar el combat")
     args = ap.parse_args()
+    print(f"Preparant l'informe de {args.partida}... (tarda uns segons)", file=sys.stderr, flush=True)
     rec = find_replay(args.partida)
     if args.format and not rec.get("format"):
         rec["format"] = args.format

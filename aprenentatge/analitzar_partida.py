@@ -148,8 +148,9 @@ def show(res: dict) -> None:
                   f"({dec['jutjades']} decisions, tria la millor opció el {dec['millor_opcio']:.0%}, "
                   f"perd {dec['perdua_mitjana']:.1f} punts per decisió)")
         acc = "—" if s["precisio"] is None else f"{s['precisio']:.0f}"
+        n = s["torns_mala_sort"]
         print(f"      precisió a l'estil de Lichess {acc} (mesura sobretot el resultat), "
-              f"{s['torns_mala_sort']} torns amb mala sort")
+              f"{n} {'torn' if n == 1 else 'torns'} amb mala sort")
 
 
 def main():
@@ -159,6 +160,8 @@ def main():
     ap.add_argument("--sense-aprendre", action="store_true",
                     help="no corregir el dany amb els cops vistos durant la partida (agent/inferencia.py)")
     args = ap.parse_args()
+    # Per stderr, perquè la sortida de --json quedi neta; si no, en uns 10 segons no es veu res.
+    print(f"Analitzant la partida {args.partida}... (tarda uns segons)", file=sys.stderr, flush=True)
     res = analyse(find_replay(args.partida), learn=not args.sense_aprendre)
     if args.json:
         print(json.dumps(res, indent=1, ensure_ascii=False))

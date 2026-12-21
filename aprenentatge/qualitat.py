@@ -125,6 +125,12 @@ def turn_states(log: str, learn: bool = False, teams: dict | None = None):
                 cm.moves_now, cm.item_now = list(cm.moves), cm.item
                 cm.moves_all, cm.item_all = list(om.moves), cm.item or om.item
                 cm.final_all = om.species
+                # L'habilitat: amb l'equip complet (teams), la del conjunt, que el jugador sap des
+                # del principi encara que no surti mai al registre (Pixilate no s'anuncia mai: sense
+                # això, l'Hyper Voice del Sylveon del jugador es calculava de tipus Normal). Sense
+                # l'equip, la que s'ha revelat fins a aquest torn, com fins ara.
+                cm.ability_now = cm.ability
+                cm.ability_all = (cm.ability or om.ability) if teams and key in teams else cm.ability
             seen = {id(om) for _, om in pairs}
             reserve = []
             for om in final.sides[key].mons:          # els que encara no han sortit
@@ -133,6 +139,7 @@ def turn_states(log: str, learn: bool = False, teams: dict | None = None):
                     r.hp, r.status, r.fainted, r.mega = 1.0, "", False, False
                     r.moves = r.moves_now = r.moves_all = list(om.moves)
                     r.item_now = r.item_all = om.item
+                    r.ability_now = r.ability_all = om.ability
                     r.final_all = om.species
                     r.species = om.preview_species.rstrip("-*") or om.species.split("-Mega")[0]
                     reserve.append(r)
@@ -143,14 +150,16 @@ def turn_states(log: str, learn: bool = False, teams: dict | None = None):
 
 def perspective(st, key: str):
     """L'estat tal com el veu el jugador 'key': de la seva part ho sap tot (moviments,
-    objectes, la mega que farà, els Pokémon que no han sortit); del rival, només el que
-    s'ha vist fins a aquest torn (la resta la suposa el simulador amb la taula d'ús)."""
+    objectes, l'habilitat si es coneix l'equip, la mega que farà, els Pokémon que no han sortit);
+    del rival, només el que s'ha vist fins a aquest torn (la resta la suposa el simulador amb la
+    taula d'ús)."""
     s = clone(st)
     for side_key, side in s.sides.items():
         mine = side_key == key
         for m in side.mons + side.reserve:
             m.moves = list(m.moves_all if mine else m.moves_now)
             m.item = m.item_all if mine else m.item_now
+            m.ability = getattr(m, "ability_all" if mine else "ability_now", m.ability)
             m.final_species = m.final_all if mine else ""
     return s
 

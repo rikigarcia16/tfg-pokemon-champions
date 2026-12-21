@@ -1,12 +1,14 @@
 """Prova amb jugadors: engega el servidor web amb una clau d'invitació, opcionalment un túnel
 perquè s'hi pugui entrar des de fora, i l'agent, que deixa a cada jugador l'enllaç al seu informe.
 
-    python -m agent.prova_jugadors              només en aquest ordinador (per provar-ho)
+    python -m agent.prova_jugadors --local      només en aquest ordinador (per provar-ho; també
+                                                sense cap opció)
     python -m agent.prova_jugadors --lan        des d'altres ordinadors de la mateixa xarxa
     python -m agent.prova_jugadors --tunel      des de qualsevol lloc, amb un túnel de Cloudflare
 
 Cal tenir obert 1_servidor.bat (el servidor del joc, al port 8000). Normalment es llança amb
-4_prova_amb_jugadors.bat.
+4_prova_amb_jugadors.bat, que sense opcions fa servir el túnel; per provar el circuit de la
+invitació en aquest ordinador sense cloudflared: 4_prova_amb_jugadors.bat --local.
 
 Seguretat:
 - Tot el servidor web (llevat dels informes) demana l'enllaç d'invitació amb la clau, que és
@@ -122,8 +124,11 @@ async def run_agent(base: str, team: str, battles: int, concurrent: int) -> None
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     ap = argparse.ArgumentParser(description="Prova amb jugadors: servidor web, túnel i agent")
-    ap.add_argument("--tunel", action="store_true", help="adreça pública amb un túnel de Cloudflare")
-    ap.add_argument("--lan", action="store_true", help="accés des de la mateixa xarxa local")
+    where = ap.add_mutually_exclusive_group()
+    where.add_argument("--tunel", action="store_true", help="adreça pública amb un túnel de Cloudflare")
+    where.add_argument("--lan", action="store_true", help="accés des de la mateixa xarxa local")
+    where.add_argument("--local", action="store_true",
+                       help="només en aquest ordinador, per provar-ho (és el que es fa sense cap opció)")
     ap.add_argument("--clau", help="clau d'invitació (per defecte, una de nova)")
     ap.add_argument("--port", type=int, default=8080, help="port del servidor web")
     ap.add_argument("--team", default="equip_a", help="equip de l'agent (teams/<nom>.txt)")

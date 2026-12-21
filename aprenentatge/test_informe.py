@@ -248,6 +248,28 @@ class TestEquipsDelServidor(unittest.TestCase):
         # Corviknight no ha sortit: s'hi afegeix (serà a la reserva de cada torn).
         self.assertTrue(any(m.species == "Corviknight" and "roost" in m.moves for m in b.sides["p1"].mons))
 
+    def test_habilitat_de_l_equip(self):
+        """El jugador sap l'habilitat dels seus Pokémon des del primer torn, encara que no surti
+        mai al registre (Pixilate no s'anuncia: sense això, l'Hyper Voice del Sylveon del jugador
+        es calculava de tipus Normal); el rival no la sap, i sense l'equip tampoc no se suposa."""
+        from aprenentatge.qualitat import perspective, turn_states
+        _, snaps = turn_states(LOG, teams={"p1": [self.SETS[0]]})
+        self.assertEqual(perspective(snaps[0], "p1").sides["p1"].active.ability, "Rough Skin")
+        self.assertFalse(perspective(snaps[0], "p2").sides["p1"].active.ability)
+        _, snaps = turn_states(LOG)
+        self.assertFalse(perspective(snaps[0], "p1").sides["p1"].active.ability)
+
+    def test_habilitat_de_la_mega(self):
+        """Als equips de l'informe, un Pokémon megaevolucionat surt amb l'habilitat de la mega, no
+        amb la del conjunt (la d'abans de megaevolucionar); sense megaevolució, la del conjunt."""
+        from aprenentatge.parser import Mon, Side
+        sets = [{"species": "Gyarados", "item": "Gyaradosite", "ability": "Intimidate", "moves": []}]
+        mega = Side(preview=["Gyarados"], mons=[Mon(species="Gyarados-Mega", preview_species="Gyarados",
+                                                     mega=True, ability="Intimidate")])
+        self.assertEqual(informe._team_info(mega, sets)[0]["habilitat"], "Mold Breaker")
+        plain_side = Side(preview=["Gyarados"], mons=[Mon(species="Gyarados", preview_species="Gyarados")])
+        self.assertEqual(informe._team_info(plain_side, sets)[0]["habilitat"], "Intimidate")
+
 
 def minimal_report(name: str) -> dict:
     """Un informe petit fet a mà, per provar el HTML sense el model."""

@@ -22,6 +22,10 @@ async def main() -> None:
         save_replays=str(ROOT / "replays_demo"),
         trace_dir=ROOT / "traces",
     )
+    # Sense salutació, xat ni informe: el rival és un bot. L'informe és per a les persones
+    # (2_jugar_contra_agent.bat), i el servidor només deixa escriure al xat l'usuari «TFGAgent»
+    # amb la seva clau (tools/showdown/tfg-equips.ts), no aquest «TFGAgent<número>».
+    agent.reports = False
     rival = SimpleHeuristicsPlayer(
         AccountConfiguration(f"Rival{tag}", None),
         battle_format=FORMAT,

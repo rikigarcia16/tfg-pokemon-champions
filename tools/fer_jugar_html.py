@@ -7,7 +7,12 @@ Canvis respecte del client de prova (testclient-new.html):
   Amb ?~~host:port encara es pot triar un altre servidor.
 - El client de prova obté el nom d'usuari del servidor d'inicis de sessió oficial, cosa que
   falla en local. Amb `--no-security`, el servidor local accepta un nom sense token, així que
-  aquesta pàgina envia `/trn` directament i no demana res al servidor oficial.
+  aquesta pàgina envia `/trn` directament i no demana res al servidor oficial. Tampoc no li
+  demana la sessió (upkeep) ni els equips desats al compte (getteams, cada vegada que el servidor
+  envia |updateuser|): les consultes al servidor oficial es neutralitzen just després de definir-se
+  (PSLoginServer, a js/client-connection.js), abans que arribi cap missatge del servidor. Abans
+  sortien igualment, i el navegador les bloquejava per CORS (errors a la consola). Per la mateixa
+  raó no es carrega config/testclient-key.js, la clau del client de prova del servidor oficial.
 - No carrega la configuració remota de play.pokemonshowdown.com, que hi afegeix publicitat i
   scripts de seguiment de tercers (Playwire, DoubleClick, Google): fa servir la configuració
   local que el client ja porta per funcionar sense connexió. Els gràfics i les dades del
@@ -22,6 +27,18 @@ CLIENT = Path(__file__).resolve().parent.parent / "client" / "play.pokemonshowdo
 
 REMOTE_CONFIG_OLD = '\t<script src="https://play.pokemonshowdown.com/config/config.js"></script>\n'
 REMOTE_CONFIG_NEW = '\t<!-- TFG: sense la configuració remota (porta publicitat); la local és la de sota -->\n'
+
+KEY_OLD = '\t<script src="../config/testclient-key.js"></script>\n'
+KEY_NEW = '\t<!-- TFG: sense la clau del client de prova del servidor oficial (no s\'hi connecta) -->\n'
+
+CONNECTION_OLD = '\t<script src="js/client-connection.js"></script>\n'
+CONNECTION_NEW = CONNECTION_OLD + """\t<script>
+\t// TFG: el servidor local no fa servir el servidor oficial d'inicis de sessió. Totes les consultes
+\t// (la sessió, els equips desats al compte...) tornen buides sense sortir de l'ordinador. Va just
+\t// després de definir-se PSLoginServer, abans que arribi cap missatge del servidor del joc.
+\tPSLoginServer.rawQuery = function () { return Promise.resolve(null); };
+\t</script>
+"""
 
 SERVER_OLD = """\t\t(function() {
 \t\t\tif (location.search !== '') {
@@ -79,8 +96,8 @@ PATCH = """
 \t\tPS.send('/trn ' + name + ',0,');
 \t\tthis.update({success: true});
 \t};
-\t// El client demana la sessió al servidor oficial d'inicis de sessió (upkeep): el servidor local no
-\t// en fa servir, i així no hi depèn ni hi entra amb el compte oficial que el jugador hi tingui obert.
+\t// La sessió (upkeep) ja no es demana al servidor oficial (vegeu just després de
+\t// client-connection.js): aquí només es redibuixa la barra, que si no es queda a "Connecting...".
 \tvar tfgQuery = PSLoginServer.query;
 \tPSLoginServer.query = function (act) {
 \t\tif (act !== 'upkeep') return tfgQuery.apply(this, arguments);
@@ -102,8 +119,8 @@ PATCH = """
 
 
 def build(template: str) -> str:
-    for old, new in ((REMOTE_CONFIG_OLD, REMOTE_CONFIG_NEW), (SERVER_OLD, SERVER_NEW), (NEWS_OLD, NEWS_NEW),
-                     ("</body></html>", PATCH)):
+    for old, new in ((REMOTE_CONFIG_OLD, REMOTE_CONFIG_NEW), (KEY_OLD, KEY_NEW), (CONNECTION_OLD, CONNECTION_NEW),
+                     (SERVER_OLD, SERVER_NEW), (NEWS_OLD, NEWS_NEW), ("</body></html>", PATCH)):
         if template.count(old) != 1:
             raise SystemExit(f"El client de prova ha canviat: no hi trobo {old[:60]!r}")
         template = template.replace(old, new, 1)

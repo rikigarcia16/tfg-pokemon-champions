@@ -1,0 +1,150 @@
+21-12-2026 · Provar-ho tot com ho faria un usuari
+
+OBJECTIU
+Abans de continuar millorant res, provar cada punt d'entrada del TFG tal com el faria servir
+algú (els .bat, les ordres del README i el navegador), arreglar el que fallés i deixar una guia
+pas a pas per tornar-ho a provar: COM_PROVAR.md, a l'arrel del repositori.
+
+
+1. QUÈ S'HA PROVAT I COM HA ANAT
+--------------------------------
+  - 1_servidor.bat: arrenca en uns segons ("Worker 1 now listening on 0.0.0.0:8000").
+  - 3_demo_consola.bat (agent.demo): un combat narrat en 5 segons, sense errors. Abans hi sortia
+    un error del servidor: vegeu el punt 2.
+  - 2_jugar_contra_agent.bat, al navegador i com un jugador: triar nom, importar l'equip B, triar
+    el format, reptar TFGAgent, vista prèvia, megaevolució, combat i informe. Victòria en 6 torns;
+    la salutació i els dos enllaços a l'informe surten al xat i s'hi pot clicar. L'informe s'obre
+    i es veu sencer (resum, xifres, gràfica, moments clau, decisions, torn a torn, equips i
+    mètode). Aquí va sortir l'error del punt 3.
+  - Informe d'una partida pública: amb l'identificador i amb l'enllaç de replay.pokemonshowdown.com
+    (9 s), i amb una partida que no estava descarregada i s'ha hagut de baixar (7 s).
+  - aprenentatge.analitzar_partida: 10 s, amb el resum dels dos jugadors. Abans no deia res
+    durant tota l'estona (vegeu el punt 5).
+  - 4_prova_amb_jugadors.bat en aquest ordinador (opció nova --local, punt 6): sense l'enllaç
+    d'invitació, el servidor web respon 403 a /, /jugar.html i /showdown/; amb l'enllaç, s'obre
+    el joc. Partida sencera (derrota en 6 torns) amb l'enllaç a l'informe al xat, amb l'adreça
+    de la prova, en començar i en acabar. L'informe s'ha fet sol.
+  - Torneig (agent.tournament --agent valor --battles 2): 16 combats en 44 s, sense errors.
+  - Banc de proves (agent.banc --agent valor --combats 1 --rivals Aleatori --processos 4): 90
+    combats en 34 s, 96,7% contra l'aleatori (el 19-12, amb 1.080 combats, 94,9%).
+    Tots dos amb --out cap al directori temporal: results/ no s'ha tocat.
+  - Les proves automàtiques, amb el servidor del joc obert: 163 proves, OK, cap saltada.
+
+No s'ha provat:
+  - El túnel de Cloudflare (4_prova_amb_jugadors.bat sense opcions): cloudflared no està
+    instal·lat i no s'ha de baixar sense permís.
+  - --lan: el primer cop farà sortir l'avís del tallafocs de Windows, i és decisió de qui el fa
+    servir.
+  - Tornar a generar la memòria: no ha canviat res del que explica.
+
+
+2. LA DEMO DE CONSOLA (agent/demo.py)
+-------------------------------------
+L'agent de la demo es diu "TFGAgent<número>" i intentava escriure al xat la salutació i
+l'enllaç a l'informe. El servidor només deixa xatejar l'usuari "TFGAgent" amb la seva clau
+(tools/showdown/tfg-equips.ts) i responia "Clau de TFGAgent incorrecta"; a més, l'agent
+preparava un informe d'una partida entre dos bots, que no llegeix ningú.
+Arreglament: agent.reports = False a la demo. L'informe és per a les persones
+(2_jugar_contra_agent.bat i 4_prova_amb_jugadors.bat).
+
+
+3. L'INFORME NO FEIA SERVIR L'HABILITAT DE L'EQUIP DEL JUGADOR (aprenentatge/qualitat.py)
+------------------------------------------------------------------------------------------
+Què va passar: a la partida de prova, l'informe va marcar com a errada greu (−26 punts) l'Hyper
+Voice del meu Sylveon al torn 4, tot i que va debilitar el Garchomp d'un sol cop.
+
+Per què: l'informe ja feia servir els moviments i l'objecte de l'equip que desa el servidor,
+però no l'habilitat. El jugador la sap des del principi, però al registre només hi surt si
+s'anuncia, i Pixilate no s'anuncia mai. Sense l'habilitat, l'Hyper Voice es calculava de tipus
+Normal, neutre contra el Garchomp, en lloc de Fada, que hi és molt eficaç.
+
+Arreglament, a turn_states() i perspective():
+  - amb l'equip complet, cada Pokémon del jugador porta l'habilitat del seu conjunt des del
+    primer torn (també els de la reserva);
+  - el rival no la sap fins que no es revela, com abans;
+  - sense equip (partides públiques i totes les validacions) no canvia res: els resultats ja
+    mesurats continuen valent.
+Amb l'arreglament, l'Hyper Voice del torn 4 surt com "La millor opció", la precisió passa de 68
+a 83 i les marques passen de 2 ?! i 1 ?? a 2 ?!. La decisió que més costa ara és la del torn 2
+(Crunch en lloc de canviar a Sylveon, 8 punts), que té sentit.
+Prova nova: test_informe.TestEquipsDelServidor.test_habilitat_de_l_equip.
+
+Al mateix informe, a la llista dels equips, el Gyarados megaevolucionat sortia amb Intimidate,
+l'habilitat del conjunt (la d'abans de megaevolucionar). Ara, si un Pokémon ha megaevolucionat,
+_team_info hi posa l'habilitat de la mega, que sempre és única (Mold Breaker). Només afecta
+el que es mostra: el simulador ja feia servir l'habilitat de la mega. Prova nova:
+test_informe.TestEquipsDelServidor.test_habilitat_de_la_mega.
+
+
+4. LES CONSULTES AL SERVIDOR OFICIAL D'INICIS DE SESSIÓ (tools/fer_jugar_html.py)
+--------------------------------------------------------------------------------
+Què va passar: a la consola del navegador sortien 4 errors de CORS cap a
+play.pokemonshowdown.com/~~tfg/action.php. El README deia que jugar.html no demana res al
+servidor oficial d'inicis de sessió, i no era del tot cert.
+
+Per què: cada vegada que el servidor del joc envia |updateuser| (en triar el nom, per
+exemple), el client demana al servidor oficial els equips desats al compte del jugador
+(PS.teams.loadRemoteTeams, que fa la consulta "getteams"; es crida des de
+js/panel-mainmenu.js). jugar.html ja evitava la consulta de la
+sessió (upkeep), però no aquesta. El navegador la bloquejava, de manera que no feia res, però
+sortia de l'ordinador i omplia la consola d'errors.
+
+Arreglament: just després de carregar js/client-connection.js (on es defineix PSLoginServer),
+jugar.html fa que totes les consultes al servidor oficial tornin buides sense sortir de
+l'ordinador (PSLoginServer.rawQuery = function () { return Promise.resolve(null); }). Va abans
+que el client es connecti, així que no n'hi passa cap. El client ja tracta una resposta buida
+com "no hi ha res" (PSLoginServer.query torna null), i les altres consultes que podria fer
+(registrar-se, canviar la contrasenya, la classificació) tampoc no tenen sentit al servidor
+local. També s'ha tret config/testclient-key.js,
+la clau del client de prova per al servidor oficial, que ara no serveix de res. La redibuixada
+de la barra després de l'upkeep es manté (sense, el client es queda a "Connecting...").
+Comprovat al navegador: en triar el nom ja no surt cap error de CORS. Els 404 i els "Refused to
+execute script ... MIME type" de data/*.js i js/server/chat-formatter.js continuen sortint i són
+normals: el client els busca a l'ordinador i, com que no hi són, els baixa de
+play.pokemonshowdown.com.
+La pàgina s'ha tornat a generar amb tools/fer_jugar_html.py. client/ no és al repositori: qui el
+cloni de nou l'ha de generar, com ja deia el README.
+
+
+5. MISSATGES DE PROGRÉS (analitzar_partida.py i informe.py)
+-----------------------------------------------------------
+L'anàlisi d'una partida tarda uns 10 segons (3 s a carregar les llibreries, 0,5 s el model i 5 s
+l'anàlisi; la cerca de la partida és instantània) i no deia res fins al final. Ara totes dues
+ordres escriuen "Analitzant la partida ... (tarda uns segons)" o "Preparant l'informe de ..."
+en començar. Va per stderr, perquè la sortida de --json continuï sent JSON net.
+També: "1 torns amb mala sort" ara diu "1 torn".
+
+
+6. OPCIÓ --local A LA PROVA AMB JUGADORS (agent/prova_jugadors.py, 4_prova_amb_jugadors.bat)
+-------------------------------------------------------------------------------------------
+Sense opcions, agent.prova_jugadors ja era només per a aquest ordinador, però
+4_prova_amb_jugadors.bat hi posa --tunel quan no se li'n dona cap. Per provar el circuit de la
+invitació des del .bat calia una opció explícita: ara hi ha --local. --tunel, --lan i --local
+són excloents: si se'n posen dues, l'ordre s'atura amb un missatge.
+
+
+7. GUIA PER PROVAR-HO: COM_PROVAR.md
+------------------------------------
+Nou fitxer a l'arrel, enllaçat des del principi del README. Recorre els nou passos en l'ordre en
+què es fan servir: el servidor, la demo, jugar contra l'agent, llegir l'informe, l'informe d'una
+partida pública, la prova amb jugadors en local, el túnel (pendent), el torneig i el banc (amb
+--out cap a una carpeta temporal) i les proves. Per a cada pas diu què s'hi ha de veure i
+quant tarda, quins avisos de la consola són normals i, al final, una taula de problemes
+habituals amb la solució.
+README: 163 proves; jugar.html ja no demana res al servidor oficial (ni la sessió ni els equips
+desats al compte); l'opció --local.
+
+
+8. COSES VISTES QUE QUEDEN PER DESPRÉS
+--------------------------------------
+  - La taula d'ús dona pes de més a les habilitats que s'anuncien soles. Per exemple, el Sylveon
+    surt amb Cute Charm un 55% i Pixilate un 45%, quan a la pràctica gairebé tots porten
+    Pixilate: Cute Charm s'anuncia quan fa efecte i Pixilate no s'anuncia mai.
+  - L'estimador només converteix el tipus dels moviments amb Pixilate, Aerilate, Refrigerate,
+    Galvanize o Dragonize quan està segur de l'habilitat. L'agent i la validació amb partides
+    públiques fan menys mal del real a l'Hyper Voice d'un Sylveon rival que no s'ha revelat.
+    Es podria pesar amb la probabilitat de cada habilitat, o deduir-la quan un moviment Normal
+    resulta molt eficaç. Caldria tornar a passar les validacions i el banc de proves.
+  - A la demo, el Garchomp amb Choice Scarf va quedar bloquejat a Earthquake contra un Gyarados
+    quan ja era l'últim Pokémon. No és un error (era l'únic moviment possible), però l'agent no
+    té en compte el bloqueig quan tria el primer moviment.

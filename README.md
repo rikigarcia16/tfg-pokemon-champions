@@ -4,7 +4,8 @@ Agent que juga combats de **Pokémon Champions** (format `[Gen 9 Champions] BSS 
 individuals, 6 trien 3) en un servidor local de Pokémon Showdown i explica cada decisió.
 En acabar cada combat contra l'agent, el jugador rep un **informe de la partida** amb la
 probabilitat de guanyar torn a torn i les seves decisions comparades amb les alternatives.
-El format es configura en un sol lloc: `agent/config.py`.
+El format es configura en un sol lloc: `agent/config.py`. Per provar-ho tot pas a pas, amb
+què s'hi ha de veure i quant tarda cada cosa: [COM_PROVAR.md](COM_PROVAR.md).
 
 Reg M-D està vigent del 2-12-2026 al 3-3-2027 i és Reg M-C sense prohibicions (24 Pokémon
 i 12 objectes més). El servidor local, amb la versió fixada, la continua jugant després.
@@ -53,7 +54,9 @@ WebSocket). `http://localhost:8000` sol no serveix: redirigeix a `localhost.psim
 27-10-2026 donava error 522. `jugar.html` el genera `tools/fer_jugar_html.py` a partir del
 client de prova: es connecta a la mateixa adreça des d'on s'obre (també per https, a través d'un
 túnel), envia el nom d'usuari directament al servidor local i no demana res al servidor d'inicis
-de sessió oficial. Tampoc no carrega la configuració remota de play.pokemonshowdown.com, que hi
+de sessió oficial: ni el nom, ni la sessió, ni els equips desats al compte (fins al 21-12-2026
+aquestes dues consultes sortien igualment i el navegador les bloquejava). Tampoc no carrega la
+configuració remota de play.pokemonshowdown.com, que hi
 afegeix publicitat i scripts de seguiment de tercers (Playwire, DoubleClick, Google); els gràfics
 i les dades del Pokédex sí que es baixen de play.pokemonshowdown.com.
 
@@ -82,7 +85,7 @@ poke-env, sense errors. En quatre execucions el resultat ha estat estable (94–
 .venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador aprenentatge.test_informe agent.test_servidor_web -v
 ```
 
-161 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús, pantalles,
+163 proves: l'estimador (objectes i habilitats de M-D, immunitats, megues, taula d'ús, pantalles,
 Body Press, Foul Play, Knock Off, Last Respects, Weather Ball, Slow Start, el que s'aprèn del rival, la
 velocitat amb Tailwind, Trick Room i el temps, la velocitat apresa de l'ordre dels torns, els
 atacs amb prioritat del rival, l'estimador del 18-12 del rival de referència, les habilitats i
@@ -94,7 +97,7 @@ U-turn, dos torns, joc de suma zero, pantalles comptades un sol cop, i la fideli
 Fake Out, Sucker Punch, Focus Sash, Disguise, Intimidate, Rocky Helmet, variació del dany i crítics,
 objectes del rival que no s'han vist), l'informe de partida (narració i sort, d'on ve el dany,
 apostrofació, frases del «per què», el resum i la targeta diuen la mateixa pèrdua, equips del
-servidor, escapament del HTML i una prova de punta a punta) i el servidor web (clau d'invitació, camins fora del client, informes per codi, equips
+servidor, l'habilitat del jugador presa del seu equip, l'habilitat de la mega als equips, escapament del HTML i una prova de punta a punta) i el servidor web (clau d'invitació, camins fora del client, informes per codi, equips
 de prova, una partida acabada a la vista prèvia, pont al WebSocket del joc i una partida sencera
 d'un jugador que entra pel servidor web, rep l'enllaç al xat i obre l'informe). Les dues últimes necessiten el servidor del joc obert (si
 no hi és, se salten) i la partida sencera, que no hi hagi cap altre `TFGAgent` connectat.
@@ -300,7 +303,8 @@ túnel de Cloudflare perquè s'hi pugui entrar des de qualsevol lloc, i l'agent,
 - Cal `cloudflared` (`winget install --id Cloudflare.cloudflared`, o deixar-lo a
   `tools/cloudflared/`). És un túnel ràpid: no cal compte, l'adreça (`*.trycloudflare.com`) canvia
   cada vegada i el túnel es tanca en acabar. Sense túnel: `4_prova_amb_jugadors.bat --lan`
-  (mateixa xarxa). Altres opcions: `--port`, `--partides`, `--simultanies`, `--team`.
+  (mateixa xarxa) o `--local` (només aquest ordinador, per provar el circuit de la invitació
+  sense cloudflared). Altres opcions: `--port`, `--partides`, `--simultanies`, `--team`.
 - **Seguretat.** Tot el servidor web, llevat dels informes, demana la galeta que es dona en entrar
   amb l'enllaç d'invitació: sense, respon 403, també al WebSocket. Cada informe té el seu codi
   aleatori. El servidor del joc no s'exposa: només el servidor web, que fa de pont. El servidor

@@ -1,0 +1,59 @@
+Grimmsnarl @ Sitrus Berry
+Ability: Prankster
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Light Screen
+- Reflect
+- Parting Shot
+- Spirit Break
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Draining Kiss
+- Substitute
+- Calm Mind
+- Moonblast
+
+Gholdengo @ Leftovers
+Ability: Good as Gold
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Nasty Plot
+- Shadow Ball
+- Flash Cannon
+- Make It Rain
+
+Garchomp @ Focus Sash
+Ability: Rough Skin
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Stealth Rock
+- Scale Shot
+- Earthquake
+- Draco Meteor
+
+Gyarados @ Gyaradosite
+Ability: Intimidate
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Dragon Dance
+- Earthquake
+- Ice Fang
+- Waterfall
+
+Volcarona @ Life Orb
+Ability: Flame Body
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Quiver Dance
+- Fiery Dance
+- Bug Buzz
+- Giga Drain

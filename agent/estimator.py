@@ -20,9 +20,13 @@ Reg M-D (afegit el 6-12-2026, després de dues revisions amb dades de 499 partid
     mon.species i les habilitats de les megues de poke-env no són les de Champions.
   - Body Press, Foul Play, Knock Off, Last Respects i Weather Ball, i Slow Start (Atac i
     Velocitat ×0,5 els 5 primers torns al camp).
-No es modelen: bloqueig dels objectes Choice del rival, Weakness Policy, Unaware, els
-terrenys (excepte la recuperació de Grassy Terrain al simulador), Adrenaline Orb, Mirror Herb
-ni la mega del torn en què es megaevoluciona.
+Efectes del 23-12-2026 (EFFECTS_23_12, per a l'informe; l'agent encara no els fa servir):
+  - Potència variable (Low Kick, Gyro Ball, Stored Power, Hex, Avalanche...), dany fix (Night
+    Shade, Super Fang, Metal Burst...) i cops crítics, també els segurs (Flower Trick).
+  - Psyshock, Sacred Sword, Unaware, Freeze-Dry, Scrappy i Liquid Voice.
+  - Camps, i la defensa que donen la sorra (Roca) i la neu (Gel).
+  - Blaze, Torrent, Overgrow i Swarm, Sheer Force, Reckless, Analytic, Sniper...
+No es modelen: Weakness Policy, Adrenaline Orb ni Mirror Herb.
 """
 
 from __future__ import annotations
@@ -91,6 +95,31 @@ TYPE_BOOST_ABILITIES_20_12 = {"steelworker": ("Steel", 1.5), "rockypayload": ("R
 HALVING_ABILITIES = {"thickfat": ("Fire", "Ice"), "heatproof": ("Fire",), "waterbubble": ("Fire",),
                      "purifyingsalt": ("Ghost",)}
 HALVING_FLAG_ABILITIES = {"fluffy": "contact", "auraguard": "contact", "punkrock": "sound"}
+# Efectes afegits el 23-12-2026 per a l'informe de partida (notes/2026-12-23_informe_jugades.txt):
+# potència variable, camps, defensa pel temps, moviments que fan servir una altra estadística o
+# ignoren millores, dany fix, cops crítics i més habilitats. Comprovats amb el motor real de
+# Showdown (aprenentatge/validar_simulador.py). EFFECTS_23_12 = False els treu, i l'estimador del
+# 18-12 (classic) no els té mai.
+EFFECTS_23_12 = True
+PINCH_ABILITIES = {"blaze": "Fire", "torrent": "Water", "overgrow": "Grass", "swarm": "Bug"}
+TERRAIN_BOOST = {"electricterrain": "Electric", "grassyterrain": "Grass", "psychicterrain": "Psychic"}
+TERRAIN_TYPES = {**TERRAIN_BOOST, "mistyterrain": "Fairy"}
+RAGING_BULL_TYPES = {"Combat": "Fighting", "Blaze": "Fire", "Aqua": "Water"}      # formes de Tauros-Paldea
+NOT_ATE_MOVES = ("weatherball", "terrainpulse")            # Pixilate i similars no en canvien el tipus
+FLAG_IMMUNITIES = {"bulletproof": "bullet", "soundproof": "sound"}
+CRIT_MULT = 1.5
+# Potència de Fling segons l'objecte que es llança (la resta, 10; les megapedres no es poden llançar).
+FLING_POWER = {"ironball": 130, "hardstone": 100, "dragonfang": 70, "poisonbarb": 70, "leek": 60,
+               "damprock": 60, "heatrock": 60, "rockyhelmet": 60, "terrainextender": 60, "sharpbeak": 50,
+               "icyrock": 40, **dict.fromkeys((
+                   "ejectbutton", "spelltag", "adrenalineorb", "bindingband", "blackbelt", "blackglasses",
+                   "charcoal", "flameorb", "kingsrock", "lifeorb", "lightball", "lightclay", "magnet",
+                   "metalcoat", "metronome", "miracleseed", "mirrorherb", "mysticwater", "nevermeltice",
+                   "scopelens", "shellbell", "toxicorb", "twistedspoon"), 30)}
+HALF_HP_MOVES = ("superfang", "naturesmadness", "ruination")
+OHKO_MOVES = ("fissure", "guillotine", "horndrill", "sheercold")
+RETURN_MOVES = {"counter": ("Physical", 2.0), "mirrorcoat": ("Special", 2.0),
+                "metalburst": (None, 1.5), "comeuppance": (None, 1.5)}
 RESIST_BERRIES = {
     "occaberry": "Fire", "passhoberry": "Water", "wacanberry": "Electric", "rindoberry": "Grass",
     "yacheberry": "Ice", "chopleberry": "Fighting", "kebiaberry": "Poison", "shucaberry": "Ground",
@@ -143,6 +172,15 @@ class View:
     tailwind: bool = False             # Tailwind al seu costat (velocitat ×2)
     # Slow Start actiu (Regigigas): Atac i Velocitat ×0,5 els 5 primers torns al camp.
     slow_start: bool = False
+    # Del 23-12-2026: camp (electricterrain...), efectes temporals del Pokémon (charge, glaiverush,
+    # flashfire...) i cops que ha rebut (Rage Fist).
+    terrain: str = ""
+    volatiles: frozenset = frozenset()
+    hits_taken: int = 0
+    # Del 23-12-2026, del perfil de l'espècie (agent/perfil.py): multiplicador propi de Body Press i
+    # Foul Play, i velocitats possibles amb la probabilitat de cadascuna (None: només stats["spe"]).
+    move_mult: dict = field(default_factory=dict)
+    speeds: tuple | None = None
     # L'estimador tal com era el 18-12-2026 (per a l'agent de referència del banc de proves):
     # sense els moviments especials, Tailwind ni les habilitats de velocitat amb el temps.
     classic: bool = False
@@ -174,6 +212,14 @@ class View:
         """La té segur o, si és del rival i no se sap, és la més probable (≥ 50%)."""
         return self.chance(ability_id) >= 0.5
 
+    @property
+    def grounded(self) -> bool:
+        """Toca a terra: li afecten els camps, les trampes d'entrada i els atacs de Terra."""
+        if self.item == "ironball" or "smackdown" in self.volatiles or "ingrain" in self.volatiles:
+            return True
+        return not ("Flying" in self.types or self.item == "airballoon" or "magnetrise" in self.volatiles
+                    or self.likely("levitate") or self.likely("eelevate"))
+
     def speed(self, weather: dict | None = None) -> float:
         """Velocitat efectiva: millores, Choice Scarf, paràlisi, Tailwind i les habilitats que
         la doblen amb el temps (Chlorophyll, Swift Swim, Sand Rush, Slush Rush). Trick Room no
@@ -195,7 +241,24 @@ class View:
                     break
         if self.tailwind:
             spe *= 2
+        if EFFECTS_23_12:
+            if self.item == "ironball":
+                spe *= 0.5
+            if self.item_lost and self.likely("unburden") and "unburden" in self.volatiles:
+                spe *= 2
+            if self.terrain == "electricterrain" and self.likely("surgesurfer"):
+                spe *= 2
+            if self.status not in (None, Status.FNT) and self.likely("quickfeet"):
+                spe *= 3.0 if self.status == Status.PAR else 1.5     # la paràlisi no l'alenteix
         return spe
+
+    def speed_options(self, weather: dict | None = None) -> tuple:
+        """(velocitats efectives possibles, probabilitat de cadascuna); una de sola si se sap."""
+        now = self.speed(weather)
+        if self.speeds is None:
+            return [now], [1.0]
+        s = self.speeds                       # la Choice Scarf ja hi és: del que se'n sap, la resta
+        return s.values * (now / self.stats["spe"] / (1.5 if self.item == "choicescarf" else 1.0)), s.weights
 
 
 def _species_entry(mon: Pokemon, form: str | None = None) -> dict:
@@ -312,19 +375,140 @@ def view_opponent(mon: Pokemon, form: str | None = None) -> View:
     )
 
 
+def _power(att: View, dfn: View, move_id: str, bp: float, weather: dict, ctx: dict) -> float:
+    """Potència dels moviments en què depèn de la situació (showdown/data/moves.ts)."""
+    statused = dfn.status not in (None, Status.FNT) or dfn.has_ability("comatose")
+    if move_id in ("lowkick", "grassknot"):
+        kg = dex.weight(dfn.species) * (0.5 if dfn.likely("lightmetal") else 2 if dfn.likely("heavymetal") else 1)
+        return next((p for limit, p in ((200, 120), (100, 100), (50, 80), (25, 60), (10, 40)) if kg >= limit), 20)
+    if move_id in ("heavyslam", "heatcrash"):
+        ratio = dex.weight(att.species) / max(dex.weight(dfn.species), 0.1)
+        return next((p for limit, p in ((5, 120), (4, 100), (3, 80), (2, 60)) if ratio >= limit), 40)
+    if move_id == "gyroball":
+        return min(150, math.floor(25 * dfn.speed(weather) / max(att.speed(weather), 1)) + 1)
+    if move_id == "electroball":
+        return (40, 60, 80, 120, 150)[min(4, int(att.speed(weather) / max(dfn.speed(weather), 1)))]
+    if move_id in ("storedpower", "powertrip"):
+        return 20 + 20 * sum(n for n in att.boosts.values() if n > 0)
+    if move_id in ("flail", "reversal"):
+        r = max(1, math.floor(att.hp_frac * 48))
+        return next((p for limit, p in ((2, 200), (5, 150), (10, 100), (17, 80), (33, 40)) if r < limit), 20)
+    if move_id in ("eruption", "waterspout", "dragonenergy"):
+        return max(1, 150 * att.hp_frac)
+    if move_id in ("hardpress", "crushgrip", "wringout"):
+        return max(1, (100 if move_id == "hardpress" else 120) * dfn.hp_frac)
+    if move_id == "ragefist":
+        return min(350, 50 + 50 * att.hits_taken)
+    if move_id in ("hex", "infernalparade") and statused:
+        return bp * 2
+    if move_id in ("venoshock", "barbbarrage") and dfn.status in POISONED:
+        return bp * 2
+    if move_id == "acrobatics" and (att.item_lost or (att.item is None and not att.is_opponent)):
+        return bp * 2
+    if move_id == "brine" and dfn.hp_frac <= 0.5:
+        return bp * 2
+    if move_id in ("avalanche", "revenge") and ctx.get("rebut"):
+        return bp * 2
+    if move_id == "payback" and ctx.get("mogut"):
+        return bp * 2
+    if move_id in ("boltbeak", "fishiousrend") and not ctx.get("mogut"):
+        return bp * 2
+    if move_id == "ficklebeam":
+        return bp * 1.3                              # un 30% de les vegades, el doble
+    if move_id in ("solarbeam", "solarblade") and weather and not att.has_ability("megasol") \
+            and not {getattr(w, "name", "") for w in weather} & {"SUNNYDAY", "DESOLATELAND"}:
+        return bp * 0.5
+    if move_id == "terrainpulse" and att.terrain and att.grounded:
+        return bp * 2
+    if move_id == "expandingforce" and att.terrain == "psychicterrain" and att.grounded:
+        return bp * 1.5
+    if move_id == "psyblade" and att.terrain == "electricterrain":
+        return bp * 1.5
+    if move_id == "mistyexplosion" and att.terrain == "mistyterrain" and att.grounded:
+        return bp * 1.5
+    if move_id == "risingvoltage" and dfn.terrain == "electricterrain" and dfn.grounded:
+        return bp * 2
+    return bp
+
+
+def move_type_of(att: View, mv: dict, move_id: str, weather: dict | None = None) -> str:
+    """Tipus amb què surt un moviment: hi compten el temps (Weather Ball), el camp (Terrain Pulse), la
+    forma (Raging Bull) i l'habilitat (Pixilate, Liquid Voice...)."""
+    move_type = mv["type"]
+    if move_id == "weatherball":
+        return _weather_ball(att, weather or {}, move_type, 0)[0]
+    if move_id == "terrainpulse":
+        return TERRAIN_TYPES.get(att.terrain, move_type) if att.grounded else move_type
+    if move_id == "ragingbull":
+        move_type = RAGING_BULL_TYPES.get(att.species.rsplit("-", 1)[-1], move_type)
+    if "sound" in (mv.get("flags") or []) and att.likely("liquidvoice"):
+        return "Water"
+    if move_type == "Normal":
+        for ability, new_type in ATE_ABILITIES.items():
+            if att.has_ability(ability):
+                return new_type
+    return move_type
+
+
+def _effectiveness(att: View, dfn: View, move_type: str, move_id: str | None) -> float:
+    """Eficàcia del tipus, amb els moviments i habilitats que se la salten."""
+    types = dfn.types
+    if move_type == "Ground" and dfn.grounded:       # Smack Down, Iron Ball: Terra toca els Volador
+        types = [t for t in types if t != "Flying"]
+    if move_type in ("Normal", "Fighting") and (att.likely("scrappy") or att.likely("mindseye")):
+        types = [t for t in types if t != "Ghost"]
+    eff = dex.type_effectiveness(move_type, types)
+    if move_id == "freezedry" and "Water" in types:  # molt eficaç contra Aigua, encara que sigui Gel
+        eff *= 4
+    if move_id == "flyingpress":
+        eff *= dex.type_effectiveness("Flying", types)
+    return eff
+
+
+def fixed_damage(att: View, dfn: View, move_id: str, ctx: dict) -> float | None:
+    """Dany dels moviments que no fan servir la fórmula, com a fracció dels PS màxims del
+    defensor (None si el moviment la fa servir). No compta les immunitats de tipus."""
+    if move_id in ("seismictoss", "nightshade"):
+        return 50 / dfn.max_hp                       # el nivell: a Champions, sempre 50
+    if move_id in HALF_HP_MOVES:
+        return dfn.hp_frac / 2
+    if move_id in OHKO_MOVES:
+        return 0.0 if dfn.likely("sturdy") or (move_id == "sheercold" and "Ice" in dfn.types) else 1.0
+    if move_id == "endeavor":
+        return max(0.0, dfn.hp_frac - att.hp_frac * att.max_hp / dfn.max_hp)
+    if move_id == "finalgambit":
+        return att.hp_frac * att.max_hp / dfn.max_hp
+    if move_id in RETURN_MOVES:                      # torna el dany rebut aquest torn
+        category, factor = RETURN_MOVES[move_id]
+        dealt, how = ctx.get("dany_rebut", (0.0, None))
+        return factor * dealt * att.max_hp / dfn.max_hp if dealt and category in (None, how) else 0.0
+    return None
+
+
 def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
-            weather: dict | None, hits: float = 1, move_id: str | None = None) -> float:
+            weather: dict | None, hits: float = 1, move_id: str | None = None,
+            crit: bool = False, ctx: dict | None = None) -> float:
     """Dany esperat com a fracció dels PS màxims del defensor.
 
     Les habilitats que no se saben del rival es ponderen amb View.chance (supòsit uniforme):
     el resultat és una esperança, no el pitjor cas.
+    crit i ctx (el que ha passat aquest torn: rebut, mogut, dany_rebut) només amb EFFECTS_23_12.
     """
     breaks = any(att.has_ability(a) for a in MOLD_BREAKERS)
     new = ABILITIES_20_12 and not att.classic      # habilitats i objectes del 20-12-2026
-    flags = ((dex.move(move_id) or {}).get("flags") or []) if (new and move_id) else []
+    fx = EFFECTS_23_12 and not att.classic         # efectes del 23-12-2026
+    mv = (dex.move(move_id) or {}) if move_id else {}
+    flags = (mv.get("flags") or []) if new else []
+    if fx:
+        breaks = breaks or bool(mv.get("ignoreAbility"))
+        bp = _power(att, dfn, move_id, bp, weather or {}, ctx or {}) if move_id else bp
+        if "sound" in flags and att.likely("liquidvoice"):
+            move_type = "Water"
+        if not breaks and any(flag in flags and dfn.likely(a) for a, flag in FLAG_IMMUNITIES.items()):
+            return 0.0
     if new and bp <= 60:           # Technician (abans dels altres canvis de potència)
         bp *= 1 + 0.5 * att.chance("technician")
-    if move_type == "Normal":
+    if move_type == "Normal" and not (fx and move_id in NOT_ATE_MOVES):
         for ability, new_type in ATE_ABILITIES.items():
             if att.has_ability(ability):
                 move_type, bp = new_type, bp * 1.2
@@ -335,7 +519,7 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
         for ability, immune_type in IMMUNITY_ABILITIES.items():
             if move_type == immune_type:
                 not_immune -= dfn.chance(ability)
-    eff = dex.type_effectiveness(move_type, dfn.types)
+    eff = _effectiveness(att, dfn, move_type, move_id) if fx else dex.type_effectiveness(move_type, dfn.types)
     if eff == 0 or not_immune <= 1e-9:
         return 0.0
 
@@ -355,14 +539,26 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
             and not (dfn.item and dex.mega_species(dfn.species, dfn.item)):
         bp *= 1.5                      # ×1,5 si l'objecte es pot treure (les megapedres no)
     a_stat, d_stat = ("atk", "def") if physical else ("spa", "spd")
-    attack = att.stats[a_stat] * boost_mult(att.boosts.get(a_stat, 0))
+    owner = att                        # de qui és l'estadística d'atac
     if move_id == "bodypress":         # fa servir la Defensa de qui ataca
-        attack = att.stats["def"] * boost_mult(att.boosts.get("def", 0))
+        a_stat = "def"
     elif move_id == "foulplay":        # fa servir l'Atac del defensor
-        attack = dfn.stats["atk"] * boost_mult(dfn.boosts.get("atk", 0))
+        owner, a_stat = dfn, "atk"
+    a_stage, d_stage = owner.boosts.get(a_stat, 0), dfn.boosts.get(d_stat, 0)
+    if fx:
+        if mv.get("defenseStat"):      # Psyshock: atac especial contra la Defensa
+            d_stat = mv["defenseStat"]
+            d_stage = dfn.boosts.get(d_stat, 0)
+        if mv.get("ignoreDefensive") or att.likely("unaware"):
+            d_stage = 0                # Sacred Sword, Darkest Lariat; Unaware
+        if dfn.likely("unaware") and not breaks:
+            a_stage = 0
+        if crit:                       # un crític ignora el que perjudica qui ataca
+            a_stage, d_stage = max(0, a_stage), min(0, d_stage)
+    attack = owner.stats[a_stat] * boost_mult(a_stage)
     if physical and att.slow_start and not att.classic and move_id != "bodypress":
         attack *= 0.5                  # Slow Start: modifica l'Atac (Body Press fa servir la Defensa)
-    defense = dfn.stats[d_stat] * boost_mult(dfn.boosts.get(d_stat, 0))
+    defense = dfn.stats[d_stat] * boost_mult(d_stage)
     # Objectes que Reg M-D torna a permetre: multipliquen l'estadística per 1,5
     # (showdown/data/items.ts, el mod champions no els modifica).
     if (att.item == "choiceband" and physical) or (att.item == "choicespecs" and not physical):
@@ -385,9 +581,55 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
                 attack *= 1 + (factor - 1) * att.chance(ability)
         if physical and not breaks:                   # Fur Coat: Defensa ×2
             defense *= 1 + dfn.chance("furcoat")
+    if fx:
+        for ability, boost_type in PINCH_ABILITIES.items():    # Blaze, Torrent...: amb 1/3 dels PS o menys
+            if move_type == boost_type and att.hp_frac <= 1 / 3:
+                attack *= 1 + 0.5 * att.chance(ability)
+        if att.item == "lightball" and att.species.startswith("Pikachu"):
+            attack *= 2
+        if move_type == "Fire" and "flashfire" in att.volatiles:
+            attack *= 1.5
+        if physical:
+            attack *= 1 + 0.5 * att.chance("hustle")
+        if Weather.SANDSTORM in weather and d_stat == "spd" and "Rock" in dfn.types:
+            defense *= 1.5
+        if Weather.SNOWSCAPE in weather and d_stat == "def" and "Ice" in dfn.types:
+            defense *= 1.5
+        if d_stat == "def" and dfn.status not in (None, Status.FNT) and not breaks:
+            defense *= 1 + 0.5 * dfn.chance("marvelscale")
+        # Canvis de potència: camps, Charge, Sheer Force, Reckless, Analytic, Normal Gem...
+        if att.grounded and TERRAIN_BOOST.get(att.terrain) == move_type:
+            bp *= 5325 / 4096
+        if dfn.grounded and ((dfn.terrain == "mistyterrain" and move_type == "Dragon")
+                             or (dfn.terrain == "grassyterrain" and move_id in ("earthquake", "bulldoze"))):
+            bp *= 0.5
+        if move_type == "Electric" and "charge" in att.volatiles:
+            bp *= 2
+        if mv.get("sheerForce"):
+            bp *= 1 + (5325 / 4096 - 1) * att.chance("sheerforce")
+        if mv.get("recoil") or mv.get("crash"):
+            bp *= 1 + 0.2 * att.chance("reckless")
+        if (ctx or {}).get("mogut"):
+            bp *= 1 + (5325 / 4096 - 1) * att.chance("analytic")
+        if move_type == "Normal" and att.item == "normalgem":
+            bp *= 5325 / 4096
+        if move_type == "Steel":
+            bp *= 1 + 0.5 * att.chance("steelyspirit")
+        if move_type == "Fire" and not breaks:
+            bp *= 1 + 0.25 * dfn.chance("dryskin")
+        if not physical and att.status == Status.BRN:
+            bp *= 1 + 0.5 * att.chance("flareboost")
     damage = math.floor(math.floor(22 * bp * attack / defense) / 50) + 2
 
     mods = RANDOM_ROLL_MEAN * eff * hits * not_immune
+    if fx:
+        damage -= 0.5 / RANDOM_ROLL_MEAN              # el motor arrodoneix avall després de la variació
+        if crit:
+            mods *= CRIT_MULT * (1 + 0.5 * att.chance("sniper"))
+        if "glaiverush" in dfn.volatiles:            # després de Glaive Rush, rep el doble
+            mods *= 2
+        if move_id in ("collisioncourse", "electrodrift") and eff > 1:
+            mods *= 5461 / 4096
     if move_type in att.types:
         mods *= 2.0 if att.has_ability("adaptability") else 1.5
     elif new:                                         # Protean, Libero: STAB amb tots els moviments
@@ -447,26 +689,75 @@ def _damage(att: View, dfn: View, move_type: str, bp: float, physical: bool,
     # Pantalles (Showdown, data/moves.ts): ×0,5 en individuals, tret de cops crítics, Infiltrator
     # i els moviments que les trenquen abans de fer mal.
     screen = "reflect" if physical else "lightscreen"
-    if (screen in dfn.screens or "auroraveil" in dfn.screens) and move_id not in SCREEN_BREAKERS:
+    if (screen in dfn.screens or "auroraveil" in dfn.screens) and move_id not in SCREEN_BREAKERS \
+            and not (fx and crit):
         mods *= 1 - 0.5 * (1 - att.chance("infiltrator"))
     i = 0 if physical else 1
-    mods *= att.off_mult[i] * dfn.def_mult[i]
+    mods *= att.move_mult.get(move_id, att.off_mult[i]) * dfn.def_mult[i]
     return damage * mods / dfn.max_hp
 
 
-def damage_fraction(att: View, dfn: View, move_id: str, weather: dict | None = None) -> float:
-    """Dany esperat (sense precisió) com a fracció dels PS màxims del defensor."""
+RISING_MOVES = ("tripleaxel", "triplekick")   # el segon cop té el doble de potència i el tercer, el triple
+
+
+def hits_of(att: View, mv: dict, move_id: str) -> list[tuple[float, tuple]]:
+    """Cops d'un moviment de diversos cops: (probabilitat, potència de cada cop respecte del primer).
+    Triple Axel fa 20, 40 i 60 de potència; com a Population Bomb, cada cop pot fallar (amb Wide Lens
+    o Compound Eyes, menys)."""
+    if move_id in (*RISING_MOVES, "populationbomb"):
+        if att.likely("skilllink"):
+            hit = 1.0
+        else:
+            hit = min(1.0, 0.9 * (1.1 if att.item == "widelens" else 1.0)
+                      * (1.3 if att.likely("compoundeyes") else 1.0))
+        weights = (1,) * 10 if move_id == "populationbomb" else (1, 2, 3)
+        n = len(weights)
+        return [(hit ** (i - 1) * (1 - hit if i < n else 1.0), weights[:i]) for i in range(1, n + 1)]
+    n = mv["multihit"] or 1
+    if isinstance(n, list):
+        if att.likely("skilllink"):
+            return [(1.0, (1,) * n[1])]
+        return [(0.35, (1,) * 2), (0.35, (1,) * 3), (0.15, (1,) * 4), (0.15, (1,) * 5)]
+    return [(1.0, (1,) * n)]
+
+
+def damage_fraction(att: View, dfn: View, move_id: str, weather: dict | None = None,
+                    crit: bool = False, ctx: dict | None = None, one_hit: bool = False, hit: int = 1) -> float:
+    """Dany esperat (sense precisió) com a fracció dels PS màxims del defensor.
+
+    one_hit: un sol cop dels moviments de diversos cops, el número hit (hits_of diu quants en poden
+    fer)."""
     mv = dex.move(move_id)
     if mv is None or mv["category"] == "Status":
         return 0.0
+    move_id = dex.to_id(move_id)
+    physical = mv["category"] == "Physical"
+    move_type, bp = mv["type"], mv["basePower"] or UNKNOWN_BP
+    if move_id == "weatherball" and not att.classic:
+        move_type, bp = _weather_ball(att, weather or {}, move_type, bp)
     hits = mv["multihit"] or 1
     if isinstance(hits, list):
         hits = 3
-    move_type, bp = mv["type"], mv["basePower"] or UNKNOWN_BP
-    if dex.to_id(move_id) == "weatherball" and not att.classic:
-        move_type, bp = _weather_ball(att, weather or {}, move_type, bp)
-    return _damage(att, dfn, move_type, bp, mv["category"] == "Physical", weather, hits,
-                   move_id=dex.to_id(move_id))
+    if EFFECTS_23_12 and not att.classic:
+        fixed = fixed_damage(att, dfn, move_id, ctx or {})
+        if fixed is not None:
+            return fixed if _damage(att, dfn, move_type, 50, physical, weather) > 0 else 0.0
+        if move_id in RISING_MOVES:                  # cada cop, a part: el +2 de la fórmula hi surt a tots
+            if not one_hit:
+                each = [damage_fraction(att, dfn, move_id, weather, crit, ctx, True, i) for i in (1, 2, 3)]
+                return sum(p * sum(each[:len(w)]) for p, w in hits_of(att, mv, move_id))
+            bp *= hit
+        hits = 1 if one_hit else sum(p * sum(w) for p, w in hits_of(att, mv, move_id))
+        if move_id in ("terrainpulse", "ragingbull"):
+            move_type = move_type_of(att, mv, move_id, weather)
+        if move_id == "fling":
+            bp = FLING_POWER.get(att.item, 10)
+        if mv.get("willCrit") and not dfn.likely("shellarmor") and not dfn.likely("battlearmor"):
+            crit = True
+        if move_id == "shellsidearm":                # físic o especial, el que faci més mal
+            return max(_damage(att, dfn, move_type, bp, ph, weather, hits, move_id=move_id, crit=crit, ctx=ctx)
+                       for ph in (True, False))
+    return _damage(att, dfn, move_type, bp, physical, weather, hits, move_id=move_id, crit=crit, ctx=ctx)
 
 
 def _weather_ball(att: View, weather: dict, move_type: str, bp: float) -> tuple[str, float]:

@@ -29,8 +29,8 @@ En total, uns 30–40 minuts. **No es grava ni àudio ni vídeo**: només prenc 
 
 - El **nom d'usuari** que triïs al servidor de la prova. Et demano que no sigui el teu nom real ni
   el teu usuari d'altres llocs.
-- El teu **equip** i el **desenvolupament de les partides**: els moviments i canvis de cada torn i
-  el resultat.
+- El teu **equip** i el **desenvolupament de les partides**: els moviments i canvis que tries a cada
+  torn (també els que no s'arriben a fer) i el resultat.
 - L'**informe** de cada partida, que es fa a partir d'això.
 - Les teves **respostes al qüestionari** i les **notes** que prengui durant la sessió.
 

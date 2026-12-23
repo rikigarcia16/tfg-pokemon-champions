@@ -300,6 +300,7 @@ try {
     }
     Log "Índexs actualitzats; desant .docx"
 
+    $doc.AttachedTemplate = ''    # si no, el .docx porta la ruta local de la plantilla
     $doc.SaveAs2($outDocx, 12)   # wdFormatXMLDocument (.docx)
     Log "Desat: $outDocx; exportant PDF"
     $doc.ExportAsFixedFormat($outPdf, 17)

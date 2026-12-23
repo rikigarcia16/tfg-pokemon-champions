@@ -229,6 +229,35 @@ class TaulaUs(unittest.TestCase):
         self.assertEqual(rival.likely_moves("Garchomp", ["a", "b", "c", "d"]), [])
         self.assertEqual(rival.likely_mega("Charizard"), "Charizard-Mega-Y")
 
+    def test_dues_taules(self):
+        from agent import rival
+        if not all(p.exists() for p in rival.TABLES.values()):
+            self.skipTest("calen les taules: python -m aprenentatge.us_rival")
+        self.assertEqual(rival.active, "entrenament")                    # la de les validacions i el banc de proves
+        self.assertEqual(rival.likely_moves("Heatran", []), [])          # va arribar amb M-D
+        version = rival.version
+        rival.use("producte")
+        try:
+            self.assertIn("earthpower", rival.likely_moves("Heatran", []))
+            self.assertGreater(rival.version, version)
+        finally:
+            rival.use("entrenament")
+
+    def test_pes_de_cada_conjunt(self):
+        import pandas as pd
+
+        from aprenentatge.us_rival import build
+        sets = pd.DataFrame({"especie": "Garchomp", "forma_final": ["Garchomp", "Garchomp-Mega"], "mega": [0, 1],
+                             "moviments": ["earthquake/dragonclaw", "earthquake"], "objecte": ["Leftovers", ""],
+                             "habilitat": ["Rough Skin", ""]})
+        entry = build(sets, min_sets=2)["garchomp"]
+        self.assertEqual((entry["conjunts"], entry["mega"]), (2, 0.5))
+        self.assertAlmostEqual(entry["moviments"]["dragonclaw"], 1.0)               # 4 × 1/3, com a màxim 1
+        entry = build(sets.assign(pes=[1, 14]), min_sets=2)["garchomp"]             # el segon pesa més
+        self.assertAlmostEqual(entry["mega"], 14 / 15, places=3)
+        self.assertAlmostEqual(entry["moviments"]["dragonclaw"], 4 / 16)
+        self.assertEqual(build(sets), {})                                           # menys de MIN_SETS
+
 
 class Megues(unittest.TestCase):
     def test_megapedra(self):
@@ -522,7 +551,7 @@ class SlowStart(unittest.TestCase):
                                        True, {}, move_id="bodypress"))
         # l'estimador del 18-12 (rival de referència) no el tenia
         gigas.classic = True
-        self.assertAlmostEqual(damage_fraction(gigas, target, "drainpunch", {}), punch)
+        self.assertAlmostEqual(damage_fraction(gigas, target, "drainpunch", {}), punch, delta=0.01)  # arrodoniment
         self.assertAlmostEqual(gigas.speed(), speed)
 
     def test_quan_es_actiu(self):
@@ -566,7 +595,7 @@ class HabilitatsIObjectes20_12(unittest.TestCase):
         self.assertRatio(damage_fraction(mega, rival, "playrough"), damage_fraction(base, rival, "playrough"), 2.0)
         self.assertEqual(damage_fraction(mega, rival, "moonblast"), damage_fraction(base, rival, "moonblast"))
         classic = dataclasses.replace(mega, classic=True)
-        self.assertEqual(damage_fraction(classic, rival, "playrough"), damage_fraction(base, rival, "playrough"))
+        self.assertRatio(damage_fraction(classic, rival, "playrough"), damage_fraction(base, rival, "playrough"), 1.0)
 
     def test_tough_claws_nomes_amb_contacte(self):
         rival = opponent("heatran", ability="flamebody")
@@ -620,32 +649,174 @@ class VistaPreviaAmbElDanyDel19_12(unittest.TestCase):
         seen = []
 
         def fake(self, battle):
-            seen.append(estimator.ABILITIES_20_12)
+            seen.append((estimator.ABILITIES_20_12, estimator.EFFECTS_23_12))
             return "/team 123456"
         with mock.patch.object(HeuristicAgent, "_teampreview", fake):
             agent.preview_20_12 = False
             self.assertEqual(agent.teampreview(None), "/team 123456")
             agent.preview_20_12 = True
             agent.teampreview(None)
-        self.assertEqual(seen, [False, True])
-        self.assertTrue(estimator.ABILITIES_20_12)          # després es torna a activar
+        self.assertEqual(seen, [(False, False), (True, True)])
+        self.assertTrue(estimator.ABILITIES_20_12 and estimator.EFFECTS_23_12)     # després es tornen a activar
+
+
+class PerfilEspecie(unittest.TestCase):
+    """El que sol portar cada espècie (agent/perfil.py), amb una taula petita feta a mà."""
+
+    TABLE = {"velocitat_base": [0.4, 0.2, 0.1, 0.2, 0.1, 0.0, 0.0], "especies": {
+        "garchomp": {"habilitats": {"roughskin": 0.9, "sandveil": 0.1},
+                     "atac": {"fisic": [0.2, -0.1]}, "defensa": {"fisic": [0.0, 0.0], "especial": [-0.3, -0.3]},
+                     "velocitat": [0.5, 0.2, 0.0, 0.1, 0.0, 0.2, 0.0]},
+        "gyarados": {"habilitats": {"intimidate": 0.8, "moxie": 0.2}, "atac": {}, "defensa": {}},
+        "corviknight": {"habilitats": {"pressure": 1.0}, "atac": {"fisic": [0.1, 0.1], "bodypress": [0.5, 0.5]},
+                        "defensa": {}}}}
+
+    def setUp(self):
+        from . import perfil
+        self.perfil = perfil
+        perfil.use(self.TABLE)
+
+    def tearDown(self):
+        self.perfil.use("producte")
+
+    def view(self, species, item=None, seen=False, entered=True):
+        v = opponent(species, item=item)
+        self.perfil.apply_profile(v, species, item_seen=seen, entered=entered)
+        return v
+
+    def test_dany_segons_si_se_sap_l_objecte(self):
+        import math
+        v = self.view("garchomp")
+        self.assertAlmostEqual(v.off_mult[0], math.exp(0.2))
+        self.assertEqual(v.off_mult[1], 1.0)                             # especial: sense dades
+        self.assertAlmostEqual(v.def_mult[1], math.exp(-0.3))
+        self.assertAlmostEqual(self.view("garchomp", "leftovers", seen=True).off_mult[0], math.exp(-0.1))
+
+    def test_habilitat_que_s_hauria_anunciat(self):
+        """Intimidate surt en entrar: si no ha sortit, no la té; abans d'entrar, encara pot ser."""
+        self.assertEqual(self.view("gyarados").ability_weights, {"moxie": 0.2})
+        self.assertIn("intimidate", self.view("gyarados", entered=False).ability_weights)
+        self.assertEqual(self.view("corviknight").ability_weights, {"pressure": 1.0})   # no en té cap més
+
+    def test_velocitat(self):
+        v = self.view("garchomp")
+        self.assertAlmostEqual(float(v.speeds.weights.sum()), 1.0)
+        self.assertEqual(v.stats["spe"], 169)                            # la mediana
+        # Amb Leftovers no porta Choice Scarf; amb la Scarf vista, segur que sí
+        self.assertEqual(float(self.view("garchomp", "leftovers", seen=True).speeds.weights[5:].sum()), 0.0)
+        scarf = self.view("garchomp", "choicescarf", seen=True)
+        self.assertEqual(float(scarf.speeds.weights[:5].sum()), 0.0)
+        self.assertAlmostEqual(scarf.speed({}), 253, delta=1)            # no es multiplica dues vegades
+        # La mega porta la seva pedra
+        mega = opponent("gyarados")
+        self.perfil.apply_profile(mega, "Gyarados-Mega", item_seen=False)
+        self.assertEqual(float(mega.speeds.weights[5:].sum()), 0.0)
+
+    def test_velocitat_amb_paralisi_i_augments(self):
+        v = self.view("garchomp")
+        v.boosts = {"spe": 1}
+        values, weights = v.speed_options({})
+        self.assertAlmostEqual(float(values[0]), 169 * 1.5, delta=0.6)
+        v.boosts, v.status = {}, Status.PAR
+        self.assertAlmostEqual(float(v.speed_options({})[0][0]), 169 / 2, delta=0.6)
+        self.assertEqual(own("garchomp").speed_options({}), ([own("garchomp").speed({})], [1.0]))
+
+    def test_body_press_te_un_multiplicador_propi(self):
+        import math
+        att, dfn = self.view("corviknight"), own("garchomp")
+        plain = opponent("corviknight")
+        plain.ability_weights = att.ability_weights
+        for move, factor in (("bodypress", 0.5), ("bravebird", 0.1)):
+            r = ratio(damage_fraction(att, dfn, move), damage_fraction(plain, dfn, move))
+            self.assertAlmostEqual(r, math.exp(factor), places=3, msg=move)
+
+    def test_especie_que_no_hi_es(self):
+        v = self.view("heatran")
+        self.assertEqual((v.off_mult, v.def_mult), ((1.0, 1.0), (1.0, 1.0)))
+        self.assertAlmostEqual(float(v.speeds.weights[0]), 0.4)           # el repartiment mitjà
+
+    def test_tirades_del_dany(self):
+        import numpy as np
+        for unknown, sd in self.perfil.DAMAGE_SD.items():
+            f = self.perfil.damage_factors(unknown)
+            self.assertAlmostEqual(float(f.mean()), 1.0)
+            self.assertAlmostEqual(float(np.std(np.log(f))), sd, delta=0.01)
+        exact = self.perfil.damage_factors(0)                             # tot conegut: de 0,85 a 1
+        self.assertAlmostEqual(float(exact[0] / exact[-1]), 0.85)
+
+    def test_les_taules_que_hi_ha(self):
+        for name in self.perfil.TABLES:
+            self.perfil.use(name)
+            self.assertGreater(len(self.perfil.table()["especies"]), 300)
+            v = self.view("garchomp")
+            self.assertGreater(v.ability_weights["roughskin"], 0.5)
+            self.assertAlmostEqual(float(v.speeds.weights.sum()), 1.0)
+
+    # --- el que s'aprèn durant el combat, a sobre del perfil
+    def test_aprendre_de_l_ordre(self):
+        from .inferencia import Calibrador, apply, order_probability
+        cal, v = Calibrador(), self.view("garchomp")
+        mine = ([160.0], [1.0])
+        before = order_probability(v.speed_options({}), mine)
+        self.assertAlmostEqual(before, 0.7, delta=0.01)                   # 169 o amb Choice Scarf
+        # Va després d'un Pokémon de 160: ni el màxim ni la Choice Scarf
+        cal.observe_order((None, *mine), ("p2:garchomp", *v.speed_options({})))
+        apply(v, cal, "p2:garchomp")
+        self.assertLess(order_probability(v.speed_options({}), mine), 0.1)
+        self.assertEqual(v.stats["spe"], 154)
+        self.assertAlmostEqual(float(v.speeds.weights.sum()), 1.0)
+        # Amb Trick Room, anar primer vol dir ser més lent
+        cal = Calibrador()
+        w = self.view("garchomp")
+        cal.observe_order(("p2:garchomp", *w.speed_options({})), (None, *mine), trick_room=True)
+        apply(w, cal, "p2:garchomp")
+        self.assertLess(order_probability(w.speed_options({}), mine), 0.1)
+
+    def test_el_que_s_apren_es_multiplica_pel_perfil(self):
+        import math
+        from .inferencia import Calibrador, apply
+        cal = Calibrador()
+        cal.observe("p2:garchomp", None, True, predicted=0.40, real=0.60, hp_before=1.0)
+        v = apply(self.view("garchomp"), cal, "p2:garchomp")
+        self.assertAlmostEqual(v.off_mult[0], math.exp(0.2) * 1.5 ** 0.5, places=3)
+        # Body Press no diu res dels altres atacs físics
+        cal = Calibrador()
+        cal.observe("p2:corviknight", None, True, predicted=0.40, real=0.60, hp_before=1.0, own_stat="bodypress")
+        v = apply(self.view("corviknight"), cal, "p2:corviknight")
+        self.assertAlmostEqual(v.off_mult[0], math.exp(0.1), places=3)
+        self.assertAlmostEqual(v.move_mult["bodypress"], math.exp(0.5) * 1.5 ** 0.5, places=3)
+
+
+class EstadistiquesExactes(unittest.TestCase):
+    def test_punts_i_naturalesa(self):
+        points = {"hp": 2, "atk": 32, "def": 0, "spa": 0, "spd": 0, "spe": 32}
+        s = dex.set_stats("Garchomp", points, "Jolly")
+        self.assertEqual(s, {"hp": 185, "atk": 182, "def": 115, "spa": 90, "spd": 105, "spe": 169})
+        mega = dex.set_stats("Garchomp-Mega", points, "Jolly", base_form="Garchomp")
+        self.assertEqual(mega["hp"], s["hp"])
+        self.assertGreater(mega["atk"], s["atk"])
+
+    def test_formes(self):
+        self.assertIn("Charizard-Mega-X", dex.forms("Charizard"))
+        self.assertIn("Mimikyu-Busted", dex.forms("Mimikyu"))
+        self.assertEqual(dex.forms("Kingambit"), ["Kingambit"])
 
 
 class ConfiguracioPerDecidir(unittest.TestCase):
-    """Per decidir, els agents fan servir el dany i el simulador del 19-12 (més les pantalles un
-    sol cop); l'informe i les validacions, els del 20-12 (els valors per defecte dels mòduls)."""
+    """L'agent amb el model decideix amb el simulador del 23-12 i dos torns, com l'informe; l'agent
+    heurístic, amb el dany del 19-12, i el de referència del banc de proves no toca res."""
 
     def setUp(self):
         from aprenentatge import simulador
         from . import estimator
-        self.saved = estimator.ABILITIES_20_12, dict(simulador.SIM_OPTIONS)
+        self.saved = estimator.ABILITIES_20_12, estimator.EFFECTS_23_12, dict(simulador.SIM_OPTIONS)
 
     def tearDown(self):
         from aprenentatge import simulador
         from . import estimator
-        estimator.ABILITIES_20_12 = self.saved[0]
+        estimator.ABILITIES_20_12, estimator.EFFECTS_23_12 = self.saved[:2]
         simulador.SIM_OPTIONS.clear()
-        simulador.SIM_OPTIONS.update(self.saved[1])
+        simulador.SIM_OPTIONS.update(self.saved[2])
 
     def test_valors_per_defecte(self):
         from poke_env import AccountConfiguration
@@ -656,15 +827,70 @@ class ConfiguracioPerDecidir(unittest.TestCase):
         from .valor import ValueAgent
         self.assertTrue(estimator.ABILITIES_20_12)                     # mòdul: el del 20-12
         self.assertTrue(simulador.SIM_OPTIONS["fidel"] and simulador.SIM_OPTIONS["rolls"])
-        HeuristicAgent(AccountConfiguration("ProvaConfig1", None), start_listening=False)
-        self.assertFalse(estimator.ABILITIES_20_12)
+        self.assertTrue(estimator.EFFECTS_23_12 and simulador.SIM_OPTIONS["efectes"])   # i del 23-12
+        self.assertTrue(simulador.SIM_OPTIONS["perfil"])
+        agent = HeuristicAgent(AccountConfiguration("ProvaConfig1", None), start_listening=False)
+        self.assertFalse(estimator.ABILITIES_20_12 or estimator.EFFECTS_23_12 or agent.profile)
         estimator.ABILITIES_20_12 = True
         HeuristicAgent(AccountConfiguration("ProvaConfig2", None), start_listening=False, classic=True)
         self.assertTrue(estimator.ABILITIES_20_12)                     # la referència no el toca
-        ValueAgent(AccountConfiguration("ProvaConfig3", None), start_listening=False)
-        self.assertFalse(estimator.ABILITIES_20_12)
+        # Totes les peces noves desactivades: l'agent amb el model d'abans del 23-12 (control del banc).
+        old = ValueAgent(AccountConfiguration("ProvaConfig3", None), start_listening=False, depth=1,
+                         **dict.fromkeys(("forced_lookahead", "sim_effects", "abilities_20_12",
+                                          "effects_23_12", "profile"), "0"))
+        self.assertFalse(estimator.ABILITIES_20_12 or estimator.EFFECTS_23_12 or old.profile or old.forced_lookahead)
         self.assertFalse(simulador.SIM_OPTIONS["fidel"] or simulador.SIM_OPTIONS["rolls"])
+        self.assertFalse(simulador.SIM_OPTIONS["efectes"] or simulador.SIM_OPTIONS["perfil"])
         self.assertTrue(simulador.SIM_OPTIONS["pantalles_un_cop"])
-        ValueAgent(AccountConfiguration("ProvaConfig4", None), start_listening=False,
-                   sim_fidel="1", sim_rolls="1", abilities_20_12="1")
-        self.assertTrue(estimator.ABILITIES_20_12 and simulador.SIM_OPTIONS["fidel"])
+        agent = ValueAgent(AccountConfiguration("ProvaConfig4", None), start_listening=False)
+        self.assertEqual((agent.depth, agent.margin), (2, 4.0))
+        self.assertTrue(agent.profile and agent.forced_lookahead and not agent.forced_rules)
+        self.assertTrue(estimator.ABILITIES_20_12 and estimator.EFFECTS_23_12)
+        self.assertTrue(simulador.SIM_OPTIONS["efectes"] and simulador.SIM_OPTIONS["perfil"])
+        self.assertFalse(agent.preview_20_12)                          # la vista prèvia, com fins al 19-12
+
+
+class ResumBanc(unittest.TestCase):
+    """La diferència amb el control es mira parell d'equips a parell d'equips (agent/resum_banc.py)."""
+
+    @staticmethod
+    def results(**wins) -> dict:
+        return {"detall": [{"rival": rival, "equip_agent": pair[0], "equip_rival": pair[1], "victories": won[k],
+                            "combats": 10} for pair, won in wins.items()
+                           for k, rival in enumerate(("AgentHeuristic", "Aleatori"))]}
+
+    def test_diferencia_parell_a_parell(self):
+        from .resum_banc import by_pair, paired_difference
+        control = by_pair([self.results(ab=(2, 9), ba=(8, 9)), self.results(ab=(4, 9), ba=(8, 9))])
+        self.assertEqual(control, {("a", "b"): 0.3, ("b", "a"): 0.8})         # les dues execucions juntes
+        variant = by_pair([self.results(ab=(4, 0), ba=(9, 0))])               # i només el rival demanat
+        for x in paired_difference(variant, control):                         # +10 punts a tots dos parells
+            self.assertAlmostEqual(x, 10.0)
+        self.assertIsNone(paired_difference({}, control))
+
+    def test_equips_del_banc(self):
+        import json
+        from itertools import combinations
+
+        from aprenentatge.equips_meta import MAX_SHARED
+
+        from .banc import TEAMS, load_teams
+        info = json.loads((TEAMS / "equips.json").read_text(encoding="utf-8"))["equips"]
+        self.assertEqual([t["nom"] for t in info], list(load_teams()))
+        self.assertTrue(all(t["legal"] and t["jugadors"] >= 5 for t in info))
+        for a, b in combinations(info, 2):
+            self.assertLessEqual(len(set(a["especies"]) & set(b["especies"])), MAX_SHARED)
+
+    def test_interval_per_equips(self):
+        from itertools import permutations
+
+        from .resum_banc import by_teams
+
+        def interval(n: int) -> float:       # la meitat dels equips guanya sempre, i l'altra perd sempre
+            mean, lo, hi = by_teams({(a, b): float(a % 2) for a, b in permutations(range(n), 2)})
+            self.assertAlmostEqual(mean, 0.5)
+            self.assertTrue(lo < 0.5 < hi)
+            return hi - lo
+        self.assertGreater(interval(10), 1.5 * interval(40))                  # més equips, interval més estret
+        for x in by_teams({(a, b): 0.6 for a, b in permutations(range(5), 2)}):
+            self.assertAlmostEqual(x, 0.6)

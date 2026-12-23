@@ -72,76 +72,99 @@ def stab_effectiveness(attacker: str, defender: str) -> float:
     return best
 
 
-def _boost_mult(stage: pd.Series) -> pd.Series:
+def _boost_mult(stage: np.ndarray) -> np.ndarray:
     s = stage.astype(float)
-    return np.where(s >= 0, (2 + s) / 2, 2 / (2 - s))
+    return np.where(s >= 0, (2 + s) / 2, 2 / (2 - np.minimum(s, 0)))
 
 
-def _base(col: pd.Series, stat: str) -> pd.Series:
+def _base(names: np.ndarray, stat: str) -> np.ndarray:
     cache = {}
-    out = np.empty(len(col))
-    for i, name in enumerate(col.to_numpy()):
+    out = np.empty(len(names))
+    for i, name in enumerate(names):
         if name not in cache:
             info = species_info(name)
             cache[name] = np.nan if info is None else info[1][stat]
         out[i] = cache[name]
-    return pd.Series(out, index=col.index)
+    return out
+
+
+def side_arrays(t, me: str, opp: str) -> dict[str, np.ndarray]:
+    """Característiques des del punt de vista de 'me' ('p1' o 'p2'): columna -> vector.
+
+    t: les files dels torns per columnes (un DataFrame o un diccionari de vectors numpy). Tot es
+    calcula amb numpy perquè el simulador puntua milers d'estats: amb pandas, preparar les
+    dades era el 85% del temps d'un informe (notes/2026-12-23_informe_jugades.txt)."""
+    def c(name: str) -> np.ndarray:
+        return np.asarray(t[name])
+
+    f = {}
+    for who, p in (("jo", me), ("riv", opp)):
+        f[f"{who}_vius"] = c(f"{p}_vius")
+        f[f"{who}_ps_total"] = c(f"{p}_ps_total")
+        f[f"{who}_revelats"] = c(f"{p}_revelats")
+        f[f"{who}_mega_usada"] = c(f"{p}_mega_usada")
+        f[f"{who}_actiu_ps"] = c(f"{p}_actiu_ps")
+        f[f"{who}_amb_estat"] = c(f"{p}_amb_estat")
+        status = c(f"{p}_actiu_estat")
+        for st in STATUSES:
+            f[f"{who}_actiu_{st}"] = (status == st).astype(np.int8)
+        for st in STATS:
+            f[f"{who}_boost_{st}"] = c(f"{p}_boost_{st}")
+        for v in VOLATILES:
+            f[f"{who}_{v}"] = c(f"{p}_{v}")
+        for cond in CONDITIONS:
+            f[f"{who}_{cond}"] = c(f"{p}_{cond}")
+        bench = [c(f"{p}_banc{i}_ps") for i in (1, 2)]
+        f[f"{who}_banc_ps"] = sum(np.clip(x, 0, None) for x in bench)
+        f[f"{who}_banc_vius"] = sum((x > 0).astype(int) for x in bench)
+        # Estadístiques base de l'actiu
+        names = c(f"{p}_actiu")
+        for st in ("hp", "atk", "def", "spa", "spd", "spe"):
+            f[f"{who}_base_{st}"] = _base(names, st)
+        atk = f[f"{who}_base_atk"] * _boost_mult(f[f"{who}_boost_atk"])
+        spa = f[f"{who}_base_spa"] * _boost_mult(f[f"{who}_boost_spa"])
+        f[f"{who}_ofensiu"] = np.maximum(atk, spa)
+        spe = f[f"{who}_base_spe"] * _boost_mult(f[f"{who}_boost_spe"])
+        spe = spe * np.where(status == "par", 0.5, 1.0)
+        f[f"{who}_velocitat"] = spe * np.where(f[f"{who}_tailwind"] > 0, 2.0, 1.0)
+
+    pairs = list(zip(c(f"{me}_actiu"), c(f"{opp}_actiu")))
+    f["jo_stab_contra_riv"] = np.array([stab_effectiveness(a, b) for a, b in pairs], dtype=float)
+    f["riv_stab_contra_jo"] = np.array([stab_effectiveness(b, a) for a, b in pairs], dtype=float)
+
+    diff = f["jo_velocitat"] - f["riv_velocitat"]
+    f["mes_rapid"] = np.sign(np.where(c("trickroom") > 0, -diff, diff))      # +1 jo, -1 rival, 0 empat
+
+    for k in ("vius", "ps_total", "actiu_ps", "banc_ps", "revelats", "amb_estat", "ofensiu"):
+        f[f"dif_{k}"] = f[f"jo_{k}"] - f[f"riv_{k}"]
+    f["dif_boosts_ofensius"] = (f["jo_boost_atk"] + f["jo_boost_spa"]
+                                - f["riv_boost_atk"] - f["riv_boost_spa"])
+
+    f["torn"] = c("torn")
+    weather, terrain = c("clima"), c("terreny")
+    for w in WEATHERS:
+        f[f"clima_{w}"] = (weather == w).astype(np.int8)
+    for tt in TERRAINS:
+        f[f"terreny_{tt}"] = (terrain == tt).astype(np.int8)
+    for p in ("trickroom", "gravity", "magicroom", "wonderroom"):
+        f[p] = c(p)
+    return f
 
 
 def side_view(t: pd.DataFrame, me: str, opp: str) -> pd.DataFrame:
-    """Característiques des del punt de vista de 'me' ('p1' o 'p2')."""
-    f = {}
-    for who, p in (("jo", me), ("riv", opp)):
-        f[f"{who}_vius"] = t[f"{p}_vius"]
-        f[f"{who}_ps_total"] = t[f"{p}_ps_total"]
-        f[f"{who}_revelats"] = t[f"{p}_revelats"]
-        f[f"{who}_mega_usada"] = t[f"{p}_mega_usada"]
-        f[f"{who}_actiu_ps"] = t[f"{p}_actiu_ps"]
-        f[f"{who}_amb_estat"] = t[f"{p}_amb_estat"]
-        for st in STATUSES:
-            f[f"{who}_actiu_{st}"] = (t[f"{p}_actiu_estat"] == st).astype(np.int8)
-        for st in STATS:
-            f[f"{who}_boost_{st}"] = t[f"{p}_boost_{st}"]
-        for v in VOLATILES:
-            f[f"{who}_{v}"] = t[f"{p}_{v}"]
-        for c in CONDITIONS:
-            f[f"{who}_{c}"] = t[f"{p}_{c}"]
-        bench_hp = sum(t[f"{p}_banc{i}_ps"].clip(lower=0) for i in (1, 2))
-        f[f"{who}_banc_ps"] = bench_hp
-        f[f"{who}_banc_vius"] = sum((t[f"{p}_banc{i}_ps"] > 0).astype(int) for i in (1, 2))
-        # Estadístiques base de l'actiu
-        for st in ("hp", "atk", "def", "spa", "spd", "spe"):
-            f[f"{who}_base_{st}"] = _base(t[f"{p}_actiu"], st)
-        atk = f[f"{who}_base_atk"] * _boost_mult(t[f"{p}_boost_atk"])
-        spa = f[f"{who}_base_spa"] * _boost_mult(t[f"{p}_boost_spa"])
-        f[f"{who}_ofensiu"] = np.maximum(atk, spa)
-        spe = f[f"{who}_base_spe"] * _boost_mult(t[f"{p}_boost_spe"])
-        spe = spe * np.where(t[f"{p}_actiu_estat"] == "par", 0.5, 1.0)
-        spe = spe * np.where(t[f"{p}_tailwind"] > 0, 2.0, 1.0)
-        f[f"{who}_velocitat"] = spe
-    out = pd.DataFrame(f, index=t.index)
+    """side_arrays en un DataFrame (per entrenar)."""
+    return pd.DataFrame(side_arrays(t, me, opp), index=t.index).astype(np.float32)
 
-    pairs = list(zip(t[f"{me}_actiu"].to_numpy(), t[f"{opp}_actiu"].to_numpy()))
-    out["jo_stab_contra_riv"] = [stab_effectiveness(a, b) for a, b in pairs]
-    out["riv_stab_contra_jo"] = [stab_effectiveness(b, a) for a, b in pairs]
 
-    tr = t["trickroom"] > 0
-    diff = out["jo_velocitat"] - out["riv_velocitat"]
-    out["mes_rapid"] = np.sign(np.where(tr, -diff, diff))      # +1 jo, -1 rival, 0 empat
-
-    for k in ("vius", "ps_total", "actiu_ps", "banc_ps", "revelats", "amb_estat", "ofensiu"):
-        out[f"dif_{k}"] = out[f"jo_{k}"] - out[f"riv_{k}"]
-    out["dif_boosts_ofensius"] = (t[f"{me}_boost_atk"] + t[f"{me}_boost_spa"]
-                                  - t[f"{opp}_boost_atk"] - t[f"{opp}_boost_spa"])
-
-    out["torn"] = t["torn"]
-    for w in WEATHERS:
-        out[f"clima_{w}"] = (t["clima"] == w).astype(np.int8)
-    for tt in TERRAINS:
-        out[f"terreny_{tt}"] = (t["terreny"] == tt).astype(np.int8)
-    for p in ("trickroom", "gravity", "magicroom", "wonderroom"):
-        out[p] = t[p]
-    return out.astype(np.float32)
+def matrices(rows: list[dict], columns: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    """(X des de p1, X des de p2) d'una llista d'estats (Battle.snapshot()), amb les columnes en
+    l'ordre del model. Els mateixos números que views(), sense passar per pandas."""
+    t = {k: np.array([r[k] for r in rows]) for k in rows[0]}
+    out = []
+    for me, opp in (("p1", "p2"), ("p2", "p1")):
+        f = side_arrays(t, me, opp)
+        out.append(np.stack([f[c].astype(np.float32) for c in columns], axis=1))
+    return out[0], out[1]
 
 
 def views(t: pd.DataFrame, with_rating: bool = False):

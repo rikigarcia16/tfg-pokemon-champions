@@ -1,215 +1,215 @@
 {
-  "generat": "2026-12-21 13:00",
-  "partides": 3500,
-  "decisions": 58974,
+  "generat": "2026-12-23 21:40",
+  "partides": 3505,
+  "decisions": 70618,
   "partides_amb_error": 0,
-  "jugadors_partida": 6715,
-  "opcions_mitjanes": 3.67,
-  "fraccio_millor_opcio": 0.618,
-  "fraccio_millor_opcio_05": 0.6667,
-  "perdua_mitjana": 2.467,
+  "jugadors_partida": 6892,
+  "opcions_mitjanes": 3.68,
+  "fraccio_millor_opcio": 0.6609,
+  "fraccio_millor_opcio_05": 0.7154,
+  "perdua_mitjana": 1.279,
   "spearman": {
     "tots": {
       "precisio": {
-        "rho": 0.0827,
-        "p": 1.8624922521332843e-11,
-        "n": 6578
+        "rho": 0.1194,
+        "p": 7.538634852062616e-23,
+        "n": 6747
       },
       "perdua_mitjana": {
-        "rho": -0.0849,
-        "p": 5.267168204135232e-12,
-        "n": 6578
+        "rho": -0.1217,
+        "p": 1.0956546528185812e-23,
+        "n": 6747
       },
       "encerts": {
-        "rho": 0.1113,
-        "p": 1.4155870703310397e-19,
-        "n": 6578
+        "rho": 0.1251,
+        "p": 5.878439756198564e-25,
+        "n": 6747
       }
     },
     "guanyadors": {
       "precisio": {
-        "rho": 0.0566,
-        "p": 0.0010708422523854138,
-        "n": 3343
+        "rho": 0.1067,
+        "p": 5.397623589693328e-10,
+        "n": 3366
       },
       "perdua_mitjana": {
-        "rho": -0.0569,
-        "p": 0.000998753683361494,
-        "n": 3343
+        "rho": -0.1074,
+        "p": 4.1143163238893e-10,
+        "n": 3366
       },
       "encerts": {
-        "rho": 0.065,
-        "p": 0.00017045302558114,
-        "n": 3343
+        "rho": 0.0872,
+        "p": 4.013385812122345e-07,
+        "n": 3366
       }
     },
     "perdedors": {
       "precisio": {
-        "rho": 0.0927,
-        "p": 1.2604156747323202e-07,
-        "n": 3235
+        "rho": 0.1063,
+        "p": 5.804319314705575e-10,
+        "n": 3381
       },
       "perdua_mitjana": {
-        "rho": -0.0956,
-        "p": 5.052276768582077e-08,
-        "n": 3235
+        "rho": -0.1093,
+        "p": 1.8717663473517662e-10,
+        "n": 3381
       },
       "encerts": {
-        "rho": 0.1245,
-        "p": 1.2115874042942637e-12,
-        "n": 3235
+        "rho": 0.1293,
+        "p": 4.481497037577421e-14,
+        "n": 3381
       }
     },
     "persones": {
       "precisio": {
-        "rho": 0.0455,
-        "p": 0.09007016000833308,
-        "n": 1389
+        "rho": 0.0881,
+        "p": 0.0008153106604099459,
+        "n": 1441
       },
       "perdua_mitjana": {
-        "rho": -0.0489,
-        "p": 0.06856558851247578,
-        "n": 1389
+        "rho": -0.0901,
+        "p": 0.0006123589266656927,
+        "n": 1441
       },
       "encerts": {
-        "rho": 0.1194,
-        "p": 8.167812854692684e-06,
-        "n": 1389
+        "rho": 0.1107,
+        "p": 2.5569745802051198e-05,
+        "n": 1441
       }
     }
   },
   "regressio": {
     "tots_precisio": {
-      "n": 6578,
+      "n": 6747,
       "per_100_rating_propi": [
-        0.385,
-        0.185
+        0.321,
+        0.092
       ],
       "per_100_rating_rival": [
-        0.552,
-        0.185
+        0.224,
+        0.092
       ],
       "guanyar": [
-        1.136,
-        0.429
+        0.684,
+        0.214
       ]
     },
     "tots_encerts": {
-      "n": 6578,
+      "n": 6747,
       "per_100_rating_propi": [
-        0.013,
+        0.014,
         0.004
       ],
       "per_100_rating_rival": [
-        0.01,
+        0.006,
         0.004
       ],
       "guanyar": [
-        0.059,
-        0.01
+        0.042,
+        0.009
       ]
     },
     "tots_perdua_mitjana": {
-      "n": 6578,
+      "n": 6747,
       "per_100_rating_propi": [
-        -0.105,
-        0.047
+        -0.08,
+        0.022
       ],
       "per_100_rating_rival": [
-        -0.139,
-        0.047
+        -0.055,
+        0.022
       ],
       "guanyar": [
-        -0.316,
-        0.109
+        -0.168,
+        0.051
       ]
     },
     "persones_precisio": {
-      "n": 1389,
+      "n": 1441,
       "per_100_rating_propi": [
-        0.31,
-        0.541
+        0.318,
+        0.264
       ],
       "per_100_rating_rival": [
-        -0.012,
-        0.528
+        0.098,
+        0.258
       ],
       "guanyar": [
-        1.464,
-        1.104
+        0.568,
+        0.541
       ]
     },
     "persones_encerts": {
-      "n": 1389,
+      "n": 1441,
       "per_100_rating_propi": [
-        0.02,
-        0.011
+        0.019,
+        0.01
       ],
       "per_100_rating_rival": [
-        -0.007,
-        0.011
+        -0.005,
+        0.01
       ],
       "guanyar": [
-        0.077,
-        0.022
+        0.05,
+        0.02
       ]
     },
     "persones_perdua_mitjana": {
-      "n": 1389,
+      "n": 1441,
       "per_100_rating_propi": [
-        -0.082,
-        0.142
+        -0.079,
+        0.064
       ],
       "per_100_rating_rival": [
-        0.009,
-        0.139
+        -0.024,
+        0.062
       ],
       "guanyar": [
-        -0.414,
-        0.29
+        -0.142,
+        0.13
       ]
     }
   },
   "per_franja": [
     {
       "franja": "<1100",
-      "n": 920,
-      "precisio": 90.026,
-      "perdua": 2.481,
-      "encerts": 0.601,
-      "guanya": 0.395
+      "n": 967,
+      "precisio": 94.472,
+      "perdua": 1.355,
+      "encerts": 0.651,
+      "guanya": 0.383
     },
     {
       "franja": "1100-1199",
-      "n": 1429,
-      "precisio": 90.441,
-      "perdua": 2.349,
-      "encerts": 0.637,
-      "guanya": 0.44
+      "n": 1468,
+      "precisio": 94.79,
+      "perdua": 1.274,
+      "encerts": 0.665,
+      "guanya": 0.428
     },
     {
       "franja": "1200-1299",
-      "n": 1712,
-      "precisio": 91.714,
-      "perdua": 2.023,
-      "encerts": 0.664,
-      "guanya": 0.525
+      "n": 1743,
+      "precisio": 95.593,
+      "perdua": 1.078,
+      "encerts": 0.695,
+      "guanya": 0.517
     },
     {
       "franja": "1300-1399",
-      "n": 1907,
-      "precisio": 92.153,
-      "perdua": 1.915,
-      "encerts": 0.674,
-      "guanya": 0.567
+      "n": 1947,
+      "precisio": 95.773,
+      "perdua": 1.031,
+      "encerts": 0.71,
+      "guanya": 0.56
     },
     {
       "franja": "≥1400",
-      "n": 610,
-      "precisio": 91.94,
-      "perdua": 1.944,
-      "encerts": 0.671,
-      "guanya": 0.608
+      "n": 622,
+      "precisio": 96.059,
+      "perdua": 0.962,
+      "encerts": 0.713,
+      "guanya": 0.603
     }
   ],
   "per_franja_i_resultat": {
@@ -217,175 +217,1118 @@
       {
         "franja": "<1100",
         "guanya": false,
-        "n": 557,
-        "mitjana": 0.5631,
-        "error_tipic": 0.0091
+        "n": 597,
+        "mitjana": 0.6238,
+        "error_tipic": 0.0079
       },
       {
         "franja": "<1100",
         "guanya": true,
-        "n": 363,
-        "mitjana": 0.659,
-        "error_tipic": 0.0105
+        "n": 370,
+        "mitjana": 0.6943,
+        "error_tipic": 0.0094
       },
       {
         "franja": "1100-1199",
         "guanya": false,
-        "n": 800,
-        "mitjana": 0.6208,
-        "error_tipic": 0.0072
+        "n": 839,
+        "mitjana": 0.6539,
+        "error_tipic": 0.006
       },
       {
         "franja": "1100-1199",
         "guanya": true,
         "n": 629,
-        "mitjana": 0.6579,
-        "error_tipic": 0.0076
+        "mitjana": 0.6793,
+        "error_tipic": 0.0072
       },
       {
         "franja": "1200-1299",
         "guanya": false,
-        "n": 814,
-        "mitjana": 0.6396,
-        "error_tipic": 0.007
+        "n": 841,
+        "mitjana": 0.6737,
+        "error_tipic": 0.0058
       },
       {
         "franja": "1200-1299",
         "guanya": true,
-        "n": 898,
-        "mitjana": 0.6865,
-        "error_tipic": 0.0062
-      },
-      {
-        "franja": "1300-1399",
-        "guanya": false,
-        "n": 825,
-        "mitjana": 0.6397,
-        "error_tipic": 0.0067
-      },
-      {
-        "franja": "1300-1399",
-        "guanya": true,
-        "n": 1082,
-        "mitjana": 0.7002,
+        "n": 902,
+        "mitjana": 0.7142,
         "error_tipic": 0.0057
       },
       {
+        "franja": "1300-1399",
+        "guanya": false,
+        "n": 857,
+        "mitjana": 0.6905,
+        "error_tipic": 0.0057
+      },
+      {
+        "franja": "1300-1399",
+        "guanya": true,
+        "n": 1090,
+        "mitjana": 0.726,
+        "error_tipic": 0.0051
+      },
+      {
         "franja": "≥1400",
         "guanya": false,
-        "n": 239,
-        "mitjana": 0.6537,
-        "error_tipic": 0.013
+        "n": 247,
+        "mitjana": 0.6935,
+        "error_tipic": 0.0122
       },
       {
         "franja": "≥1400",
         "guanya": true,
-        "n": 371,
-        "mitjana": 0.6816,
-        "error_tipic": 0.0093
+        "n": 375,
+        "mitjana": 0.725,
+        "error_tipic": 0.0081
       }
     ],
     "precisio": [
       {
         "franja": "<1100",
         "guanya": false,
-        "n": 557,
-        "mitjana": 89.363,
-        "error_tipic": 0.4181
+        "n": 597,
+        "mitjana": 94.2234,
+        "error_tipic": 0.2033
       },
       {
         "franja": "<1100",
         "guanya": true,
-        "n": 363,
-        "mitjana": 91.0443,
-        "error_tipic": 0.4939
+        "n": 370,
+        "mitjana": 94.8724,
+        "error_tipic": 0.2601
       },
       {
         "franja": "1100-1199",
         "guanya": false,
-        "n": 800,
-        "mitjana": 90.4104,
-        "error_tipic": 0.3221
+        "n": 839,
+        "mitjana": 94.6554,
+        "error_tipic": 0.1607
       },
       {
         "franja": "1100-1199",
         "guanya": true,
         "n": 629,
-        "mitjana": 90.4795,
-        "error_tipic": 0.3698
+        "mitjana": 94.9691,
+        "error_tipic": 0.1898
       },
       {
         "franja": "1200-1299",
         "guanya": false,
-        "n": 814,
-        "mitjana": 91.1086,
-        "error_tipic": 0.3045
+        "n": 841,
+        "mitjana": 95.3588,
+        "error_tipic": 0.1416
       },
       {
         "franja": "1200-1299",
         "guanya": true,
-        "n": 898,
-        "mitjana": 92.2625,
-        "error_tipic": 0.2611
+        "n": 902,
+        "mitjana": 95.8115,
+        "error_tipic": 0.1368
       },
       {
         "franja": "1300-1399",
         "guanya": false,
-        "n": 825,
-        "mitjana": 91.6077,
-        "error_tipic": 0.2979
+        "n": 857,
+        "mitjana": 95.3335,
+        "error_tipic": 0.1494
       },
       {
         "franja": "1300-1399",
         "guanya": true,
-        "n": 1082,
-        "mitjana": 92.569,
-        "error_tipic": 0.2399
+        "n": 1090,
+        "mitjana": 96.118,
+        "error_tipic": 0.1185
       },
       {
         "franja": "≥1400",
         "guanya": false,
-        "n": 239,
-        "mitjana": 91.6765,
-        "error_tipic": 0.576
+        "n": 247,
+        "mitjana": 95.5971,
+        "error_tipic": 0.2742
       },
       {
         "franja": "≥1400",
         "guanya": true,
-        "n": 371,
-        "mitjana": 92.1105,
-        "error_tipic": 0.3818
+        "n": 375,
+        "mitjana": 96.3624,
+        "error_tipic": 0.1796
       }
     ]
   },
   "guanyador_vs_perdedor": [
     {
       "guanya": false,
-      "precisio": 90.736,
-      "perdua_mitjana": 2.291,
-      "encerts": 0.622
+      "precisio": 94.972,
+      "perdua_mitjana": 1.23,
+      "encerts": 0.665
     },
     {
       "guanya": true,
-      "precisio": 91.839,
-      "perdua_mitjana": 1.981,
-      "encerts": 0.681
+      "precisio": 95.681,
+      "perdua_mitjana": 1.055,
+      "encerts": 0.71
     }
   ],
   "bot_vs_persona": [
     {
       "bot": false,
-      "precisio": 88.762,
-      "perdua_mitjana": 2.805,
-      "encerts": 0.585,
-      "encerts_05": 0.636
+      "precisio": 94.29,
+      "perdua_mitjana": 1.397,
+      "encerts": 0.647,
+      "encerts_05": 0.7
     },
     {
       "bot": true,
-      "precisio": 91.998,
-      "perdua_mitjana": 1.948,
-      "encerts": 0.67,
-      "encerts_05": 0.715
+      "precisio": 95.617,
+      "perdua_mitjana": 1.071,
+      "encerts": 0.699,
+      "encerts_05": 0.749
     }
-  ]
+  ],
+  "perdua_real": {
+    "totes": {
+      "decisions": 64205,
+      "pendent": [
+        1.001,
+        0.131
+      ],
+      "log_loss_triada": 0.5578,
+      "fraccio_marcada": 0.0921,
+      "marques": {
+        "de 5 a 10 punts": {
+          "decisions": 3911,
+          "diu": 7.0,
+          "real": [
+            7.8,
+            1.5
+          ]
+        },
+        "de 10 a 15": {
+          "decisions": 1301,
+          "diu": 12.0,
+          "real": [
+            12.6,
+            2.8
+          ]
+        },
+        "15 o més": {
+          "decisions": 699,
+          "diu": 20.4,
+          "real": [
+            18.7,
+            3.8
+          ]
+        },
+        "totes": {
+          "decisions": 5911,
+          "diu": 9.7,
+          "real": [
+            10.1,
+            1.3
+          ]
+        }
+      },
+      "per_classe": {
+        "atac": {
+          "totes": 38184,
+          "pendent": [
+            1.198,
+            0.249
+          ],
+          "marques": {
+            "decisions": 1964,
+            "diu": 9.2,
+            "real": [
+              11.6,
+              2.6
+            ]
+          }
+        },
+        "canvi": {
+          "totes": 9513,
+          "pendent": [
+            1.06,
+            0.191
+          ],
+          "marques": {
+            "decisions": 2518,
+            "diu": 10.4,
+            "real": [
+              10.6,
+              1.8
+            ]
+          }
+        },
+        "qui entra després d'un KO": {
+          "totes": 5435,
+          "pendent": [
+            1.148,
+            0.472
+          ],
+          "marques": {
+            "decisions": 463,
+            "diu": 8.1,
+            "real": [
+              7.8,
+              4.0
+            ]
+          }
+        },
+        "millora": {
+          "totes": 3698,
+          "pendent": [
+            -0.311,
+            0.612
+          ],
+          "marques": {
+            "decisions": 251,
+            "diu": 9.8,
+            "real": [
+              3.4,
+              8.2
+            ]
+          }
+        },
+        "cura": {
+          "totes": 2065,
+          "pendent": [
+            0.385,
+            1.426
+          ],
+          "marques": {
+            "decisions": 73,
+            "diu": 7.4,
+            "real": [
+              3.8,
+              11.8
+            ]
+          }
+        },
+        "estat i altres": {
+          "totes": 1976,
+          "pendent": [
+            1.501,
+            0.796
+          ],
+          "marques": {
+            "decisions": 213,
+            "diu": 8.7,
+            "real": [
+              14.5,
+              7.3
+            ]
+          }
+        },
+        "atac i canvi (U-turn...)": {
+          "totes": 1145,
+          "pendent": [
+            -0.092,
+            0.816
+          ],
+          "marques": {
+            "decisions": 204,
+            "diu": 12.3,
+            "real": [
+              -1.4,
+              13.0
+            ]
+          }
+        },
+        "trampa": {
+          "totes": 812,
+          "pendent": [
+            -0.008,
+            1.625
+          ],
+          "marques": {
+            "decisions": 49,
+            "diu": 8.6,
+            "real": [
+              5.5,
+              15.8
+            ]
+          }
+        },
+        "protecció": {
+          "totes": 798,
+          "pendent": [
+            2.023,
+            1.394
+          ],
+          "marques": {
+            "decisions": 88,
+            "diu": 8.0,
+            "real": [
+              21.5,
+              12.8
+            ]
+          }
+        },
+        "pantalles i camp": {
+          "totes": 326,
+          "pendent": [
+            1.06,
+            1.532
+          ],
+          "marques": {
+            "decisions": 62,
+            "diu": 9.5,
+            "real": [
+              8.4,
+              14.5
+            ]
+          }
+        },
+        "substitut": {
+          "totes": 253,
+          "pendent": [
+            -0.372,
+            3.055
+          ],
+          "marques": {
+            "decisions": 26,
+            "diu": 6.9,
+            "real": [
+              4.6,
+              20.1
+            ]
+          }
+        }
+      }
+    },
+    "M-C (validació)": {
+      "decisions": 54033,
+      "pendent": [
+        0.97,
+        0.149
+      ],
+      "log_loss_triada": 0.5619,
+      "fraccio_marcada": 0.0888,
+      "marques": {
+        "de 5 a 10 punts": {
+          "decisions": 3198,
+          "diu": 7.0,
+          "real": [
+            7.9,
+            1.6
+          ]
+        },
+        "de 10 a 15": {
+          "decisions": 1044,
+          "diu": 12.0,
+          "real": [
+            11.6,
+            3.2
+          ]
+        },
+        "15 o més": {
+          "decisions": 554,
+          "diu": 20.2,
+          "real": [
+            17.8,
+            4.2
+          ]
+        },
+        "totes": {
+          "decisions": 4796,
+          "diu": 9.6,
+          "real": [
+            9.9,
+            1.4
+          ]
+        }
+      },
+      "per_classe": {
+        "atac": {
+          "totes": 32435,
+          "pendent": [
+            1.147,
+            0.284
+          ],
+          "marques": {
+            "decisions": 1593,
+            "diu": 9.1,
+            "real": [
+              11.1,
+              3.0
+            ]
+          }
+        },
+        "canvi": {
+          "totes": 8273,
+          "pendent": [
+            1.074,
+            0.213
+          ],
+          "marques": {
+            "decisions": 2162,
+            "diu": 10.2,
+            "real": [
+              10.8,
+              2.0
+            ]
+          }
+        },
+        "qui entra després d'un KO": {
+          "totes": 4616,
+          "pendent": [
+            0.878,
+            0.53
+          ],
+          "marques": {
+            "decisions": 370,
+            "diu": 7.9,
+            "real": [
+              5.9,
+              4.3
+            ]
+          }
+        },
+        "millora": {
+          "totes": 3154,
+          "pendent": [
+            -0.332,
+            0.675
+          ],
+          "marques": {
+            "decisions": 199,
+            "diu": 10.0,
+            "real": [
+              3.3,
+              9.6
+            ]
+          }
+        },
+        "cura": {
+          "totes": 1803,
+          "pendent": [
+            0.282,
+            1.631
+          ],
+          "marques": {
+            "decisions": 62,
+            "diu": 7.3,
+            "real": [
+              2.9,
+              13.3
+            ]
+          }
+        },
+        "estat i altres": {
+          "totes": 1383,
+          "pendent": [
+            1.871,
+            1.112
+          ],
+          "marques": {
+            "decisions": 130,
+            "diu": 8.4,
+            "real": [
+              16.7,
+              9.3
+            ]
+          }
+        },
+        "atac i canvi (U-turn...)": {
+          "totes": 916,
+          "pendent": [
+            -0.282,
+            0.842
+          ],
+          "marques": {
+            "decisions": 166,
+            "diu": 12.3,
+            "real": [
+              -4.7,
+              14.6
+            ]
+          }
+        },
+        "trampa": {
+          "totes": 641,
+          "pendent": [
+            -0.962,
+            1.603
+          ],
+          "marques": {
+            "decisions": 30,
+            "diu": 8.7,
+            "real": [
+              1.3,
+              17.5
+            ]
+          }
+        },
+        "protecció": {
+          "totes": 474,
+          "pendent": [
+            4.225,
+            1.859
+          ],
+          "marques": {
+            "decisions": 45,
+            "diu": 7.1,
+            "real": [
+              34.1,
+              16.4
+            ]
+          }
+        }
+      }
+    },
+    "M-D (prova)": {
+      "decisions": 10172,
+      "pendent": [
+        1.124,
+        0.266
+      ],
+      "log_loss_triada": 0.5358,
+      "fraccio_marcada": 0.1096,
+      "marques": {
+        "de 5 a 10 punts": {
+          "decisions": 713,
+          "diu": 7.0,
+          "real": [
+            7.0,
+            3.7
+          ]
+        },
+        "de 10 a 15": {
+          "decisions": 257,
+          "diu": 12.1,
+          "real": [
+            16.8,
+            6.1
+          ]
+        },
+        "15 o més": {
+          "decisions": 145,
+          "diu": 20.9,
+          "real": [
+            22.1,
+            8.0
+          ]
+        },
+        "totes": {
+          "decisions": 1115,
+          "diu": 10.0,
+          "real": [
+            11.2,
+            3.0
+          ]
+        }
+      },
+      "per_classe": {
+        "atac": {
+          "totes": 5749,
+          "pendent": [
+            1.416,
+            0.538
+          ],
+          "marques": {
+            "decisions": 371,
+            "diu": 9.4,
+            "real": [
+              13.7,
+              5.9
+            ]
+          }
+        },
+        "canvi": {
+          "totes": 1240,
+          "pendent": [
+            1.014,
+            0.437
+          ],
+          "marques": {
+            "decisions": 356,
+            "diu": 11.4,
+            "real": [
+              9.5,
+              4.3
+            ]
+          }
+        },
+        "qui entra després d'un KO": {
+          "totes": 819,
+          "pendent": [
+            2.063,
+            0.981
+          ],
+          "marques": {
+            "decisions": 93,
+            "diu": 8.8,
+            "real": [
+              14.9,
+              9.3
+            ]
+          }
+        },
+        "estat i altres": {
+          "totes": 593,
+          "pendent": [
+            0.911,
+            1.197
+          ],
+          "marques": {
+            "decisions": 83,
+            "diu": 9.2,
+            "real": [
+              11.0,
+              11.6
+            ]
+          }
+        },
+        "millora": {
+          "totes": 544,
+          "pendent": [
+            -0.252,
+            1.34
+          ],
+          "marques": {
+            "decisions": 52,
+            "diu": 9.0,
+            "real": [
+              3.8,
+              14.5
+            ]
+          }
+        },
+        "protecció": {
+          "totes": 324,
+          "pendent": [
+            0.645,
+            1.595
+          ],
+          "marques": {
+            "decisions": 43,
+            "diu": 9.0,
+            "real": [
+              8.3,
+              15.7
+            ]
+          }
+        },
+        "cura": {
+          "totes": 262,
+          "pendent": [
+            0.502,
+            2.795
+          ],
+          "marques": {
+            "decisions": 11,
+            "diu": 8.2,
+            "real": [
+              8.8,
+              23.0
+            ]
+          }
+        },
+        "atac i canvi (U-turn...)": {
+          "totes": 229,
+          "pendent": [
+            0.846,
+            1.334
+          ],
+          "marques": {
+            "decisions": 38,
+            "diu": 12.2,
+            "real": [
+              13.3,
+              17.6
+            ]
+          }
+        }
+      }
+    }
+  },
+  "optimisme": {
+    "fet_servir": 0.2,
+    "suma_dels_dos": 108.0,
+    "dos jugadors": [
+      0.218,
+      0.004
+    ],
+    "resultats, M-C (validació)": [
+      0.195,
+      0.006
+    ],
+    "resultats, M-D (prova)": [
+      0.228,
+      0.019
+    ]
+  },
+  "confianca": {
+    "la resta": {
+      "fet_servir": 0.7,
+      "M-C (validació)": {
+        "decisions": 15109,
+        "factor": [
+          0.674,
+          0.099
+        ]
+      },
+      "M-D (prova)": {
+        "decisions": 3041,
+        "factor": [
+          0.756,
+          0.166
+        ]
+      },
+      "totes": {
+        "decisions": 18150,
+        "factor": [
+          0.691,
+          0.087
+        ]
+      },
+      "totes, amb el rànquing dels dos fixat": {
+        "decisions": 17805,
+        "factor": [
+          0.67,
+          0.099
+        ]
+      }
+    },
+    "preparar-se en lloc d'atacar": {
+      "fet_servir": 0.3,
+      "M-C (validació)": {
+        "decisions": 2081,
+        "factor": [
+          0.378,
+          0.337
+        ]
+      },
+      "M-D (prova)": {
+        "decisions": 641,
+        "factor": [
+          -0.062,
+          0.424
+        ]
+      },
+      "totes": {
+        "decisions": 2722,
+        "factor": [
+          0.258,
+          0.275
+        ]
+      },
+      "totes, amb el rànquing dels dos fixat": {
+        "decisions": 2654,
+        "factor": [
+          0.278,
+          0.298
+        ]
+      }
+    },
+    "qui entra després d'un KO": {
+      "fet_servir": 0.4,
+      "M-C (validació)": {
+        "decisions": 1586,
+        "factor": [
+          0.321,
+          0.177
+        ]
+      },
+      "M-D (prova)": {
+        "decisions": 290,
+        "factor": [
+          0.765,
+          0.326
+        ]
+      },
+      "totes": {
+        "decisions": 1876,
+        "factor": [
+          0.421,
+          0.158
+        ]
+      },
+      "totes, amb el rànquing dels dos fixat": {
+        "decisions": 1835,
+        "factor": [
+          0.422,
+          0.187
+        ]
+      }
+    }
+  },
+  "grafica": {
+    "totes": {
+      "decisions": 65183,
+      "log_loss": 0.5596,
+      "log_loss_model": 0.5874,
+      "diferencia": [
+        -0.0277,
+        0.0039
+      ],
+      "calibratge": [
+        {
+          "diu": 5.2,
+          "decisions": 3609,
+          "guanya": [
+            6.3,
+            2.3
+          ]
+        },
+        {
+          "diu": 15.1,
+          "decisions": 4243,
+          "guanya": [
+            15.3,
+            2.1
+          ]
+        },
+        {
+          "diu": 25.2,
+          "decisions": 5470,
+          "guanya": [
+            26.7,
+            2.0
+          ]
+        },
+        {
+          "diu": 35.4,
+          "decisions": 7901,
+          "guanya": [
+            36.0,
+            1.5
+          ]
+        },
+        {
+          "diu": 45.2,
+          "decisions": 10291,
+          "guanya": [
+            46.1,
+            1.0
+          ]
+        },
+        {
+          "diu": 54.8,
+          "decisions": 10069,
+          "guanya": [
+            54.6,
+            1.0
+          ]
+        },
+        {
+          "diu": 64.7,
+          "decisions": 7836,
+          "guanya": [
+            64.5,
+            1.5
+          ]
+        },
+        {
+          "diu": 74.8,
+          "decisions": 5594,
+          "guanya": [
+            73.6,
+            2.0
+          ]
+        },
+        {
+          "diu": 84.9,
+          "decisions": 4462,
+          "guanya": [
+            83.4,
+            2.0
+          ]
+        },
+        {
+          "diu": 95.9,
+          "decisions": 5708,
+          "guanya": [
+            94.3,
+            1.6
+          ]
+        }
+      ]
+    },
+    "M-C (validació)": {
+      "decisions": 54795,
+      "log_loss": 0.563,
+      "log_loss_model": 0.5917,
+      "diferencia": [
+        -0.0287,
+        0.0043
+      ],
+      "calibratge": [
+        {
+          "diu": 5.2,
+          "decisions": 2983,
+          "guanya": [
+            6.6,
+            2.7
+          ]
+        },
+        {
+          "diu": 15.1,
+          "decisions": 3523,
+          "guanya": [
+            16.2,
+            2.4
+          ]
+        },
+        {
+          "diu": 25.2,
+          "decisions": 4595,
+          "guanya": [
+            26.4,
+            2.3
+          ]
+        },
+        {
+          "diu": 35.4,
+          "decisions": 6746,
+          "guanya": [
+            36.0,
+            1.7
+          ]
+        },
+        {
+          "diu": 45.2,
+          "decisions": 8841,
+          "guanya": [
+            46.5,
+            1.0
+          ]
+        },
+        {
+          "diu": 54.8,
+          "decisions": 8572,
+          "guanya": [
+            54.4,
+            1.1
+          ]
+        },
+        {
+          "diu": 64.7,
+          "decisions": 6566,
+          "guanya": [
+            64.6,
+            1.7
+          ]
+        },
+        {
+          "diu": 74.8,
+          "decisions": 4607,
+          "guanya": [
+            73.6,
+            2.2
+          ]
+        },
+        {
+          "diu": 84.9,
+          "decisions": 3643,
+          "guanya": [
+            83.2,
+            2.3
+          ]
+        },
+        {
+          "diu": 95.9,
+          "decisions": 4719,
+          "guanya": [
+            94.4,
+            1.9
+          ]
+        }
+      ]
+    },
+    "M-D (prova)": {
+      "decisions": 10388,
+      "log_loss": 0.5416,
+      "log_loss_model": 0.5644,
+      "diferencia": [
+        -0.0228,
+        0.0101
+      ],
+      "calibratge": [
+        {
+          "diu": 5.3,
+          "decisions": 626,
+          "guanya": [
+            5.1,
+            2.5
+          ]
+        },
+        {
+          "diu": 15.1,
+          "decisions": 720,
+          "guanya": [
+            11.2,
+            3.9
+          ]
+        },
+        {
+          "diu": 25.3,
+          "decisions": 875,
+          "guanya": [
+            28.3,
+            4.6
+          ]
+        },
+        {
+          "diu": 35.4,
+          "decisions": 1155,
+          "guanya": [
+            35.8,
+            3.8
+          ]
+        },
+        {
+          "diu": 44.9,
+          "decisions": 1450,
+          "guanya": [
+            43.1,
+            2.8
+          ]
+        },
+        {
+          "diu": 54.9,
+          "decisions": 1497,
+          "guanya": [
+            55.7,
+            2.5
+          ]
+        },
+        {
+          "diu": 64.8,
+          "decisions": 1270,
+          "guanya": [
+            63.7,
+            3.5
+          ]
+        },
+        {
+          "diu": 74.8,
+          "decisions": 987,
+          "guanya": [
+            74.0,
+            4.0
+          ]
+        },
+        {
+          "diu": 85.0,
+          "decisions": 819,
+          "guanya": [
+            84.4,
+            3.5
+          ]
+        },
+        {
+          "diu": 95.6,
+          "decisions": 989,
+          "guanya": [
+            94.1,
+            2.1
+          ]
+        }
+      ]
+    }
+  }
 }

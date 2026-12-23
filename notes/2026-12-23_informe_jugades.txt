@@ -1,0 +1,346 @@
+23-12-2026 · L'informe jutja millor les jugades: torn sencer, dos torns, perfil del rival i KO
+
+OBJECTIU
+Que els punts que l'informe marca com a perduts siguin de veritat. Fins ara l'única validació
+de la nota de les decisions era el rànquing (els bons jugadors en treuen més). Diu que la nota
+té sentit de mitjana, però no si una marca concreta («aquí has perdut 12 punts») és certa.
+
+
+1. MESURA: ELS PUNTS QUE ES MARQUEN, ES PERDEN DE VERITAT?
+-----------------------------------------------------------
+Una decisió marcada diu: la millor opció valia V i has perdut P punts. Si és cert, de totes les
+partides amb una marca així se n'haurien de guanyar, de mitjana, un V − P per cent. Per tant:
+  punts perduts de veritat = mitjana de (V − resultat de la partida, 0 o 100)
+i s'ha d'assemblar a la mitjana de P. Es compta respecte del que surt a qui sí que tria la millor
+opció: si V surt una mica alt per a tothom, no és culpa de la decisió. També s'ajusta una recta:
+  perdut de veritat = a + b·P      b = 1: es perd tot el que es marca;  b = 0: les marques són soroll
+Els errors compten cada partida com una sola observació, perquè les decisions d'una mateixa
+partida comparteixen el resultat. És a aprenentatge/qualitat.py (loss_check) i surt a la secció
+«Els punts que es marquen» de results/qualitat_apren/resultats.md.
+
+Resultat amb el simulador del 20-12 (58.974 decisions de 3.500 partides no vistes; IC 95%):
+  b = 0,50 ± 0,08: només la meitat del que es marcava es perdia.
+    Marca             Punts que deia    Perduts de veritat
+    5 a 10                  7,2                2,1 ± 1,5
+    10 a 15                12,3                6,8 ± 2,1
+    15 o més               23,3               11,8 ± 2,3
+    totes                  13,0                6,0 ± 1,1
+Per classe de jugada, les pitjors eren les que es sospitava (i alguna més):
+    millores (Swords Dance...)   13,1    3,2 ± 4,7
+    curacions                    12,8   −5,8 ± 6,7    (qui es curava guanyava més del que deia)
+    U-turn i semblants           15,4   −2,6 ± 9,5
+    trampes (Stealth Rock...)    12,6    2,8 ± 9,8
+És a dir, l'informe renyava per jugades que no eren dolentes. Les seccions 2 a 5 són el que s'ha
+fet perquè el simulador s'equivoqui menys, i la 7, el calibratge que faltava i com ha quedat.
+
+
+2. EL TORN SENCER, COMPARAT AMB EL MOTOR DE SHOWDOWN (aprenentatge/torn.py)
+----------------------------------------------------------------------------
+El simulador del 20-12 aproximava moltes coses (el final del torn, els efectes secundaris, els
+moviments poc habituals). Per saber quant s'equivocava, tools/motor_torn.js posa una situació
+concreta al motor de Showdown i hi juga un torn moltes vegades, i aprenentatge/validar_simulador.py
+compara la probabilitat de guanyar mitjana després del torn amb la del nostre simulador.
+Situacions: 2.412 a l'atzar, amb els 363 moviments més habituals a les repeticions i canvis de
+Pokémon, 100 vegades cadascuna.
+
+    Simulador     Error mitjà    Error < 2 punts    Error ≥ 10 punts
+    20-12            3,75             61,0%              11,4%
+    23-12            0,30             98,8%               0,0%
+Només per haver-ho jugat 100 vegades i no infinites, l'error ja seria de 0,27.
+
+El que ha canviat (torn.py substitueix la funció resolve de simulador.py quan l'opció «efectes»
+és activa; és la de l'informe i la de qualitat.py):
+  - El torn segueix l'ordre del joc: canvis, megaevolucions, moviments per prioritat i velocitat,
+    final de torn (clima, curacions, verí, cremada, Leech Seed, Wish, Yawn...) i relleus dels
+    debilitats.
+  - Cada moviment fa els seus efectes: secundaris amb la seva probabilitat, estats, millores,
+    trampes, camps, pantalles, moviments de dos torns, de diversos cops, de dany fix, Encore,
+    Taunt, Disable, Trick, Haze, Perish Song...
+  - Habilitats i objectes que actuen durant el torn, i no només els que canvien el dany.
+  - L'estimador (EFFECTS_23_12) hi suma els camps, els moviments de potència variable, Blaze i
+    semblants, Sheer Force, Hustle, la neu i la sorra. Als 3.796 cops reals on canvia la predicció
+    (el 8%), l'error del dany passa d'11,8 a 5,9 punts, el biaix de +4,1 a +0,1 i l'encert de KO del
+    86% al 93%. En tots els cops, de 8,4 a 7,9 punts, i aprenent del rival, 6,7.
+  - Quan un jugador ha de triar enmig del torn (qui entra després d'un U-turn o d'un KO), el
+    simulador no tria per ell amb una regla: deixa la tria oberta i agafa la que val més per a qui
+    tria (simulador.settle). Si el rival encara s'ha de moure, la tria es fa sense saber-ne la
+    jugada.
+
+Coses rares que se sap que falten: Copycat i Sleep Talk, Quick Claw, Quick Draw, King's Rock, Cud
+Chew, Harvest, Bad Dreams, Hunger Switch, Attract, la Il·lusió i les opcions d'un Ditto transformat.
+
+
+3. EL PERFIL DE CADA ESPÈCIE (agent/perfil.py, aprenentatge/perfil_especie.py)
+-------------------------------------------------------------------------------
+L'estimador suposava el mateix de tothom: 32 punts a tot el que compta i naturalesa favorable. Ara
+hi ha una taula amb el que sol portar cada espècie: quina part del dany màxim fa i rep, la velocitat
+i els objectes que canvien el dany. Els punts no es veuen mai a les repeticions, però es dedueixen:
+de cada cop se sap el dany real, i de cada torn, qui s'ha mogut primer. L'ajust és un EM: suposa un
+repartiment, mira quins valors expliquen millor els cops i l'ordre de cada partida, i torna a
+començar fins que no canvia. Durant el combat, el que s'aprèn d'aquest rival en concret corregeix el
+perfil.
+
+Hi ha dues taules: la del producte (totes les partides, 385 espècies; les de M-D pesen 8 vegades més)
+i la d'entrenament (22.998 partides, 358 espècies), que és la que fan servir les validacions perquè
+no hagin vist les partides que avaluen.
+
+    Partides no vistes de M-C       Error del dany   KO: log-loss   Ordre: encert
+    Punts fixos                          6,96            0,335          87,1%
+    Punts fixos + aprendre               6,23            0,281          87,1%
+    Perfil                               5,07            0,132          87,7%
+    Perfil + aprendre                    4,63            0,120          91,2%
+    Partides no vistes de M-D (format nou, que la taula d'entrenament no ha vist)
+    Punts fixos + aprendre               7,13            0,332          90,3%
+    Perfil + aprendre                    5,95            0,162          93,5%
+    Perfil també amb partides de M-D     5,47            0,146          93,7%
+El perfil també es fa servir per als Pokémon propis quan no se'n coneix l'equip (repeticions
+públiques). En els combats contra l'agent, el servidor desa l'equip del jugador i s'usen els seus
+punts de veritat.
+
+
+4. DOS TORNS (simulador.py, deepen i option_values_deep)
+---------------------------------------------------------
+Swords Dance, Stealth Rock o una curació no donen res el mateix torn. Ara les opcions que queden a
+20 punts o menys de la millor (i sempre la triada) es miren un torn més enllà: es juga el torn
+següent des dels estats més probables (fins al 85% de la probabilitat), i cada estat passa a valer
+la mitjana entre el que en diu el model directament i el que val la millor opció del torn següent.
+Per al torn següent se suposa que els Pokémon propis porten els moviments habituals de l'espècie
+quan no se'n saben els quatre: si no, un atac que encara no s'ha vist no hi seria.
+
+El pes del segon torn (0,5) s'ha triat amb 1.217 partides no vistes (600 de M-C i les 617 de M-D,
+19.057 decisions). Canvi de log-loss de predir el resultat de la partida amb el valor de l'opció
+triada, respecte de mirar un sol torn (± error estàndard per partides; negatiu, millor):
+    pes 0,5      M-C −0,011 ± 0,001      M-D −0,007 ± 0,002
+    pes 0,75     M-C −0,012 ± 0,002      M-D −0,006 ± 0,002
+    pes 1        M-C −0,012 ± 0,003      M-D −0,001 ± 0,003
+Amb 0,5 millora a tots dos formats. Provar altres maneres de valorar el segon torn (l'equilibri, un
+rival que s'equivoca com una persona, el pitjor cas) dona el mateix, dins del soroll.
+
+
+5. DECISIONS QUE ABANS NO ES JUTJAVEN
+--------------------------------------
+  - El Pokémon del jugador cau abans de moure's. La repetició no diu què havia triat, però sí que
+    s'havia quedat: es compara quedar-se (la millor de les seves opcions quedant-se) amb canviar. En
+    els combats contra l'agent, el servidor sí que desa la tria, i es jutja el moviment concret. La
+    lectura de les tries s'ha comprovat amb els 21 combats desats: 314 de 314 moviments i 353 de 358
+    canvis quadren amb el que després es veu al registre (els altres 5 són canvis que Shadow Tag no
+    va deixar fer).
+  - Qui entra després d'un KO. Es comparen els Pokémon que queden segons com va el torn següent amb
+    cada un. Amb 5.426 relleus de 3.324 partides, mirar aquest torn prediu millor el resultat que
+    el model sol (log-loss −0,030 ± 0,004), i les marques són de les més fiables de l'informe: diuen
+    13,6 punts i se'n perden 11,9 ± 1,4 (error estàndard). Els jugadors trien la millor el 71% de les
+    vegades. A l'informe surt com una decisió més («Torn 4, després de perdre Gengar») i té la seva
+    part als moments clau («Qui has fet entrar»).
+
+
+6. EL MODEL DE VICTÒRIA: SIS PROVES PER MILLORAR-LO, I ES QUEDA IGUAL
+----------------------------------------------------------------------
+Com que ara el simulador gairebé no s'equivoca, l'error que queda ve del model, que és qui diu quant
+val cada estat. S'han provat sis maneres de millorar-lo (aprenentatge/experiments_victoria.py; totes
+amb les mateixes partides d'entrenament i comparades torn a torn amb l'oficial). Diferència de
+log-loss (± IC 95% per partides; negativa, prediu millor):
+    Variant                                   M-C (validació)       M-D (prova)
+    18 característiques d'enfrontament      −0,0123 ± 0,0051     −0,0006 ± 0,0099
+    Sis arbres per pas                      −0,0018 ± 0,0015     −0,0019 ± 0,0032
+    Descomptar la força de cada compte      +0,0051 ± 0,0021     +0,0041 ± 0,0065
+    Xarxa neuronal                          +0,0059 ± 0,0037     +0,0183 ± 0,0106
+    Random forest                           +0,0099 ± 0,0051     +0,0245 ± 0,0118
+    Afegir-hi les partides recents                  –            +0,0012 ± 0,0092
+Els enfrontaments milloren a M-C i no a M-D. A la validació, el 97% de les partides tenen algun bot
+i tres comptes ocupen més de la meitat dels llocs, amb molt pocs equips diferents (1, 4 i 8): el
+model hi pot aprendre com acaben els seus enfrontaments, i això no serveix al format nou. Com que el
+que es juga és M-D, no s'hi posen. Els sis arbres per pas hi guanyen 0,002, massa poc per a un model
+sis vegades més gran.
+
+La de «comptes» surt d'un cas concret. Canviar a un Torkoal valia un 84% en una posició on
+quedar-se en valia 23. El 63% de les partides d'entrenament amb Torkoal són d'un sol compte, que
+en guanya el 91%, i el model ho havia après com si fos mèrit del Pokémon. Sabent només quins dos
+comptes juguen, sense res de la partida, ja es prediu el resultat força millor que a l'atzar
+(log-loss 0,633 contra 0,693). La prova dona al model, en entrenar, la força de cada compte
+(Bradley-Terry, amb cada partida fora del seu propi ajust) i en predir els posa iguals. Al banc de
+decisions (sense calibrar) la recta millora una mica (b de 0,68 a 0,74, ± 0,08 d'error estàndard),
+però prediu pitjor els resultats. No n'hi ha prou per canviar-lo. El cas del Torkoal queda com un
+límit conegut: les espècies que gairebé només porta un compte es poden valorar malament.
+
+També s'ha provat de pesar menys els comptes amb moltes partides (1/√n, i un màxim de 50 o 200
+partides): prediu pitjor en tots els casos. El model oficial es queda igual.
+
+
+7. EL CALIBRATGE, I COM HA QUEDAT
+----------------------------------
+Amb el simulador nou encara es marcava massa: deia 11,9 punts i se'n perdien 7,7 ± 0,9 (b = 0,64 ±
+0,08). El que faltava no era un error del joc, sinó del mètode, i es pot mesurar i corregir
+(qualitat.py, calibrated):
+
+a) El simulador és optimista. Els valors dels dos jugadors en un mateix torn haurien de sumar 100 i
+   en sumen 108. Passa perquè el valor d'un torn és el màxim d'unes quantes estimacions, i el màxim
+   tendeix a quedar-se amb la que s'ha equivocat cap amunt; i perquè se suposa que el rival de
+   vegades juga a l'atzar. Se'n resten 0,2 en log-odds (OPTIMISM). Dues mesures independents diuen el
+   mateix: la suma dels dos jugadors, que no mira qui guanya (0,22), i els resultats de les partides
+   (0,20 ± 0,01 a M-C i 0,23 ± 0,02 a M-D).
+
+b) Exagera les diferències entre opcions, pel mateix motiu: la millor ho és, en part, per l'error que
+   li ha tocat (la «maledicció del guanyador»). Només es compta la part que es perd de veritat:
+       Decisió                                   Factor    Mesurat         Amb el rànquing fixat
+       qualsevol, menys les de sota                0,7     0,69 ± 0,09         0,67 ± 0,10
+       preparar-se quan la millor és atacar        0,3     0,26 ± 0,28         0,28 ± 0,30
+       qui entra després d'un KO                   0,4     0,42 ± 0,16         0,42 ± 0,19
+   «Preparar-se» és no atacar: millores, curacions, estats, trampes, Protect... El que se'n treu es
+   cobra més enllà dels dos torns que es miren, i depèn de coses que el jugador sap i el simulador no.
+   L'última columna fixa el rànquing dels dos jugadors, i surt igual: no és que qui tria pitjor també
+   jugui pitjor la resta de la partida.
+
+Els factors s'han triat mirant els dos formats. Per comprovar que no estan fets a mida, s'han
+ajustat només amb M-C i s'han aplicat a M-D: diu 9,7 punts i se'n perden 10,3 ± 3,0 (b = 1,13 ± 0,28).
+
+Resultat final (3.505 partides, 70.618 decisions, 64.205 amb la tria coneguda; IC 95%):
+    Marca         Simulador del 20-12      Simulador nou         Nou i calibrat (el de l'informe)
+                    diu   es perden         diu   es perden        diu   es perden
+    5 a 10          7,2    2,1 ± 1,5        7,1    5,1 ± 1,3       7,0    7,8 ± 1,5
+    10 a 15        12,3    6,8 ± 2,1       12,2    6,6 ± 2,0      12,0   12,6 ± 2,8
+    15 o més       23,3   11,8 ± 2,3       22,2   14,3 ± 2,3      20,4   18,7 ± 3,8
+    totes          13,0    6,0 ± 1,1       11,9    7,7 ± 0,9       9,7   10,1 ± 1,3
+    b                 0,50 ± 0,08             0,64 ± 0,08            1,00 ± 0,13
+    marcades             16,0%                   15,3%                   9,2%
+A M-D sol: diu 10,0 i se'n perden 11,2 ± 3,0 (abans, 13,6 i 5,9 ± 2,2). Per classe de jugada: atacs
+9,2 i 11,6 ± 2,6; canvis 10,4 i 10,6 ± 1,8; entrades després d'un KO 8,1 i 7,8 ± 4,0; de les altres
+hi ha massa poques marques per saber-ho (millores: 9,8 i 3,4 ± 8,2).
+
+c) Les marques són com les de Lichess de veritat. Els llindars eren 5, 10 i 20 punts. Al codi de
+   Lichess (lila, Advice.scala) són 0,1, 0,2 i 0,3 en una escala de −1 a 1, és a dir, 5, 10 i 15 punts
+   de probabilitat. Ara són els mateixos. Un 9% de les decisions tenen alguna marca, un 3% són error
+   o pitjor i un 1%, errada greu.
+
+d) La gràfica de l'informe és el valor de la millor opció. Abans era el que diu el model mirant només
+   l'estat, i la targeta d'una decisió podia dir que la millor opció valia un 62% quan la gràfica
+   deia 48%. Ara és el mateix número, i a més prediu millor qui guanya: log-loss 0,560 contra 0,587
+   (−0,028 ± 0,004; a M-D, −0,023 ± 0,010). Quan diu 25, 45, 65 o 85%, es guanyen el 27, el 46, el
+   64 i el 83% de les partides. Mentre es juga no passa mai del 99% ni baixa de l'1%: abans de posar-hi
+   aquest límit, quan en deia més d'un 99% se'n guanyaven el 98%.
+
+Rànquing (la validació de sempre). Amb el resultat i el rànquing del rival fixats, cada 100 punts de
+rànquing fan triar la millor opció un 1,4% ± 0,4 més sovint (entre persones, 1,9% ± 1,0), i la
+precisió puja 0,32 ± 0,09 punts. Guanyar la partida només en suma 0,7, quan amb la fórmula de Lichess
+copiada tal qual en suma 25.
+
+
+8. L'INFORME
+-------------
+  - Marca també qui entra després d'un KO i les decisions en què el Pokémon cau abans de moure's.
+  - Els «per què» poden venir del torn següent («Comptant també el torn següent, amb Yawn acabaves
+    amb un 35% més de vida»). Si la diferència no ve de cap dels dos torns, ho diu.
+  - Les trampes s'expliquen pel que fan («Amb Stealth Rock, cada Pokémon que el rival fes entrar
+    perdia vida»).
+  - «Com es calcula» explica els dos torns i el calibratge.
+  - Els moments clau diuen què ha passat. Abans, 4 de cada 10 només deien «un torn pitjor del
+    previst». Ara diuen, per exemple, «Latios ha caigut, i només queia el 16% de les vegades», «has
+    perdut un 62% de vida, i se n'esperava un 30%», «Gengar-Mega ha caigut abans de moure's» o «després
+    del KO, el rival ha fet entrar Volcarona» (informe.py, turn_facts i _surprise). El que s'esperava
+    es calcula amb les dues jugades que s'han fet de veritat.
+  - Els punts d'una decisió surten igual a tot arreu (shown_loss). Abans, la mateixa pèrdua podia sortir
+    com a 15 en un lloc i com a 16 en un altre.
+  - Sap què porten els Pokémon nous de M-D. La taula d'ús (agent/rival.py) només comptava les partides
+    d'entrenament, totes d'abans de M-D: del 19% dels Pokémon que surten a M-D (Heatran, Latios, els
+    Regi...) no en sabia res, i els suposava un atac qualsevol del seu tipus. Ara n'hi ha dues, com amb
+    el perfil: la d'entrenament, per a les validacions i el banc de proves, i la del producte, amb
+    totes les partides, per a l'informe i per a l'agent contra persones. A M-D, dels moviments que fan
+    servir els Pokémon, el 70% són entre els quatre suposats (abans, el 59%; dels Pokémon nous, el 61%
+    i abans cap). Es comprova sense les partides del mateix jugador (results/us_rival/).
+  - No dona res per segur si després no passa. Repassant les frases dels 1.234 informes, 28 deien que un
+    Pokémon queia «el 100% de les vegades» en un torn en què no havia caigut: el simulador no ho sap tot
+    del rival. Ara diu «semblava segur».
+
+Errors arreglats de camí:
+  - Si el rival feia entrar un Pokémon que encara no s'havia vist, comptava com a vida recuperada, i
+    algun «per què» no tenia sentit.
+  - Un Pokémon que tornava amb Revival Blessing continuava comptant com a debilitat (parser.py). Surt en
+    378 de les 26.546 partides; el model de victòria no s'ha tornat a entrenar per això.
+  - Swords Dance podia sortir com a «+1»: es deia la mitjana, i el Pokémon de vegades cau o marxa abans
+    d'aprofitar-la. Ara diu «+2» i quantes vegades passa. Es va veure en un combat de prova contra
+    l'agent nou (un Golisopod amb Emergency Exit).
+
+Temps: mira el doble que abans, però les característiques del model es calculen amb numpy en lloc de
+pandas i els torns es reparteixen entre processos. En un sol procés, un informe tarda 8,6 s de mediana
+(64 partides de prova, amb l'ordinador lliure; el 90%, menys de 21 s); fins al 20-12 eren 3,1 s.
+Repartit entre processos, el de la partida d'exemple (10 torns) surt en 12 s comptant l'arrencada.
+
+Revisió final (python -m aprenentatge.revisar_informes): 1.234 informes de les 617 partides de prova,
+sense cap error, cap problema ni cap avís. Cada informe jutja 9,1 decisions de mitjana (abans, 7,6) i en
+marca 0,9 (abans, 1,4). La meitat (621) no en marquen cap, i 34 en marquen 5 o més (abans, 87).
+
+
+9. L'AGENT: AMB LES PECES DE L'INFORME ÉS MÉS FORT
+---------------------------------------------------
+Primer, la mesura: el banc de proves enganyava. Eren 10 equips i 30 combats per parell, i es comptaven
+com a 2.700 combats independents. No ho són: els dos agents trien sempre igual, i a 52 dels 90 parells
+l'agent guanyava el 90% o més, o el 10% o menys. Si es tornen a sortejar els equips en comptes dels
+combats, el 58,3% del 19-12 té un interval del 49 al 69%. Ara són 40 equips de les repeticions
+(teams/banc/, amb la norma de sempre: 5 persones diferents o més i 3 Pokémon en comú com a màxim),
+1.560 parells i 2 combats per parell, i l'interval sempre surt de sortejar els equips
+(agent/resum_banc.py, by_teams; és el «pigeonhole bootstrap» d'Owen, 2007).
+
+Contra l'agent heurístic de referència (3.120 combats) i contra els dos bots (1.560 cadascun). La
+diferència es fa parell d'equips a parell d'equips; IC 95%:
+    Agent                                    Referència       Dif. amb el 20-12     Màx.pot. poke-env
+    Heurístic                                49,7% (48–52%)   −2,6 (−5,6 a +0,8)      90,8%    78,7%
+    Amb el model, com el 20-12               52,3% (50–55%)   –                       91,2%    79,2%
+    + torn sencer i estimador corregit       56,8% (54–60%)   +4,6 (+1,3 a +8,3)          –        –
+    + perfil i torn següent després d'un KO  58,8% (56–62%)   +6,6 (+3,3 a +9,8)      93,3%    83,3%
+    + dos torns                              61,7% (59–65%)   +9,5 (+5,8 a +13,4)     93,5%    85,4%
+
+  - L'agent del 20-12, el del 59,7%, no era clarament millor que l'heurístic: aquella xifra era la
+    d'aquells deu equips.
+  - Les peces de l'informe sí que el fan més fort: 9,5 punts més, i millor amb 35 dels 40 equips.
+    Queden activades per defecte (agent/valor.py, DEPTH i DECIDE_WITH). El segon torn, tot sol, hi
+    suma 2,9 punts (de −0,1 a 6,1): és probable que ajudi, però no segur. Cada decisió tarda
+    0,2 segons de mediana (el 90%, menys de 0,7; alguna, fins a 9).
+  - No és només contra la referència, que té errors ja corregits. Contra l'agent heurístic d'ara (el
+    mateix agent sense el model; 1.560 combats), el nou guanya el 59,7% (56–64%) i el del 20-12, el
+    51,6%: +8,1 punts (de +3,5 a +13,0), i millor amb 30 equips. Es va mirar perquè en un torneig
+    curt amb els dos equips de prova només hi empatava; amb dos equips, aquest torneig no diu res.
+  - Amb deu equips havia semblat que un dany més precís feia perdre, i que mirar dos torns no servia.
+    Ara surt el contrari. Han canviat dues coses alhora, la mesura i el simulador (l'error d'un torn
+    ha passat de 3,75 a 0,30 punts), i no se sap quina part és de cada una.
+  - El rival no ha canviat: s'han calculat 3.895 decisions i 480 vistes prèvies de la referència amb les
+    peces noves activades i sense, i són totes iguals.
+  - La vista prèvia es continua fent amb el dany del 19-12. Fer-la amb el dany nou (preview_20_12=1),
+    amb un sol torn: +0,6 punts (de −2,5 a +3,8).
+
+Un error arreglat pel camí: les peces del 23-12 s'havien colat a la vista prèvia, que és el que l'opció
+preview_20_12 ha d'evitar, i amb l'equip dels Regi feien triar malament (heuristic.py, teampreview).
+
+Quan val la pena fer cas del model? En 4.680 combats amb un sol torn, cada vegada que el model veia una
+opció almenys 1 punt millor que la de les regles, una moneda decidia si se'n feia cas (guió de prova, no
+és al repositori). Fer-ne cas suma 1,9 ± 1,6 punts de probabilitat de guanyar, quan el model en promet 7,9:
+    Avantatge que diu el model    1–4          4–8          8–15         15 o més
+    Efecte de veritat             0,0 ± 2,5    1,8 ± 3,5    0,2 ± 3,8    10,5 ± 5,4
+Només ajuden clarament els avantatges grans. És el mateix que passa amb les marques de l'informe
+abans de calibrar-les (secció 7): el model exagera. El marge es queda en 4 punts; amb dos torns no s'ha
+tornat a ajustar.
+
+Límit: els equips del banc porten els moviments més habituals de cada Pokémon, i el que l'agent suposa del
+rival hi encerta més que contra una persona amb un equip poc corrent.
+
+Perquè hi càpiguen molts processos alhora: numpy i scipy reservaven memòria per als 24 fils encara que no
+els fessin servir, 1,6 GB per procés, i Windows es quedava sense memòria virtual. Amb
+OPENBLAS_NUM_THREADS=1 (als __init__.py dels dos paquets), 0,14 GB.
+
+
+10. COM ES REPRODUEIX
+----------------------
+  python -m aprenentatge.perfil_especie                    # results/perfil/ i agent/data/perfil_especie*.json
+  python -m aprenentatge.us_rival                          # results/us_rival/ i agent/data/us_rival*.json
+  python -m aprenentatge.validar_simulador                 # results/simulador/ (2 minuts)
+  python -m aprenentatge.validar_dany                      # results/dany/
+  python -m aprenentatge.validar_ordre                     # results/ordre/
+  python -m aprenentatge.experiments_victoria              # results/experiments_victoria/
+  python -m aprenentatge.qualitat --aprendre               # results/qualitat_apren/
+  python -m aprenentatge.qualitat --max 400 --equip-complet    # results/qualitat_equip/
+  python -m aprenentatge.revisar_informes                  # results/informe_revisio/
+  python -m aprenentatge.equips_meta --equips 40 --carpeta teams/banc
+  python -m agent.banc --agent valor --rivals AgentHeuristic --processos 14 --out CARPETA/dos_torns
+  python -m agent.banc --agent valor --rivals HeuristicActual --combats 1 --processos 14 --out CARPETA/dos_torns_actual
+  python -m agent.resum_banc CARPETA --control control     # results/banc_23-12/resum.md
+Les opcions de cada variant del banc són a results/banc_23-12/descripcions.json. Les mesures de les
+seccions 4 i 5 (pes del segon torn, relleus) i el banc de decisions de la 6 es van fer amb guions de
+prova que no són al repositori; la validació de la secció 7 és amb el codi final.

@@ -1,0 +1,59 @@
+Gengar @ Sitrus Berry
+Ability: Cursed Body
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Shadow Ball
+- Sludge Wave
+- Protect
+- Icy Wind
+
+Bellibolt @ Leftovers
+Ability: Electromorphosis
+Level: 50
+EVs: 32 HP / 32 SpA / 2 Def
+Modest Nature
+- Slack Off
+- Parabolic Charge
+- Toxic
+- Soak
+
+Umbreon @ Focus Sash
+Ability: Synchronize
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Toxic
+- Protect
+- Foul Play
+- Yawn
+
+Salamence @ Salamencite
+Ability: Intimidate
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Earthquake
+- Double-Edge
+- Roost
+- Dragon Dance
+
+Archaludon @ White Herb
+Ability: Stamina
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Flash Cannon
+- Dragon Tail
+- Draco Meteor
+- Stealth Rock
+
+Primarina @ Life Orb
+Ability: Torrent
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Moonblast
+- Sparkling Aria
+- Aqua Jet
+- Calm Mind

@@ -21,6 +21,9 @@ També es mesura la correcció amb el que s'ha vist abans en el mateix combat
 (agent/inferencia.py): el valor de n0 es tria amb les primeres 1.500 partides de la mostra i
 el resultat es dona amb les següents.
 
+Aquí es mesuren les fórmules, amb els mateixos punts per a tothom: el que sol portar cada espècie
+(agent/perfil.py), que fa servir l'informe, es mesura a aprenentatge/perfil_especie.py.
+
 Escriu results/dany/resultats.md, resultats.json i dispersio.png (dades agregades).
 """
 
@@ -31,6 +34,7 @@ import dataclasses
 import json
 import random
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +44,7 @@ import agent.estimator as estimator
 from agent import dex
 from agent.estimator import RANDOM_ROLL_MEAN, _damage, damage_fraction
 from agent.inferencia import Calibrador, mon_key
+from aprenentatge import simulador
 from aprenentatge.construir_dataset import read_replays
 from aprenentatge.cops import Hit, HitTracker
 
@@ -76,11 +81,13 @@ def hit_record(h: Hit, calibrators: dict) -> dict | None:
            "defensor": h.dfn.species, "ps_abans": h.hp_before, "real": real,
            "debilita": h.hp_after <= 0, "pantalla": bool(h.screens)}
     out["pred_agent"] = damage_fraction(h.att, h.dfn, h.move, h.weather)
-    estimator.ABILITIES_20_12 = False      # l'estimador sense les habilitats i objectes del 20-12
     try:
+        estimator.EFFECTS_23_12 = False        # l'estimador sense els efectes del 23-12
+        out["pred_20_12"] = damage_fraction(h.att, h.dfn, h.move, h.weather)
+        estimator.ABILITIES_20_12 = False      # ni les habilitats i objectes del 20-12
         out["pred_19_12"] = damage_fraction(h.att, h.dfn, h.move, h.weather)
     finally:
-        estimator.ABILITIES_20_12 = True
+        estimator.ABILITIES_20_12 = estimator.EFFECTS_23_12 = True
     if dex.to_id(h.move) in SPECIAL_MOVES:
         hits = mv["multihit"] or 1
         out["pred_abans"] = _damage(h.att, h.dfn, mv["type"], mv["basePower"], mv["category"] == "Physical",
@@ -165,29 +172,51 @@ def plot(d: pd.DataFrame) -> None:
 TUNING_GAMES = 1500
 
 
-def run(games) -> pd.DataFrame:
-    rows = []
-    for i, g in enumerate(games, 1):
-        rows += game_hits(g["log"])
-        if i % 1000 == 0:
-            print(f"  {i}/{len(games)} partides, {len(rows)} cops", flush=True)
-    return pd.DataFrame(rows)
+def fixed_points() -> None:
+    """Els mateixos punts per a tothom, sense el perfil de cada espècie."""
+    simulador.SIM_OPTIONS["perfil"] = False
+
+
+def run(games, workers: int) -> pd.DataFrame:
+    with ProcessPoolExecutor(workers, initializer=fixed_points) as pool:
+        return pd.DataFrame([r for rows in pool.map(game_hits, [g["log"] for g in games], chunksize=40) for r in rows])
+
+
+def compare(d: pd.DataFrame, before: str, after: str) -> dict:
+    """Els cops on canvia la predicció, i tots, amb l'estimador d'abans i amb el d'ara."""
+    d = d[~d["pantalla"]]
+    changed = d[(d[after] / d[before].clip(lower=1e-9) - 1).abs() > 0.03]       # més que l'arrodoniment
+    return {"cops_afectats": int(len(changed)), "fraccio_afectats": round(len(changed) / max(1, len(d)), 3),
+            "abans": summary(changed, before), "ara": summary(changed, after),
+            "tots_abans": summary(d, before), "tots_ara": summary(d, after)}
+
+
+def compare_table(r: dict, names: tuple[str, str]) -> list[str]:
+    out = ["| Cops | Estimador | Error absolut mitjà | Biaix | Dins ±10 punts | Encert de KO "
+           "| Brier del KO (sí/no) | Brier del KO (amb rolls) |", "|---|---|---|---|---|---|---|---|"]
+    for grp, a, n in (("on canvia", r["abans"], r["ara"]), ("tots", r["tots_abans"], r["tots_ara"])):
+        for lab, s in zip(names, (a, n)):
+            out.append(f"| {grp} | {lab} | {s['error_absolut_mitja']} | {s['biaix_mitja']:+} | "
+                       f"{s['dins_10_punts']:.0%} | {s['ko_encert']:.0%} | {s['brier_ko_determinista']} | "
+                       f"{s['brier_ko_rolls']} |")
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser(description="Error de l'estimador de dany amb cops reals")
     ap.add_argument("--max", type=int, default=6000, help="partides de prova (mostra aleatòria)")
+    ap.add_argument("--processos", type=int, default=12)
     args = ap.parse_args()
     games = [r for fmt in FORMATS for r in read_replays(fmt)]
     random.Random(0).shuffle(games)
     # Les primeres partides de la mostra serveixen per triar n0; la resta, per mesurar.
-    tune = run(games[:TUNING_GAMES])
+    tune = run(games[:TUNING_GAMES], args.processos)
     t = tune[~tune["pantalla"] & (tune["vistos_abans"] > 0)]
     tuning = {f"{n0:g}": summary(t, f"pred_inf_{n0:g}")["error_absolut_mitja"] for n0 in PRIOR_GRID}
     best = min(tuning, key=tuning.get)
     print(f"  ajust de n0 ({TUNING_GAMES} partides): {tuning} → {best}")
     games = games[TUNING_GAMES:TUNING_GAMES + args.max]
-    d = run(games)
+    d = run(games, args.processos)
     d["pred_inf"] = d[f"pred_inf_{best}"]
     OUT.mkdir(parents=True, exist_ok=True)
     plot(d)
@@ -199,13 +228,8 @@ def main():
     res = {"partides": len(games), "cops": int(len(d)), "partides_ajust": TUNING_GAMES,
            "ajust_n0_error_absolut": tuning, "n0": float(best),
            "grups": {g: {c: summary(x, c) for c in cols} for g, x in groups.items()}}
-    # Les habilitats i objectes del 20-12-2026: només els cops on canvia la predicció.
-    changed = d[((d["pred_agent"] - d["pred_19_12"]).abs() > 1e-9) & ~d["pantalla"]]
-    res["habilitats_20_12"] = {"cops_afectats": int(len(changed)),
-                               "fraccio_afectats": round(len(changed) / max(1, int((~d["pantalla"]).sum())), 3),
-                               "abans": summary(changed, "pred_19_12"), "ara": summary(changed, "pred_agent"),
-                               "tots_abans": summary(d[~d["pantalla"]], "pred_19_12"),
-                               "tots_ara": summary(d[~d["pantalla"]], "pred_agent")}
+    res["habilitats_20_12"] = compare(d, "pred_19_12", "pred_20_12")
+    res["efectes_23_12"] = compare(d, "pred_20_12", "pred_agent")
     special = d[d["moviment"].map(dex.to_id).isin(SPECIAL_MOVES) & ~d["pantalla"]] if "pred_abans" in d else d.iloc[:0]
     res["moviments_especials"] = {
         m: {"abans": summary(x, "pred_abans"), "ara": summary(x, "pred_agent")}
@@ -230,13 +254,13 @@ def main():
           "Huge Power, Tough Claws, Parental Bond, Protean, Solar Power, Technician, Fur Coat, Thick Fat,",
           "Fluffy, Filter, Aura Guard, les baies que redueixen el dany i unes quantes més. Primer, només els cops",
           f"on canvia la predicció ({h20['cops_afectats']}, el {h20['fraccio_afectats']:.0%} dels cops sense pantalles);",
-          "després, tots els cops sense pantalles.", "",
-          "| Cops | Estimador | Error absolut mitjà | Biaix | Dins ±10 punts | Encert de KO | Brier del KO (sí/no) | Brier del KO (amb rolls) |",
-          "|---|---|---|---|---|---|---|---|"]
-    for grp, a, n in (("on canvia", h20["abans"], h20["ara"]), ("tots", h20["tots_abans"], h20["tots_ara"])):
-        for lab, s_ in (("19-12", a), ("20-12", n)):
-            L.append(f"| {grp} | {lab} | {s_['error_absolut_mitja']} | {s_['biaix_mitja']:+} | {s_['dins_10_punts']:.0%} | "
-                     f"{s_['ko_encert']:.0%} | {s_['brier_ko_determinista']} | {s_['brier_ko_rolls']} |")
+          "després, tots els cops sense pantalles.", "", *compare_table(h20, ("19-12", "20-12"))]
+    h23 = res["efectes_23_12"]
+    L += ["", "## Efectes afegits el 23-12-2026", "",
+          "Camps, moviments de potència variable, Blaze, Torrent i semblants, Sheer Force, Hustle, la neu, la",
+          f"sorra... La predicció canvia en {h23['cops_afectats']} cops, el {h23['fraccio_afectats']:.0%}. Els moviments que",
+          "fan un dany fix o que no es coneixia no hi són: els cops nets els descarten (aprenentatge/cops.py).", "",
+          *compare_table(h23, ("20-12", "23-12"))]
     L += ["", "«Brier del KO»: error quadràtic mitjà de la probabilitat de KO prevista (0 és perfecte). «Sí/no»: KO si",
           "el dany mitjà arriba als PS, com feia el simulador fins al 19-12; «amb rolls»: la fracció dels 16 valors de",
           "dany que hi arriben, com fa ara."]

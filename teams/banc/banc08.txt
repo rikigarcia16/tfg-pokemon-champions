@@ -1,0 +1,59 @@
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Draco Meteor
+- Flamethrower
+- Poison Jab
+- Dragon Pulse
+
+Mimikyu @ Life Orb
+Ability: Disguise
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Shadow Sneak
+- Swords Dance
+- Play Rough
+- Shadow Claw
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Shadow Ball
+- Nasty Plot
+- Make It Rain
+- Recover
+
+Primarina @ Sitrus Berry
+Ability: Torrent
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Aqua Jet
+- Moonblast
+- Sparkling Aria
+- Surf
+
+Hippowdon @ Rocky Helmet
+Ability: Sand Stream
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Yawn
+- Earthquake
+- Slack Off
+- Ice Fang
+
+Metagross @ Metagrossite
+Ability: Clear Body
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Bullet Punch
+- Psychic Fangs
+- Earthquake
+- Ice Punch

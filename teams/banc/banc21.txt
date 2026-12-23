@@ -1,0 +1,59 @@
+Indeedee @ Sitrus Berry
+Ability: Psychic Surge
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Healing Wish
+- Expanding Force
+- Mystical Fire
+- Encore
+
+Blastoise @ Blastoisinite
+Ability: Rain Dish
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Shell Smash
+- Dark Pulse
+- Aura Sphere
+- Terrain Pulse
+
+Lucario @ Lucarionite Z
+Ability: Justified
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Flash Cannon
+- Dark Pulse
+- Nasty Plot
+- Aura Sphere
+
+Vanilluxe @ Leftovers
+Ability: Snow Warning
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Aurora Veil
+- Blizzard
+- Ice Shard
+- Freeze-Dry
+
+Garchomp @ Focus Sash
+Ability: Rough Skin
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Stealth Rock
+- Earthquake
+- Rock Tomb
+- Dragon Tail
+
+Primarina @ Life Orb
+Ability: Torrent
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Moonblast
+- Calm Mind
+- Sparkling Aria
+- Aqua Jet

@@ -1,6 +1,7 @@
 """Equips de prova del metajoc d'individuals, presos de les repeticions.
 
-Ús:  python -m aprenentatge.equips_meta [--equips 8] [--min-jugadors 5]
+Ús:  python -m aprenentatge.equips_meta [--equips 10] [--min-jugadors 5]
+     python -m aprenentatge.equips_meta --equips 40 --carpeta teams/banc     (els del banc de proves)
 
 La previsualització mostra els sis Pokémon de cada jugador, així que els equips són reals:
 es trien els que han fet servir més jugadors diferents (persones, no bots): els 3 primers, els
@@ -17,6 +18,8 @@ repartiment típic segons els moviments i la velocitat base (vegeu sp_and_nature
 
 Escriu teams/meta/metaNN.txt i teams/meta/equips.json (procedència i què s'ha suposat) i
 valida cada equip contra el format amb tools/validate.js. Només surten dades agregades.
+teams/meta/ són els 10 primers, per jugar-hi; teams/banc/, els 40 que compleixen la mateixa
+norma, per mesurar l'agent (agent/banc.py): amb 10 equips, el resultat depenia massa de quins eren.
 """
 
 from __future__ import annotations
@@ -177,13 +180,15 @@ def main():
     ap = argparse.ArgumentParser(description="Equips de prova del metajoc d'individuals")
     ap.add_argument("--equips", type=int, default=10)
     ap.add_argument("--min-jugadors", type=int, default=5)
+    ap.add_argument("--carpeta", type=Path, default=OUT, help="on s'escriuen (per defecte, teams/meta)")
     args = ap.parse_args()
+    out = args.carpeta.resolve()
 
     t = human_teams()
     sets = pd.read_parquet(DATA / "conjunts.parquet")
     stones = mega_stones()
     human_sets = sets.merge(t[["id", "costat"]], on=["id", "costat"])
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     report = []
     for i, team in enumerate(pick_teams(t, args.equips, args.min_jugadors), 1):
         uses = t[t["clau"] == "/".join(team["especies"])][["id", "costat"]]
@@ -198,14 +203,14 @@ def main():
                                    human_sets[human_sets["especie"] == sp])
             blocks.append((order.index(sp), text))
             notes.append(note)
-        name = f"meta{i:02d}"
-        path = OUT / f"{name}.txt"
+        name = f"{out.name}{i:02d}"
+        path = out / f"{name}.txt"
         path.write_text("\n\n".join(b for _, b in sorted(blocks)) + "\n", encoding="utf-8")
         ok, msg = validate(path)
         report.append({"nom": name, **team, "legal": ok, "validador": msg.replace(str(ROOT) + "\\", "").replace(str(ROOT), ""), "conjunts": notes})
         print(f"{name}: {'/'.join(order)} · {team['jugadors']} jugadors, {team['partides']} partides · "
               f"{'legal' if ok else 'NO LEGAL: ' + msg}")
-    (OUT / "equips.json").write_text(json.dumps({"format": FORMAT, "equips": report}, indent=2,
+    (out / "equips.json").write_text(json.dumps({"format": FORMAT, "equips": report}, indent=2,
                                                 ensure_ascii=False), encoding="utf-8")
 
 

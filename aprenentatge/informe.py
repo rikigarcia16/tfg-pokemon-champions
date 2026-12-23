@@ -1,25 +1,27 @@
 """Informe d'una partida per al jugador: una pàgina web que s'obre al navegador.
 
-    python -m aprenentatge.informe gen9championsbssregmd-2723734843
+    python -m aprenentatge.informe gen9championsbssregmd-2723448562
     python -m aprenentatge.informe <id o enllaç o fitxer> --jugador p2      (o el nom del jugador)
     python -m aprenentatge.informe <partida> --anonim --sortida informe.html --no-obrir
 
 Després d'una partida contra l'agent (agent/play_vs_human.py) l'informe es fa sol.
 
 Què hi ha, des del punt de vista d'un jugador ("tu"):
-  - la probabilitat de guanyar torn a torn (model de victòria, aprenentatge/precisio.py)
+  - la probabilitat de guanyar torn a torn: a l'inici de cada torn, el valor de la millor opció del
+    jugador (chart_values), que surt del model de victòria mirant els dos torns següents
   - les decisions: cada acció comparada amb les alternatives del mateix torn
     (aprenentatge/qualitat.py), amb la millor opció i el perquè en paraules de jugador:
     quant dany feia i rebia cada opció i amb quina probabilitat debilitava o perdia un Pokémon,
-    segons el simulador d'un torn (aprenentatge/simulador.py)
+    segons el simulador (aprenentatge/simulador.py), que mira aquell torn i el següent. També es
+    jutja quin Pokémon s'ha fet entrar després d'un KO
   - la sort de cada torn (crítics, fallades, paràlisis, retrocessos, efectes secundaris...),
     que no compta per jutjar les decisions
   - els moments clau: els torns que més han canviat la partida, amb el canvi repartit en
-    quatre parts que sumen el total:
-        canvi = (valor millor − Win% a l'inici)                    el previst (amb la millor opció)
-              + (valor triada − valor millor)                       la teva decisió (≤ 0)
+    parts que sumen el total:
+        canvi = (valor triada − valor millor)                       la teva decisió (≤ 0)
               + (valor amb la jugada real del rival − valor triada) la jugada del rival
-              + (Win% després − valor amb les dues jugades reals)   atzar i altres
+              + (Win% del torn següent − valor amb les dues jugades reals)   atzar i altres
+              + (valor de qui ha entrat − valor del millor)         si ha caigut un Pokémon teu
     Si la jugada del rival no és entre les que preveu el simulador (un Pokémon o un moviment
     que encara no s'havia vist), les dues últimes van juntes ("resta").
   - un resum de la partida, els equips i com es calcula tot
@@ -37,24 +39,28 @@ import time
 import webbrowser
 from pathlib import Path
 
-from agent import dex
+from agent import dex, rival
 from aprenentatge.parser import _parse_hp, parse_log, to_id
-from aprenentatge.precisio import game_accuracy
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "informes"                       # privat: hi surten noms de jugadors (.gitignore)
 # Equips dels combats de l'agent, desats pel servidor local (tools/showdown/tfg-equips.ts).
 SERVER_TEAMS = ROOT / "showdown" / "logs" / "tfg"
-REFERENCE = {False: ROOT / "results" / "qualitat" / "resultats.json",          # sense aprendre del rival
-             True: ROOT / "results" / "qualitat_apren" / "resultats.json"}     # aprenent (per defecte)
+# La mitjana dels jugadors (aprenentatge/qualitat.py). Amb l'equip sencer es comparen més opcions que
+# a les repeticions públiques, i la precisió surt més baixa: es compara amb la mitjana feta igual.
+REFERENCE = {name: ROOT / "results" / folder / "resultats.json" for name, folder in
+             (("aprenent", "qualitat_apren"), ("equip complet", "qualitat_equip"))}
 
-# Valoració d'una decisió per la pèrdua de Win% respecte de la millor opció. A les 58.974
-# decisions de validació i prova (aprenent del rival, com l'informe; simulador del 20-12), el 16%
-# perden 5 punts o més, el 8% 10 o més i el 2,3% 20 o més: una partida típica té 0-2 decisions
-# marcades per jugador.
-DECISION_LABELS = ((20.0, "errada greu", "??"), (10.0, "error", "?"), (5.0, "imprecisió", "?!"))
+# Valoració d'una decisió per la pèrdua de Win% respecte de la millor opció, amb els llindars de
+# Lichess (5, 10 i 15 punts: 0,1, 0,2 i 0,3 en la seva escala de −1 a 1). A les 64.205 decisions de
+# validació i prova (results/qualitat_apren), el 9% perden 5 punts o més, el 3% 10 o més i l'1% 15 o
+# més: una partida típica té 0-2 decisions marcades per jugador.
+DECISION_LABELS = ((15.0, "errada greu", "??"), (10.0, "error", "?"), (5.0, "imprecisió", "?!"))
 BEST_TOLERANCE = 0.5                          # a menys de mig punt de la millor, és la millor
 KEY_MOMENTS, KEY_MIN_DELTA = 3, 8.0           # moments clau: com a molt 3, de 8 punts o més
+KO_SURPRISE, HP_SURPRISE = 0.3, 0.15          # diferència amb el previst que val la pena dir (_surprise)
+ENTRY = "fer entrar "                         # nom de la decisió de qui entra després d'un KO
+HAZARD_EFFECT = {"toxicspikes": "quedava enverinat", "stickyweb": "perdia Velocitat"}   # la resta: perdre vida
 
 STATUS_NAMES = {"brn": "cremat", "par": "paralitzat", "psn": "enverinat", "tox": "greument enverinat",
                 "slp": "adormit", "frz": "congelat"}
@@ -109,6 +115,7 @@ class Narrator:
         self.hp: dict[tuple[str, str], float] = {}
         self.ctx: dict | None = None            # moviment en curs (per afegir-hi dany, crític...)
         self.used: dict[str, str] = {}          # darrer moviment de cada costat en aquest torn
+        self.sides: dict[str, set[str]] = {"p1": set(), "p2": set()}     # pantalles i trampes de cada costat
 
     # --- ajudes
     @staticmethod
@@ -257,9 +264,10 @@ class Narrator:
 
     def _h_faint(self, a):
         side, species = self._mon(a[0])
-        if self.ctx is not None and self.ctx["objectiu"] == (side, species):
-            self.ctx["ko"] = True
-        self._add("debilitat", f"{mon_ref(side, species)} es debilita", side)
+        told = self.ctx is not None and self.ctx["objectiu"] == (side, species)
+        if told:
+            self.ctx["ko"] = True               # el text del moviment ja acaba amb «es debilita»
+        self._add("debilitat", f"{mon_ref(side, species)} es debilita", side, pokemon=species, ja_dit=told)
 
     def _h_crit(self, a):
         side, species = self._mon(a[0])
@@ -307,6 +315,8 @@ class Narrator:
         src = self._from(a[2:])
         name = STATUS_NAMES.get(status, status)
         cause = f" ({self._cause(src)})" if src else ""
+        if not src and self.ctx is None and status in ("psn", "tox") and "toxicspikes" in self.sides[side]:
+            cause = " (Toxic Spikes)"           # el log no ho diu: l'estat surt just després d'entrar
         self._add("estat", f"{mon_ref(side, species)} queda {name}{cause}", side)
         if src.startswith("ability:") and to_id(src[8:]) in CHANCE_ABILITIES:
             oside, ospecies = self._mon(self._of(a[2:])) if self._of(a[2:]) else (other(side), "")
@@ -395,10 +405,17 @@ class Narrator:
         self._add("camp", f"S'acaba {a[0].split(':', 1)[-1].strip()}")
 
     def _h_sidestart(self, a):
-        self._add("costat", a[1].split(":", 1)[-1].strip(), a[0][:2], fi=False)
+        effect = a[1].split(":", 1)[-1].strip()
+        self.sides[a[0][:2]].add(to_id(effect))
+        self._add("costat", effect, a[0][:2], fi=False)
 
     def _h_sideend(self, a):
-        self._add("costat", a[1].split(":", 1)[-1].strip(), a[0][:2], fi=True)
+        effect = a[1].split(":", 1)[-1].strip()
+        self.sides[a[0][:2]].discard(to_id(effect))
+        self._add("costat", effect, a[0][:2], fi=True)
+
+    def _h_swapsideconditions(self, a):         # Court Change
+        self.sides["p1"], self.sides["p2"] = self.sides["p2"], self.sides["p1"]
 
 
 def describe_move(ev: dict) -> str:
@@ -477,6 +494,21 @@ def row_action(accio: str, mega: int, side) -> str:
     return accio
 
 
+# El que ha triat el jugador no s'ha arribat a fer: [ha intentat moure's i no ha pogut?]
+NOT_DONE = {False: "ha caigut abans de moure's", True: "no ha pogut actuar"}
+
+
+def turn_action(row: dict, key: str, side, choice: tuple | None = None) -> str:
+    """El que ha fet un jugador en un torn. choice: (acció, mega) que havia triat, si se sap: es diu
+    encara que el Pokémon no l'hagi arribat a fer."""
+    accio, mega = row.get(f"{key}_accio", ""), row.get(f"{key}_mega", 0)
+    if not (row.get(f"{key}_cau_abans") and not accio) and not accio.startswith("cant"):
+        return row_action(accio, mega, side)
+    if choice:
+        return f"{row_action(*choice, side)} ({NOT_DONE[bool(accio)]})"
+    return "no pot actuar" if accio else "cau abans de moure's"
+
+
 def elides(word: str) -> bool:
     """Si davant de 'word' "de" passa a ser "d'": vocal o h i vocal (també noms anglesos de
     moviments i Pokémon: d'Earthquake, d'Heatran)."""
@@ -487,6 +519,11 @@ def elides(word: str) -> bool:
 def de(word: str) -> str:
     """'de X' o "d'X"."""
     return f"d'{word}" if elides(word) else f"de {word}"
+
+
+def per(phrase: str) -> str:
+    """'per X' amb la contracció (per el -> pel)."""
+    return f"p{phrase}" if phrase.startswith(("el ", "els ")) else f"per {phrase}"
 
 
 def capital(text: str) -> str:
@@ -506,65 +543,133 @@ def _kos(side) -> int:
     return sum(1 for m in _team(side) if m.fainted)
 
 
-def outcome(b, key: str, ev, i: int) -> dict:
+def _lost(before, after) -> float:
+    """Vida que ha perdut un equip (suma de fraccions). Un Pokémon del rival que encara no s'havia vist
+    entra amb tota la vida: no és vida que hagi guanyat l'equip."""
+    new = len(_team(after)) - len(_team(before))
+    return _hp(before) + new - _hp(after)
+
+
+def _gains(before, after) -> dict[str, int]:
+    """Etapes que guanya cada estadística del Pokémon del camp. Si n'ha entrat un altre, deixar enrere les
+    baixades del que ha sortit no és cap millora."""
+    a, b = before.active, after.active
+    same = a is not None and b is not None and (a.preview_species or a.species) == (b.preview_species or b.species)
+    start = {s: n if same else max(n, 0) for s, n in before.boosts.items()}
+    return {s: n - start.get(s, 0) for s, n in after.boosts.items() if n > start.get(s, 0)}
+
+
+LOOK_AHEAD = 0.85          # part del que pot passar que es mira per explicar el torn següent
+
+
+def outcome(b, key: str, ev, i: int, model=None) -> dict:
     """Què passa de mitjana aquest torn si el jugador fa l'opció i, contra el que s'espera del
-    rival (la mateixa barreja que fa servir el valor de l'opció):
+    rival (els mateixos estats finals d'on surt el valor de l'opció, simulador.final_states):
       dany_fet, dany_rebut   vida neta que perd el rival i que perds tu (fracció, sumant tot
                              l'equip; és negativa si es cura més del que rep)
       ko_fet, ko_rebut       probabilitat de debilitar un Pokémon del rival / de perdre'n un
       estat_rival, estat_jo  probabilitat que un Pokémon quedi amb un estat nou, i quin
-      millores               mitjana d'etapes que guanyes de cada estadística
-      trampes                probabilitat de posar cada trampa (Stealth Rock...) al camp del rival"""
-    from aprenentatge.simulador import HAZARDS, clone, resolve
+      millores               mitjana d'etapes que guanyes de cada estadística (millores_p: probabilitat de
+                             guanyar-ne; Swords Dance no serveix de res si el Pokémon cau o se'n va)
+      trampes                probabilitat de posar cada trampa (Stealth Rock...) al camp del rival
+    Amb model, també ko_fet_2, ko_rebut_2, dany_fet_2 i dany_rebut_2: el mateix comptant el torn
+    següent (two_turns). Si l'opció és qui entra després d'un KO (ev.entry), tot és del torn següent."""
+    from aprenentatge.simulador import HAZARDS, clone, final_states
     opp = other(key)
     base = clone(b)
     base.sides[opp].reserve = []          # com a option_values: el que no s'ha vist del rival no hi és
-    hp_me, hp_opp = _hp(base.sides[key]), _hp(base.sides[opp])
-    ko_me, ko_opp = _kos(base.sides[key]), _kos(base.sides[opp])
+    me0, opp0 = base.sides[key], base.sides[opp]
+    ko_me, ko_opp = _kos(me0), _kos(opp0)
     st_me = [m.status for m in _team(base.sides[key])]
     st_opp = [m.status for m in _team(base.sides[opp])]
-    boosts0 = dict(base.sides[key].boosts)
     traps0 = {h: base.sides[opp].conditions.get(h, 0) for h in HAZARDS}
     acc = {"dany_fet": 0.0, "dany_rebut": 0.0, "ko_fet": 0.0, "ko_rebut": 0.0}
     status = {"estat_rival": {}, "estat_jo": {}}
-    boosts, traps = {}, {}
-    a = ev.actions[i]
-    for j, o in enumerate(ev.opponent_actions):
-        q = float(ev.opponent_mix[j])
-        if q <= 1e-9:
-            continue
-        pair = (a, o) if key == "p1" else (o, a)
-        for p, st in resolve(base, *pair):
-            w = q * p
-            acc["dany_fet"] += w * (hp_opp - _hp(st.sides[opp]))
-            acc["dany_rebut"] += w * (hp_me - _hp(st.sides[key]))
-            acc["ko_fet"] += w * (_kos(st.sides[opp]) > ko_opp)
-            acc["ko_rebut"] += w * (_kos(st.sides[key]) > ko_me)
-            for name, before, side in (("estat_rival", st_opp, st.sides[opp]), ("estat_jo", st_me, st.sides[key])):
-                new = next((m.status for m, s0 in zip(_team(side), before)
-                            if m.status and not s0 and not m.fainted), None)
-                if new:
-                    status[name][new] = status[name].get(new, 0.0) + w
-            for stat, n in st.sides[key].boosts.items():
-                gain = n - boosts0.get(stat, 0)
-                if gain > 0:
-                    boosts[stat] = boosts.get(stat, 0.0) + w * gain
-            for h in HAZARDS:
-                if st.sides[opp].conditions.get(h, 0) > traps0[h]:
-                    traps[h] = traps.get(h, 0.0) + w
-    out = {k: round(v, 3) for k, v in acc.items()}
+    boosts, boosted, traps = {}, {}, {}
+    ends = final_states(ev, i, key)
+    if ev.entry:
+        ends, model = two_turns(ends, key, model), None
+    for w, st in ends:
+        acc["dany_fet"] += w * _lost(opp0, st.sides[opp])
+        acc["dany_rebut"] += w * _lost(me0, st.sides[key])
+        acc["ko_fet"] += w * (_kos(st.sides[opp]) > ko_opp)
+        acc["ko_rebut"] += w * (_kos(st.sides[key]) > ko_me)
+        for name, before, side in (("estat_rival", st_opp, st.sides[opp]), ("estat_jo", st_me, st.sides[key])):
+            new = next((m.status for m, s0 in zip(_team(side), before)
+                        if m.status and not s0 and not m.fainted), None)
+            if new:
+                status[name][new] = status[name].get(new, 0.0) + w
+        for stat, gain in _gains(me0, st.sides[key]).items():
+            boosts[stat] = boosts.get(stat, 0.0) + w * gain
+            boosted[stat] = boosted.get(stat, 0.0) + w
+        for h in HAZARDS:
+            if st.sides[opp].conditions.get(h, 0) > traps0[h]:
+                traps[h] = traps.get(h, 0.0) + w
+    if model is not None:
+        after = two_turns(ends, key, model)
+        acc["ko_fet_2"] = sum(w * (_kos(s.sides[opp]) > ko_opp) for w, s in after)
+        acc["ko_rebut_2"] = sum(w * (_kos(s.sides[key]) > ko_me) for w, s in after)
+        acc["dany_fet_2"] = sum(w * _lost(opp0, s.sides[opp]) for w, s in after)
+        acc["dany_rebut_2"] = sum(w * _lost(me0, s.sides[key]) for w, s in after)
+    out = {k: round(float(v), 3) for k, v in acc.items()}
     for name, dist in status.items():
         out[name] = round(sum(dist.values()), 3)
         out[name + "_quin"] = max(dist, key=dist.get) if dist else ""
     out["millores"] = {k: round(v, 2) for k, v in boosts.items()}
+    out["millores_p"] = {k: round(v, 3) for k, v in boosted.items()}
     out["trampes"] = {k: round(v, 3) for k, v in traps.items()}
     return out
+
+
+def turn_facts(st, key: str, ev, i: int, mix, after) -> dict:
+    """Per a cada jugador, el que ha passat en un torn (after: l'estat al final) i el que se n'esperava amb
+    les dues jugades que s'han fet de veritat (opció i; mix, la del rival: qualitat.rival_mix): vida neta
+    perduda, si ha caigut algun Pokémon i amb quina probabilitat queia. També, qui fa entrar el rival si
+    li n'ha caigut un, i qui queda al camp (el teu i el seu)."""
+    from aprenentatge.simulador import final_states
+    ends = final_states(ev, i, key, mix)
+    out = {}
+    for name, side in (("jo", key), ("rival", other(key))):
+        a, b = st.sides[side], after.sides[side]
+        down = {m.preview_species or m.species for m in _team(a) if m.fainted}
+        fallen = [m.species for m in _team(b) if m.fainted and (m.preview_species or m.species) not in down]
+        out[name] = {"vida": round(_lost(a, b), 3), "caigut": fallen[0] if fallen else "",
+                     "vida_prevista": round(float(sum(w * _lost(a, s.sides[side]) for w, s in ends)), 3),
+                     "p_caure": round(float(sum(w * (_kos(s.sides[side]) > len(down)) for w, s in ends)), 3)}
+    field = [after.sides[side].active for side in (key, other(key))]
+    out["queden"] = [m.species for m in field if m is not None and not m.fainted]
+    out["entra_rival"] = out["queden"][-1] if out["rival"]["caigut"] and len(out["queden"]) == 2 else ""
+    return out
+
+
+def two_turns(ends: list, key: str, model) -> list[tuple]:
+    """(probabilitat, estat) al final del torn següent, si el jugador hi fa la seva millor opció. ends:
+    els estats finals d'aquest torn; es miren els que més pesen fins a cobrir la part LOOK_AHEAD."""
+    from aprenentatge.simulador import final_states, next_turn
+    out, seen = [], 0.0
+    for w, st in sorted(ends, key=lambda x: -x[0]):
+        if seen >= LOOK_AHEAD:
+            break
+        seen += w
+        nxt = next_turn(st, key, model)
+        out += [(w, st)] if nxt is None else [(w * q, s) for q, s in final_states(nxt, nxt.best(), key)]
+    return [(w / seen, s) for w, s in out]
+
+
+def often(x: float) -> str:
+    """'un 68% de les vegades', o 'sempre'."""
+    return "sempre" if x >= 0.995 else f"un {pct(x)} de les vegades"
+
+
+def _more(diff: float, limit: float) -> bool:
+    """diff arriba al límit, sense que l'error dels decimals (1,0 − 0,8 = 0,1999...) el deixi fora."""
+    return diff >= limit - 1e-9
 
 
 def _hp_reasons(chosen: str, best: str, c: dict, b: dict) -> list[tuple[float, str]]:
     reasons = []
     d = b["dany_fet"] - c["dany_fet"]
-    if d >= 0.15:
+    if _more(d, 0.15):
         if min(b["dany_fet"], c["dany_fet"]) >= 0:
             text = (f"{capital(best)} treia de mitjana un {pct(b['dany_fet'])} de vida al rival; "
                     f"{chosen}, un {pct(c['dany_fet'])}.")
@@ -572,7 +677,7 @@ def _hp_reasons(chosen: str, best: str, c: dict, b: dict) -> list[tuple[float, s
             text = f"Amb {best}, el rival acabava el torn amb un {pct(d)} menys de vida que amb {chosen}."
         reasons.append((d, text))
     d = c["dany_rebut"] - b["dany_rebut"]
-    if d >= 0.15:
+    if _more(d, 0.15):
         if min(b["dany_rebut"], c["dany_rebut"]) >= 0:
             text = (f"Amb {best} rebies de mitjana un {pct(b['dany_rebut'])} de dany; "
                     f"amb {chosen}, un {pct(c['dany_rebut'])}.")
@@ -582,45 +687,75 @@ def _hp_reasons(chosen: str, best: str, c: dict, b: dict) -> list[tuple[float, s
     return reasons
 
 
-def explain(chosen: str, best: str, c: dict, b: dict) -> list[str]:
+def explain(chosen: str, best: str, c: dict, b: dict, entry: bool = False) -> list[str]:
     """Una o dues frases que expliquen per què la millor opció era millor que la triada.
-    chosen/best: noms en forma 'nom' (Earthquake, el canvi a Corviknight); c/b: outcome()."""
+    chosen/best: noms en forma 'nom' (Earthquake, el canvi a Corviknight); c/b: outcome().
+    entry: es compara qui entrava després d'un KO, i no l'acció d'un torn."""
     reasons = []
-    d = b["ko_fet"] - c["ko_fet"]
-    if d >= 0.2:
+    d, d2 = b["ko_fet"] - c["ko_fet"], b.get("ko_fet_2", 0.0) - c.get("ko_fet_2", 0.0)
+    if _more(d, 0.2):
         reasons.append((d + 1, f"{capital(best)} tenia un {pct(b['ko_fet'])} de probabilitat de debilitar "
                                f"un Pokémon del rival; {chosen}, un {pct(c['ko_fet'])}."))
-    d = c["ko_rebut"] - b["ko_rebut"]
-    if d >= 0.2:
+    elif _more(d2, 0.2):
+        reasons.append((d2 + 0.5, f"Comptant també el torn següent, amb {best} tenies un {pct(b['ko_fet_2'])} de "
+                                  f"probabilitat de debilitar un Pokémon del rival; amb {chosen}, un "
+                                  f"{pct(c['ko_fet_2'])}."))
+    d, d2 = c["ko_rebut"] - b["ko_rebut"], c.get("ko_rebut_2", 0.0) - b.get("ko_rebut_2", 0.0)
+    if _more(d, 0.2):
         reasons.append((d + 1, f"Amb {chosen} tenies un {pct(c['ko_rebut'])} de probabilitat de perdre "
                                f"un Pokémon; amb {best}, un {pct(b['ko_rebut'])}."))
+    elif _more(d2, 0.2):
+        reasons.append((d2 + 0.5, f"Comptant també el torn següent, amb {chosen} tenies un {pct(c['ko_rebut_2'])} "
+                                  f"de probabilitat de perdre un Pokémon; amb {best}, un {pct(b['ko_rebut_2'])}."))
     reasons += _hp_reasons(chosen, best, c, b)
     d = b.get("estat_rival", 0) - c.get("estat_rival", 0)
-    if d >= 0.3 and b.get("estat_rival_quin") in STATUS_NAMES:
+    if _more(d, 0.3) and b.get("estat_rival_quin") in STATUS_NAMES:
         tail = "no" if c.get("estat_rival", 0) < 0.05 else f"un {pct(c['estat_rival'])}"
         reasons.append((0.6 * d, f"{capital(best)} deixava el rival {STATUS_NAMES[b['estat_rival_quin']]} "
-                                 f"(un {pct(b['estat_rival'])} de les vegades); {chosen}, {tail}."))
+                                 f"({often(b['estat_rival'])}); {chosen}, {tail}."))
     d = c.get("estat_jo", 0) - b.get("estat_jo", 0)
-    if d >= 0.3 and c.get("estat_jo_quin") in STATUS_NAMES:
-        reasons.append((0.6 * d, f"Amb {chosen} et quedaves {STATUS_NAMES[c['estat_jo_quin']]} un "
-                                 f"{pct(c['estat_jo'])} de les vegades; amb {best}, un {pct(b.get('estat_jo', 0))}."))
+    if _more(d, 0.3) and c.get("estat_jo_quin") in STATUS_NAMES:
+        tail = "no" if b.get("estat_jo", 0) < 0.05 else f"un {pct(b['estat_jo'])}"
+        reasons.append((0.6 * d, f"Amb {chosen} et quedaves {STATUS_NAMES[c['estat_jo_quin']]} "
+                                 f"({often(c['estat_jo'])}); amb {best}, {tail}."))
     gains = {k: v - c.get("millores", {}).get(k, 0.0) for k, v in b.get("millores", {}).items()}
     if gains:
         stat = max(gains, key=gains.get)
-        if gains[stat] >= 0.9 and stat in STAT_ARTICLE:
+        if _more(gains[stat], 0.9) and stat in STAT_ARTICLE:
+            p = b.get("millores_p", {}).get(stat, 1.0)
+            tail = "" if p >= 0.995 else f", {often(p)}"
             reasons.append((0.15 * gains[stat], f"{capital(best)} et pujava {STAT_ARTICLE[stat]} "
-                                                f"(+{round(b['millores'][stat])}) per als torns següents."))
+                                                f"(+{round(b['millores'][stat] / p)}) per als torns següents{tail}."))
     traps = {k: v - c.get("trampes", {}).get(k, 0.0) for k, v in b.get("trampes", {}).items()}
     if traps:
         h = max(traps, key=traps.get)
-        if traps[h] >= 0.5:
-            reasons.append((0.3 * traps[h], f"{capital(best)} posava {move_name(h)} al camp del rival, "
-                                            f"que li fa mal cada vegada que hi entra un Pokémon."))
+        if _more(traps[h], 0.5):
+            reasons.append((0.3 * traps[h], f"Amb {best}, cada Pokémon que el rival fes entrar "
+                                            f"{HAZARD_EFFECT.get(h, 'perdia vida')}."))
+    if not reasons and "dany_fet_2" in b:
+        d, d2 = b["dany_fet_2"] - c["dany_fet_2"], c["dany_rebut_2"] - b["dany_rebut_2"]
+        if _more(d, 0.1):
+            reasons.append((d, f"Comptant també el torn següent, amb {best} el rival acabava amb un {pct(d)} menys de "
+                               f"vida que amb {chosen}."))
+        if _more(d2, 0.1):
+            reasons.append((d2, f"Comptant també el torn següent, amb {best} acabaves amb un {pct(d2)} més de vida que "
+                                f"amb {chosen}."))
     reasons.sort(key=lambda r: -r[0])
+    if not reasons and entry:
+        return ["La diferència no ve del que passa al torn següent, sinó de com li va a cadascun contra el Pokémon "
+                "del rival a partir de llavors."]
     if not reasons:
-        return ["La diferència no ve del que passa en aquest torn, sinó de com queda la partida després: "
+        return ["La diferència no ve del que passa en aquests dos torns, sinó de com queda la partida després: "
                 "quin Pokémon queda al camp contra el del rival i com li va en els torns següents."]
     return [r[1] for r in reasons[:2]]
+
+
+def shown_loss(loss: float, digits: int = 0) -> float:
+    """Els punts perduts tal com es diuen a tot l'informe: arrodonits, però sense arribar a una marca que
+    la decisió no té. 15,9 punts són 16; 14,7 són 14, perquè 15 ja seria una errada greu."""
+    v = round(float(loss), digits)
+    crosses = any(loss < limit <= v for limit, _, _ in DECISION_LABELS)
+    return int(float(loss) * 10 ** digits) / 10 ** digits if crosses else v
 
 
 def decision_label(loss: float, best: bool) -> tuple[str, str]:
@@ -633,39 +768,55 @@ def decision_label(loss: float, best: bool) -> tuple[str, str]:
     return "bona", ""
 
 
-def make_detail(me: str):
-    """Funció per a qualitat.evaluate_game(detail=...): de les decisions de 'me' en guarda les
-    alternatives, el que s'esperava del rival, el perquè i el valor amb la jugada real del rival."""
+class Detail:
+    """Per a qualitat.evaluate_game(detail=...): de les decisions de 'me' en guarda les alternatives,
+    el que s'esperava del rival i el perquè. És una classe, i no una funció dins d'una altra, perquè
+    es pugui enviar a un altre procés (qualitat.evaluate_split)."""
 
-    def detail(st, key, ev, chosen, best, row):
-        if key != me:
+    def __init__(self, me: str):
+        self.me = me
+
+    def __call__(self, st, key, ev, chosen, best, known, model=None) -> dict:
+        if key != self.me:
             return {}
-        order = sorted(range(len(ev.actions)), key=lambda i: -ev.values[i])
-        alts = [{"accio": capital(action_name(ev.actions[i])), "valor": round(float(ev.values[i]), 1),
-                 "triada": i == chosen, "millor": i == best} for i in order[:5]]
-        if chosen not in order[:5]:
-            alts.append({"accio": capital(action_name(ev.actions[chosen])),
-                         "valor": round(float(ev.values[chosen]), 1), "triada": True, "millor": False})
+        # Només les opcions mirades a dos torns: les altres quedaven més de 20 punts per sota de la
+        # millor ja al primer (simulador.deepen), i el seu valor no s'hi pot comparar.
+        order = sorted(ev.deep_rows or range(len(ev.actions)), key=lambda i: -ev.values[i])
+        if ev.entry:
+            return self.entry(st, key, ev, chosen, best, order, model)
+        name, noun = action_name(ev.actions[chosen]), action_name(ev.actions[chosen], "nom")
+        if not known:            # s'ha quedat, però no se sap amb quin moviment: compta el millor
+            order = [i for i in order if i == chosen or ev.actions[i].kind == "switch"]
+            name = f"quedar-te amb {st.sides[key].active.species}"
+            noun = f"{st.sides[key].active.species} al camp"
+        alts = [{"accio": capital(name if i == chosen else action_name(ev.actions[i])),
+                 "valor": round(float(ev.values[i]), 1), "triada": i == chosen, "millor": i == best}
+                for i in order if i in order[:5] or i == chosen]
         expected = sorted(zip(ev.opponent_actions, ev.opponent_mix), key=lambda x: -x[1])
         out = {"alternatives": alts,
-               "nom_triada": action_name(ev.actions[chosen]),      # a mitja frase: 'canviar a X'
-               "nom_millor": action_name(ev.actions[best]),
+               "nom_triada": name,                                 # a mitja frase: 'canviar a X'
+               "nom_millor": name if best == chosen else action_name(ev.actions[best]),
+               "moviment_suposat": "" if known else action_name(ev.actions[chosen]),
                "rival_esperat": [{"accio": action_name(o, "rival"), "p": round(float(p), 2)}
                                  for o, p in expected[:3] if p >= 0.15]}
         if chosen != best and round(float(ev.values[best] - ev.values[chosen]), 2) >= DECISION_LABELS[-1][0]:
-            c, b = outcome(st, key, ev, chosen), outcome(st, key, ev, best)
-            out["per_que"] = explain(action_name(ev.actions[chosen], "nom"),
-                                     action_name(ev.actions[best], "nom"), c, b)
+            c, b = outcome(st, key, ev, chosen, model), outcome(st, key, ev, best, model)
+            out["per_que"] = explain(noun, action_name(ev.actions[best], "nom"), c, b)
             out["efecte_triada"], out["efecte_millor"] = c, b
-        opp = other(key)
-        accio = row.get(f"{opp}_accio", "")
-        j = next((j for j, o in enumerate(ev.opponent_actions)
-                  if accio and o.matches(accio, row.get(f"{opp}_mega", 0))), None)
-        if j is not None:
-            out["valor_amb_rival"] = round(float(ev.matrix[chosen, j]), 2)
         return out
 
-    return detail
+    def entry(self, st, key, ev, chosen, best, order, model) -> dict:
+        """El mateix per a qui entra després d'un KO: les opcions són els Pokémon que quedaven."""
+        names = [a.target.species for a in ev.actions]
+        out = {"alternatives": [{"accio": names[i], "valor": round(float(ev.values[i]), 1), "triada": i == chosen,
+                                 "millor": i == best} for i in order],
+               "nom_triada": ENTRY + names[chosen], "nom_millor": ENTRY + names[best],
+               "moviment_suposat": "", "rival_esperat": [], "caigut": st.sides[key].active.species}
+        if chosen != best and round(float(ev.values[best] - ev.values[chosen]), 2) >= DECISION_LABELS[-1][0]:
+            c, b = outcome(st, key, ev, chosen, model), outcome(st, key, ev, best, model)
+            out["per_que"] = explain(names[chosen], names[best], c, b, entry=True)
+            out["efecte_triada"], out["efecte_millor"] = c, b
+        return out
 
 
 # ------------------------------------------------------------------ equips desats pel servidor
@@ -682,16 +833,60 @@ def parse_picks(input_log: list[str]) -> dict[str, list[int]]:
     return picks
 
 
-def server_teams(battle_id: str, wait: float = 0.0, folder: Path | None = None) -> dict | None:
-    """{costat: [conjunts que ha portat]} d'un combat de l'agent, si el servidor local l'ha desat.
+def parse_choices(input_log: list[str], log: str) -> dict[int, dict[str, tuple[str, bool]]]:
+    """Què havia triat cada jugador a l'inici de cada torn, {torn: {costat: (acció, mega)}}, segons el
+    registre d'entrades del simulador. Al registre públic del combat només surt el que s'arriba a fer:
+    si un Pokémon cau abans de moure's, el moviment que havia triat no s'hi veu.
+
+    Les entrades no diuen de quin torn són. Cada torn comença amb una tria de cada jugador, primer la
+    de p1, i després hi ha els canvis obligats (un KO, U-turn...), que al registre públic surten com
+    un |switch| més. Els canvis triats a l'inici no hi són: si es fan, ja surten al registre públic."""
+    entries = [m.groups() for m in (re.match(r">(p[12]) ((?:move|switch|pass).*)$", x.strip()) for x in input_log) if m]
+    switches, turn = {}, 0
+    for line in log.split("\n"):
+        if line.startswith("|turn|"):
+            turn = int(line.split("|")[2])
+            switches[turn] = {"p1": 0, "p2": 0}
+        elif turn and line.startswith(("|switch|p1", "|switch|p2")):
+            switches[turn][line[8:10]] += 1
+    out, i = {}, 0
+    for turn, seen in switches.items():
+        first = entries[i:i + 2]
+        if [k for k, _ in first] != ["p1", "p2"]:
+            break                                # abandonament, o un registre que no quadra
+        i += 2
+        out[turn] = {}
+        for key, what in first:
+            words = what.split()
+            if words[0] == "move" and len(words) > 1:
+                out[turn][key] = ("move:" + to_id(words[1]), any(w.startswith("mega") for w in words[2:]))
+            seen[key] -= words[0] == "switch"
+        while i < len(entries) and entries[i][1].startswith("switch") and seen[entries[i][0]] > 0:
+            seen[entries[i][0]] -= 1
+            i += 1
+    return out
+
+
+def server_battle(battle_id: str, wait: float = 0.0, folder: Path | None = None) -> dict | None:
+    """El que el servidor local desa d'un combat de l'agent (tools/showdown/tfg-equips.ts), o None.
+    battle_id: l'identificador del combat o el nom d'un fitxer que el porti ("TFGAgent - battle-…").
     wait: segons que s'espera el fitxer (el servidor l'escriu just en acabar el combat)."""
-    path = (folder or SERVER_TEAMS) / f"{battle_id}.json"
+    m = re.search(r"battle-[a-z0-9]+-\d+", battle_id)
+    if not m:
+        return None
+    path = (folder or SERVER_TEAMS) / f"{m.group()}.json"
     end = time.time() + wait
     while not path.exists() and time.time() < end:
         time.sleep(0.25)
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
+        return None
+
+
+def server_teams(data: dict | None) -> dict | None:
+    """{costat: [conjunts que ha portat]} d'un combat desat pel servidor (server_battle)."""
+    if not data:
         return None
     picks = parse_picks(data.get("inputLog") or [])
     out = {}
@@ -704,16 +899,17 @@ def server_teams(battle_id: str, wait: float = 0.0, folder: Path | None = None) 
 
 
 # ------------------------------------------------------------------ l'informe
-def reference(learn: bool = True) -> dict:
-    """Mitjana dels jugadors humans a les partides de validació i prova (results/qualitat_apren
-    o results/qualitat, calculades igual que aquest informe). 'millor_opcio' fa servir la mateixa
-    tolerància que l'informe: la millor opció o una a menys de BEST_TOLERANCE punts."""
+def reference(learn: bool = True, full_team: bool = False) -> dict:
+    """Mitjana dels jugadors humans a les partides de validació i prova (REFERENCE), calculada igual
+    que aquest informe. 'millor_opcio' fa servir la mateixa tolerància que l'informe: la millor
+    opció o una a menys de BEST_TOLERANCE punts. Sense aprendre del rival no hi ha amb què comparar."""
+    if not learn:
+        return {}
     try:
-        r = json.loads(REFERENCE[learn].read_text(encoding="utf-8"))
+        r = json.loads(REFERENCE["equip complet" if full_team else "aprenent"].read_text(encoding="utf-8"))
         h = next(x for x in r["bot_vs_persona"] if not x["bot"])
         return {"precisio": round(h["precisio"], 1),
-                "millor_opcio": round(h.get("encerts_05", h["encerts"]), 3),
-                "partides": r["partides"]}
+                "millor_opcio": round(h.get("encerts_05", h["encerts"]), 3), "partides": r["partides"]}
     except (OSError, KeyError, StopIteration, ValueError):
         return {}
 
@@ -758,53 +954,85 @@ def _team_info(side, sets: list[dict] | None = None) -> list[dict]:
     return out
 
 
-def _single_option_parts(log: str, learn: bool, model, me: str, wanted: list[dict],
-                         teams: dict | None = None) -> dict[int, dict]:
-    """Per als moments clau sense decisió jutjada perquè només hi havia una opció (un canvi
-    obligat, l'únic Pokémon que queda...): el valor d'aquesta opció i el valor amb la jugada real
-    del rival, perquè el canvi també es pugui repartir. Retorna {torn: decisió mínima}."""
-    from aprenentatge.qualitat import perspective, turn_states
-    from aprenentatge.simulador import option_values
-    if not wanted:
-        return {}
-    final, snaps = turn_states(log, learn=learn, teams=teams)
-    by_turn = {int(r["torn"]): (st, r) for st, r in zip(snaps, final.rows)}
-    out = {}
-    for t in wanted:
-        st, row = by_turn.get(t["torn"], (None, None))
-        accio = (row or {}).get(f"{me}_accio", "")
-        if st is None or not accio or accio.startswith("cant"):
-            continue
-        ev = option_values(perspective(st, me), me, model)
-        if ev is None or len(ev.actions) != 1:
-            continue
-        d = {"valor_triada": float(ev.values[0]), "valor_millor": float(ev.values[0]),
-             "nom_triada": action_name(ev.actions[0]), "nom_millor": action_name(ev.actions[0])}
-        opp = other(me)
-        j = next((j for j, o in enumerate(ev.opponent_actions)
-                  if row.get(f"{opp}_accio") and o.matches(row[f"{opp}_accio"], row.get(f"{opp}_mega", 0))), None)
-        if j is not None:
-            d["valor_amb_rival"] = float(ev.matrix[0, j])
-        out[t["torn"]] = d
-    return out
+def chart_values(torns: list[dict], values: dict[int, dict], me: str, finished: bool) -> dict[int, tuple]:
+    """{torn: (abans, després)}: la probabilitat de guanyar de la gràfica, per al jugador me. A l'inici de cada
+    torn és el valor de la seva millor opció, el mateix que surt a la decisió: com que ja mira els torns
+    següents, prediu qui guanya força millor que el model tot sol (results/qualitat_apren/resultats.md). Al
+    torn que no en té, el model. finished: la partida ha acabat normal i l'últim punt és el resultat."""
+    def value(n: int, win_p1: float) -> float:
+        return round(values[n]["valor_millor"] if n in values else win_p1 if me == "p1" else 100 - win_p1, 1)
+
+    starts = [value(t["torn"], t["win_p1"]) for t in torns]
+    if torns:
+        n, win = torns[-1]["torn"] + 1, torns[-1]["win_p1_despres"]
+        starts.append((win if me == "p1" else 100 - win) if finished else value(n, win))
+    return {t["torn"]: (starts[i], starts[i + 1]) for i, t in enumerate(torns)}
 
 
 def _moment_parts(t: dict, d: dict | None) -> dict | None:
-    """Les quatre parts del canvi d'un torn (sumen win_despres − win_abans)."""
-    if not d:
+    """Les parts del canvi d'un torn (sumen win_despres − win_abans). d: el que se sap del torn
+    (qualitat.evaluate_game): la decisió o, si només hi havia una opció, el seu valor."""
+    if not d or "valor_triada" not in d:
         return None
-    parts = {"previst": round(d["valor_millor"] - t["win_abans"], 1),
-             "decisio": round(d["valor_triada"] - d["valor_millor"], 1)}
+    entry = t.get("entrada")
+    lost = 0.0 if entry is None else entry["valor_triada"] - entry["valor_millor"]      # qui ha entrat després del KO
+    parts = {"decisio": round(d["valor_triada"] - t["win_abans"], 1)}        # win_abans és el valor de la millor
     if "valor_amb_rival" in d:
         parts["rival"] = round(d["valor_amb_rival"] - d["valor_triada"], 1)
-        parts["atzar"] = round(t["win_despres"] - d["valor_amb_rival"], 1)
+        parts["atzar"] = round(t["win_despres"] - d["valor_amb_rival"] - lost, 1)
     else:
-        parts["resta"] = round(t["win_despres"] - d["valor_triada"], 1)
+        parts["resta"] = round(t["win_despres"] - d["valor_triada"] - lost, 1)
+    if entry is not None:
+        parts["entrada"] = round(lost, 1)
     return parts
 
 
-def _moment_cause(t: dict, parts: dict | None, luck: list[dict], me: str) -> tuple[str, str]:
-    """(causa principal, sintagma) d'un moment clau: 'El moment clau ... sobretot per <sintagma>'."""
+def _surprise(f: dict | None, better: bool) -> str:
+    """Per què un torn ha anat millor (better) o pitjor del que es podia esperar de les dues jugades que
+    s'han fet (turn_facts): algú que cau o que aguanta quan no era segur, o que cau abans de moure's; més o
+    menys vida perduda, o el Pokémon que ha fet entrar el rival. '' si no hi ha res de prou clar."""
+    if not f:
+        return ""
+    worse, luckier = ("rival", "jo") if better else ("jo", "rival")        # a qui li ha anat malament i a qui bé
+    a, b = f[worse], f[luckier]
+    facts = []
+    if a["caigut"]:
+        odds = f"{'només ' * (a['p_caure'] < 0.5)}queia el {pct(a['p_caure'])} de les vegades" \
+            if a["p_caure"] >= 0.01 else "no s'esperava"
+        facts.append((1 - a["p_caure"], f"{a['caigut']} ha caigut, i {odds}"))
+    if not b["caigut"]:
+        who, lost, would = ("no has", "perdies", "perdries") if luckier == "jo" else ("el rival no ha", "perdia", "perdria")
+        odds = f"semblava segur que en {would} un" if b["p_caure"] >= 0.995 \
+            else f"en {lost} un el {pct(b['p_caure'])} de les vegades"
+        facts.append((b["p_caure"], f"{who} perdut cap Pokémon, i {odds}"))
+    score, text = max(facts, default=(0.0, ""))
+    if score >= KO_SURPRISE:
+        return text
+    gaps = {worse: a["vida"] - a["vida_prevista"], luckier: b["vida_prevista"] - b["vida"]}
+    side = max(gaps, key=gaps.get)
+    if side == luckier and gaps[side] >= HP_SURPRISE and a["caigut"] and f.get("abans", {}).get(worse):
+        lost = "que perdessis" if side == "jo" else "que el rival perdés"
+        return f"{a['caigut']} ha caigut abans de moure's, i s'esperava {lost} un {pct(b['vida_prevista'])} de vida"
+    if gaps[side] >= HP_SURPRISE and f[side]["vida"] <= 1:
+        return _hp_surprise(side == "jo", f[side]["vida"], f[side]["vida_prevista"], more=side == worse)
+    return f"després del KO, el rival ha fet entrar {f['entra_rival']}" if f["entra_rival"] else ""
+
+
+def _hp_surprise(mine: bool, lost: float, wait: float, more: bool) -> str:
+    """'has perdut un 60% de vida, i se n'esperava un 30%': més (more) o menys vida perduda del previst."""
+    who, has = ("", "has") if mine else ("el rival ", "ha")
+    if lost < -0.01:                                      # en surt amb més vida de la que tenia
+        waited = f"s'esperava que en {'perdessis' if mine else 'perdés'} un {pct(wait)}" if wait >= 0.01 \
+            else "no se n'esperava tanta"
+        return f"{who}{has} recuperat un {pct(-lost)} de vida, i {waited}"
+    waited = f"se n'esperava un {pct(wait)}" if wait >= 0.01 else "no se n'esperava gens"
+    if lost < 0.01:
+        return f"{who}no {has} perdut vida, i {waited}"
+    return f"{who}{'' if more else 'només '}{has} perdut un {pct(lost)} de vida, i {waited}"
+
+
+def _moment_cause(t: dict, parts: dict | None, luck: list[dict], me: str, facts: dict | None = None) -> tuple[str, str]:
+    """(causa principal, sintagma) d'un moment clau: 'El moment clau ... sobretot per <sintagma>' (per)."""
     delta = t["win_despres"] - t["win_abans"]
     good = [x for x in luck if x["a_favor"] == me]
     bad = [x for x in luck if x["a_favor"] != me]
@@ -813,7 +1041,9 @@ def _moment_cause(t: dict, parts: dict | None, luck: list[dict], me: str) -> tup
             return "atzar", "la mala sort"
         if delta > 0 and good:
             return "atzar", "la sort"
-        return "torn", "com ha anat el torn"
+        fallen = [e["pokemon"] for e in t["esdeveniments"]
+                  if e["tipus"] == "debilitat" and (e["costat"] == me) == (delta < 0)]
+        return "torn", f"la caiguda {de(fallen[0])}" if fallen else "com ha anat el torn"
     same = {k: v for k, v in parts.items() if v * delta > 0}
     main = max(same, key=lambda k: abs(same[k])) if same else max(parts, key=lambda k: abs(parts[k]))
     d = t["decisio"]
@@ -829,26 +1059,38 @@ def _moment_cause(t: dict, parts: dict | None, luck: list[dict], me: str) -> tup
             main = "rival"
         else:
             main = "atzar"
-    if main == "previst":
-        return "previst", "una situació que ja t'era " + ("favorable" if delta > 0 else "desfavorable")
     if main == "decisio":
         return "decisio", f"la teva decisió ({d['nom_triada']} en lloc {de(d['nom_millor'])})"
+    if main == "entrada":
+        e = t["entrada"]
+        chosen, best = (e[k].removeprefix(ENTRY) for k in ("nom_triada", "nom_millor"))
+        return "entrada", f"el Pokémon que has fet entrar després del KO ({chosen} en lloc {de(best)})"
     if main == "rival":
+        if t.get("rival_es_queda"):              # se sap que s'ha quedat, però no amb quin moviment
+            return "rival", f"la decisió del rival de quedar-se amb {t['actiu_rival']}"
         if delta < 0:
             return "rival", f"la jugada del rival ({rival})"
         return "rival", f"la jugada del rival, que t'ha afavorit ({rival})"
-    if delta < 0:
-        return "atzar", "la mala sort" if bad else "un torn pitjor del previst"
-    return "atzar", "la sort" if good else "un torn millor del previst"
+    if (bad if delta < 0 else good):
+        return "atzar", "la mala sort" if delta < 0 else "la sort"
+    why = _surprise(facts, better=delta > 0)
+    if not why and facts and len(facts["queden"]) == 2:       # ha passat el que tocava: el que canvia és com queda
+        mine, theirs = facts["queden"]
+        theirs = f"l'{theirs}" if elides(theirs) else f"el {theirs}"
+        return "atzar", f"com queda la partida després del torn, amb el teu {mine} contra {theirs} del rival"
+    return "atzar", f"un torn {'millor' if delta > 0 else 'pitjor'} del previst" + (f": {why}" if why else "")
 
 
 def build_report(rec: dict, jugador: str | None = None, model=None, learn: bool = True,
-                 anonymous: bool = False, teams: dict | None = None) -> dict:
+                 anonymous: bool = False, teams: dict | None = None, choices: dict | None = None,
+                 processos: int = 1) -> dict:
     """Totes les dades de l'informe d'una partida vista pel jugador 'jugador' (p1, p2 o nom).
-    teams: equips complets ({costat: conjunts portats}, server_teams). Només es fa servir el
-    del jugador: del rival, l'informe sap el mateix que sabia el jugador durant la partida."""
+    teams: equips complets ({costat: conjunts portats}, server_teams); choices: què va triar cadascú
+    a cada torn (parse_choices). Només es fan servir els del jugador: del rival, l'informe sap el
+    mateix que sabia el jugador durant la partida."""
     from aprenentatge.analitzar_partida import analyse
     from aprenentatge.precisio import load_model
+    from aprenentatge.qualitat import stayed_in
 
     log = rec["log"]
     b = parse_log(log)
@@ -856,11 +1098,13 @@ def build_report(rec: dict, jugador: str | None = None, model=None, learn: bool 
     opp = other(me)
     model = model or load_model()
     mine_team = {me: teams[me]} if teams and teams.get(me) else None
-    res = analyse(rec, model=model, learn=learn, detail=make_detail(me), teams=mine_team)
+    picked = {n: {me: c[me]} for n, c in (choices or {}).items() if me in c}
+    res = analyse(rec, model=model, learn=learn, detail=Detail(me), facts=turn_facts, teams=mine_team,
+                  choices=picked, me=me, processos=processos)
     events, luck = narrate(log)
-
-    flip = (lambda w: w) if me == "p1" else (lambda w: round(100 - w, 1))
-    mine = {d["torn"]: d for d in res["decisions"] if d["costat"] == me}
+    win = chart_values(res["torns"], res["valors"], me, finished=b.ending == "normal" and b.winner is not None)
+    mine = {d["torn"]: d for d in res["decisions"] if d["costat"] == me and not d["entrada"]}
+    entries = {d["torn"]: d for d in reversed(res["decisions"]) if d["costat"] == me and d["entrada"]}
     rows = {int(r["torn"]): r for r in b.rows}
     turns = []
     for t in res["torns"]:
@@ -870,12 +1114,17 @@ def build_report(rec: dict, jugador: str | None = None, model=None, learn: bool 
         if d is not None:
             d = dict(d)
             d["valoracio"], d["simbol"] = decision_label(d["perdua"], d["es_la_millor"])
+            d["no_feta"] = "" if d["feta"] else NOT_DONE[bool(row.get(f"{me}_accio"))]
+        e = entries.get(n)
+        if e is not None:
+            e = dict(e, no_feta="")
+            e["valoracio"], e["simbol"] = decision_label(e["perdua"], e["es_la_millor"])
         turns.append({
-            "torn": n, "win_abans": flip(t["win_p1"]), "win_despres": flip(t["win_p1_despres"]),
+            "torn": n, "win_abans": win[n][0], "win_despres": win[n][1],
             "actiu_jo": row.get(f"{me}_actiu", ""), "actiu_rival": row.get(f"{opp}_actiu", ""),
-            "accio_jo": row_action(row.get(f"{me}_accio", ""), row.get(f"{me}_mega", 0), b.sides[me]),
-            "accio_rival": row_action(row.get(f"{opp}_accio", ""), row.get(f"{opp}_mega", 0), b.sides[opp]),
-            "decisio": d, "sort": luck.get(n, []), "esdeveniments": events.get(n, []),
+            "accio_jo": turn_action(row, me, b.sides[me], picked.get(n, {}).get(me)),
+            "accio_rival": turn_action(row, opp, b.sides[opp]), "rival_es_queda": stayed_in(row, opp),
+            "decisio": d, "entrada": e, "sort": luck.get(n, []), "esdeveniments": events.get(n, []),
         })
     # Torns amb esdeveniments però sense Win% després (l'últim, si s'abandona o s'acaba el temps).
     covered = {t["torn"] for t in turns}
@@ -884,28 +1133,30 @@ def build_report(rec: dict, jugador: str | None = None, model=None, learn: bool 
         row = rows.get(n, {})
         extra.append({"torn": n, "win_abans": None, "win_despres": None,
                       "actiu_jo": row.get(f"{me}_actiu", ""), "actiu_rival": row.get(f"{opp}_actiu", ""),
-                      "accio_jo": row_action(row.get(f"{me}_accio", ""), row.get(f"{me}_mega", 0), b.sides[me]),
-                      "accio_rival": row_action(row.get(f"{opp}_accio", ""), row.get(f"{opp}_mega", 0),
-                                                b.sides[opp]),
-                      "decisio": None, "sort": luck.get(n, []), "esdeveniments": events.get(n, [])})
+                      "accio_jo": turn_action(row, me, b.sides[me], picked.get(n, {}).get(me)),
+                      "accio_rival": turn_action(row, opp, b.sides[opp]),
+                      "decisio": None, "entrada": None, "sort": luck.get(n, []), "esdeveniments": events.get(n, [])})
 
     # Moments clau: els canvis més grans de la partida (des del punt de vista del jugador).
     moments = []
-    big = [t for t in sorted(turns, key=lambda t: -abs(t["win_despres"] - t["win_abans"]))[:KEY_MOMENTS]
-           if abs(t["win_despres"] - t["win_abans"]) >= KEY_MIN_DELTA]
-    single = _single_option_parts(log, learn, model, me, [t for t in big if t["decisio"] is None], mine_team)
-    for t in big:
+    for t in sorted(turns, key=lambda t: -abs(t["win_despres"] - t["win_abans"]))[:KEY_MOMENTS]:
         delta = t["win_despres"] - t["win_abans"]
-        parts = _moment_parts(t, t["decisio"] or single.get(t["torn"]))
-        cause, phrase = _moment_cause(t, parts, t["sort"], me)
+        if abs(delta) < KEY_MIN_DELTA:
+            break
+        value = res["valors"].get(t["torn"])
+        parts = _moment_parts(t, value)
+        facts, row = (value or {}).get("fets"), rows.get(t["torn"], {})
+        if facts:
+            facts["abans"] = {"jo": bool(row.get(f"{me}_cau_abans")), "rival": bool(row.get(f"{opp}_cau_abans"))}
+        cause, phrase = _moment_cause(t, parts, t["sort"], me, facts)
         moments.append({"torn": t["torn"], "win_abans": t["win_abans"], "win_despres": t["win_despres"],
                         "canvi": round(delta, 1), "parts": parts, "causa": cause, "frase": phrase,
-                        "sense_alternativa": t["torn"] in single})
+                        "sense_alternativa": t["decisio"] is None and parts is not None})
     moments.sort(key=lambda m: m["torn"])
     for i, m in enumerate(moments, start=1):
         m["numero"] = i
 
-    decisions = [t["decisio"] for t in turns if t["decisio"] is not None]
+    decisions = [d for t in turns for d in (t["decisio"], t["entrada"]) if d is not None]
     counts = {name: sum(1 for d in decisions if d["valoracio"] == name) for _, name, _ in DECISION_LABELS}
     side_summary = res["resum"][me]["decisions"]
     rival_summary = res["resum"][opp]["decisions"]
@@ -942,7 +1193,7 @@ def build_report(rec: dict, jugador: str | None = None, model=None, learn: bool 
                   "precisio_rival": rival_summary["precisio"],
                   "sort_a_favor": sum(1 for t in turns for x in t["sort"] if x["a_favor"] == me),
                   "sort_en_contra": sum(1 for t in turns for x in t["sort"] if x["a_favor"] != me),
-                  "referencia": reference(learn)},
+                  "referencia": reference(learn, mine_team is not None)},
         "equips": {"jo": _team_info(b.sides[me], (mine_team or {}).get(me)), "rival": _team_info(b.sides[opp])},
         # True: es coneix tot l'equip del jugador (els moviments que no ha fet servir també compten)
         "equip_complet": mine_team is not None,
@@ -976,13 +1227,14 @@ def headline(r: dict) -> list[str]:
     if key:
         m = max(key, key=lambda m: abs(m["canvi"]))
         out.append(f"El moment clau ha estat el torn {m['torn']} (del {m['win_abans']:.0f}% al "
-                   f"{m['win_despres']:.0f}%), sobretot per {m['frase']}.")
+                   f"{m['win_despres']:.0f}%), sobretot {per(m['frase'])}.")
     worst = max(r["decisions"], key=lambda d: d["perdua"], default=None)
     if worst is not None and worst["perdua"] >= DECISION_LABELS[-1][0]:
-        # Truncat, com a la targeta de la decisió (informe_html.loss_text): 17,6 punts surt 17 a tot
-        # arreu, i no 18 aquí i −17 a la targeta.
-        out.append(f"La decisió que més t'ha costat: al torn {worst['torn']}, {worst['nom_triada']} en lloc "
-                   f"{de(worst['nom_millor'])} ({int(worst['perdua'])} punts menys).")
+        when, best = f"al torn {worst['torn']}", worst["nom_millor"]
+        if worst["entrada"]:
+            when, best = f"{when}, després del KO", best.removeprefix(ENTRY)
+        out.append(f"La decisió que més t'ha costat: {when}, {worst['nom_triada']} en lloc {de(best)} "
+                   f"({shown_loss(worst['perdua']):.0f} punts menys).")
     return out
 
 
@@ -999,7 +1251,7 @@ def write_report(report: dict, path: Path | None = None) -> Path:
 
 
 def main() -> None:
-    from aprenentatge.analitzar_partida import find_replay
+    from aprenentatge.analitzar_partida import PROCESSOS, find_replay
     ap = argparse.ArgumentParser(description="Informe d'una partida per al jugador (pàgina web)")
     ap.add_argument("partida", help="identificador, enllaç de replay.pokemonshowdown.com o fitxer")
     ap.add_argument("--jugador", help="p1, p2 o el nom del jugador (per defecte, p1)")
@@ -1009,16 +1261,21 @@ def main() -> None:
     ap.add_argument("--sense-aprendre", action="store_true",
                     help="no corregir el dany amb els cops vistos durant la partida")
     ap.add_argument("--format", help="nom del format, si el fitxer no el porta (logs de l'agent)")
+    ap.add_argument("--processos", type=int, default=PROCESSOS,
+                    help="entre quants processos es reparteixen els torns (per defecte, %(default)s)")
     ap.add_argument("--esperar-equips", type=float, default=0.0, metavar="SEGONS",
                     help="esperar els equips que desa el servidor local en acabar el combat")
     args = ap.parse_args()
+    rival.use("producte")                 # què sol portar cada espècie, amb totes les partides
     print(f"Preparant l'informe de {args.partida}... (tarda uns segons)", file=sys.stderr, flush=True)
     rec = find_replay(args.partida)
     if args.format and not rec.get("format"):
         rec["format"] = args.format
-    teams = server_teams(rec.get("id", ""), wait=args.esperar_equips) if rec.get("id") else None
+    data = server_battle(rec.get("id", ""), wait=args.esperar_equips) if rec.get("id") else None
     report = build_report(rec, jugador=args.jugador, learn=not args.sense_aprendre, anonymous=args.anonim,
-                          teams=teams)
+                          teams=server_teams(data),
+                          choices=parse_choices(data.get("inputLog") or [], rec["log"]) if data else None,
+                          processos=args.processos)
     path = write_report(report, args.sortida)
     print(f"Informe: {path}")
     if not args.no_obrir:

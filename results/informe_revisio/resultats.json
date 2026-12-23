@@ -4,53 +4,53 @@
  "amb_error": 0,
  "errors": {},
  "segons": {
-  "mitjana": 3.55,
-  "mediana": 3.07,
-  "p90": 6.02,
-  "p99": 12.37,
-  "maxim": 21.79
+  "mitjana": 18.63,
+  "mediana": 14.82,
+  "p90": 36.03,
+  "p99": 73.49,
+  "maxim": 383.93
  },
  "kb": {
-  "mediana": 39.6,
-  "maxim": 114.6
+  "mediana": 40.7,
+  "maxim": 109.8
  },
  "torns_mitjana": 9.4,
  "jutjades": {
-  "mitjana": 7.6,
-  "sense_cap": 67
+  "mitjana": 9.1,
+  "sense_cap": 61
  },
  "marcades": {
-  "mitjana": 1.44,
+  "mitjana": 0.93,
   "distribucio": {
-   "0": 510,
-   "1": 330,
-   "2": 165,
-   "3": 87,
-   "4": 55,
-   "5": 87
+   "0": 621,
+   "1": 339,
+   "2": 150,
+   "3": 68,
+   "4": 22,
+   "5": 34
   },
-  "amb_4_o_mes": 142,
-  "imprecisions": 785,
-  "errors": 686,
-  "errades_greus": 304
+  "amb_4_o_mes": 56,
+  "imprecisions": 735,
+  "errors": 266,
+  "errades_greus": 150
  },
  "moments": {
-  "mitjana": 2.64,
-  "sense_cap": 62,
+  "mitjana": 2.59,
+  "sense_cap": 60,
   "causes": {
-   "previst": 1026,
-   "atzar": 785,
-   "rival": 672,
-   "torn": 576,
-   "decisio": 193
+   "atzar": 1690,
+   "rival": 1321,
+   "decisio": 141,
+   "torn": 27,
+   "entrada": 16
   },
-  "sense_alternativa": 135
+  "sense_alternativa": 279
  },
- "precisio_mitjana": 89.9,
+ "precisio_mitjana": 94.4,
  "problemes": {},
  "avisos": {},
  "frases": {
-  "total": 9709,
-  "diferents": 4675
+  "total": 9155,
+  "diferents": 5890
  }
 }

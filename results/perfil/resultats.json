@@ -1,0 +1,110 @@
+{
+ "generat": "2026-12-23 16:09",
+ "avaluacio": {
+  "prova": {
+   "partides": 617,
+   "perfil": {
+    "cops": 5226,
+    "error_dany": 7.1,
+    "biaix_dany": -0.93,
+    "ko_brier": 0.0522,
+    "ko_logloss": 0.2074,
+    "ordres": 2238,
+    "ordre_encert": 0.9158,
+    "ordre_brier": 0.0598,
+    "ordre_logloss": 0.2034
+   },
+   "perfil_apres": {
+    "cops": 5226,
+    "error_dany": 5.95,
+    "biaix_dany": -0.32,
+    "ko_brier": 0.0427,
+    "ko_logloss": 0.1623,
+    "ordres": 2238,
+    "ordre_encert": 0.9345,
+    "ordre_brier": 0.0467,
+    "ordre_logloss": 0.1664
+   },
+   "perfil_md": {
+    "cops": 5226,
+    "error_dany": 5.47,
+    "biaix_dany": -0.44,
+    "ko_brier": 0.0398,
+    "ko_logloss": 0.1455,
+    "ordres": 2238,
+    "ordre_encert": 0.9372,
+    "ordre_brier": 0.0433,
+    "ordre_logloss": 0.1547
+   },
+   "suposit": {
+    "cops": 5226,
+    "error_dany": 8.7,
+    "biaix_dany": -1.6,
+    "ko_brier": 0.0769,
+    "ko_logloss": 0.4517,
+    "ordres": 2238,
+    "ordre_encert": 0.903,
+    "ordre_brier": 0.0862,
+    "ordre_logloss": 0.343
+   },
+   "suposit_apres": {
+    "cops": 5226,
+    "error_dany": 7.13,
+    "biaix_dany": -0.27,
+    "ko_brier": 0.0578,
+    "ko_logloss": 0.3323,
+    "ordres": 2238,
+    "ordre_encert": 0.903,
+    "ordre_brier": 0.0862,
+    "ordre_logloss": 0.343
+   }
+  },
+  "validacio": {
+   "partides": 2931,
+   "perfil": {
+    "cops": 28934,
+    "error_dany": 5.07,
+    "biaix_dany": -0.2,
+    "ko_brier": 0.0376,
+    "ko_logloss": 0.1321,
+    "ordres": 11702,
+    "ordre_encert": 0.8772,
+    "ordre_brier": 0.0803,
+    "ordre_logloss": 0.2563
+   },
+   "perfil_apres": {
+    "cops": 28934,
+    "error_dany": 4.63,
+    "biaix_dany": -0.04,
+    "ko_brier": 0.0338,
+    "ko_logloss": 0.1196,
+    "ordres": 11702,
+    "ordre_encert": 0.9124,
+    "ordre_brier": 0.0601,
+    "ordre_logloss": 0.2017
+   },
+   "suposit": {
+    "cops": 28942,
+    "error_dany": 6.96,
+    "biaix_dany": 0.55,
+    "ko_brier": 0.0597,
+    "ko_logloss": 0.3347,
+    "ordres": 11702,
+    "ordre_encert": 0.8713,
+    "ordre_brier": 0.1131,
+    "ordre_logloss": 0.4415
+   },
+   "suposit_apres": {
+    "cops": 28942,
+    "error_dany": 6.23,
+    "biaix_dany": 0.88,
+    "ko_brier": 0.051,
+    "ko_logloss": 0.2811,
+    "ordres": 11702,
+    "ordre_encert": 0.8713,
+    "ordre_brier": 0.1131,
+    "ordre_logloss": 0.4415
+   }
+  }
+ }
+}

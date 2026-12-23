@@ -1,0 +1,59 @@
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Leech Life
+- Sucker Punch
+- Swords Dance
+- Drill Run
+
+Salamence @ Salamencite
+Ability: Intimidate
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Earthquake
+- Double-Edge
+- Fire Blast
+- Draco Meteor
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Shadow Ball
+- Nasty Plot
+- Make It Rain
+- Recover
+
+Primarina @ Leftovers
+Ability: Torrent
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Moonblast
+- Aqua Jet
+- Surf
+- Haze
+
+Baxcalibur @ Focus Sash
+Ability: Thermal Exchange
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Ice Shard
+- Earthquake
+- Glaive Rush
+- Icicle Crash
+
+Garchomp @ Haban Berry
+Ability: Rough Skin
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Earthquake
+- Stealth Rock
+- Dragon Tail
+- Scale Shot

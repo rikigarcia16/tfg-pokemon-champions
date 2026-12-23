@@ -20,7 +20,7 @@ from pathlib import Path
 from poke_env.battle import AbstractBattle, Battle, Field, SideCondition
 from poke_env.player import Player
 
-from . import dex, rival, vista_previa
+from . import dex, perfil, rival, vista_previa
 from .estimator import (HYPOTHETICAL_STAB_BP, View, _damage, at_preview, best_damage, damage_fraction,
                         screens_of, view_opponent, view_own, view_own_mega)
 from .estimator import view_own as _view_own
@@ -174,7 +174,8 @@ class HeuristicAgent(Player):
     def __init__(self, *args, trace_dir: Path | None = None, learn: bool = True,
                  learn_speed: bool = True, preview: str = "18-12", preview_beta: float = 0.5,
                  preview_kind: str = "duel", preview_priors: bool = True, classic: bool = False,
-                 preview_20_12: bool = False, abilities_20_12: bool = False, **kwargs):
+                 preview_20_12: bool = False, abilities_20_12: bool = False,
+                 effects_23_12: bool = False, profile: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
         # classic: l'agent tal com era el 18-12-2026 (rival de referència d'agent/banc.py):
         # estimador sense els moviments especials ni la velocitat amb Tailwind, temps o Trick Room.
@@ -183,17 +184,24 @@ class HeuristicAgent(Player):
         # "cobertura" (el millor trio; agent/vista_previa.py).
         self.preview, self.preview_beta = preview, float(preview_beta)
         self.preview_kind, self.preview_priors = preview_kind, preview_priors not in (False, "0", "False")
-        # preview_20_12: la vista prèvia amb les habilitats i objectes de l'estimador del 20-12.
-        # Per defecte no: es fa com fins al 19-12, perquè amb el dany nou la puntuació tria uns
-        # altres trios i al banc de proves juga pitjor (notes/2026-12-20_millores_agent.txt).
+        # preview_20_12: la vista prèvia amb el dany que l'agent faci servir per decidir (habilitats
+        # i objectes del 20-12, efectes del 23-12). Per defecte no: es fa com fins al 19-12, perquè
+        # amb el dany nou la puntuació tria uns altres trios i al banc de proves juga pitjor
+        # (notes/2026-12-20_millores_agent.txt).
         self.preview_20_12 = preview_20_12 in (True, "1", "True")
         # abilities_20_12: decidir amb les habilitats i objectes de l'estimador del 20-12. Per
-        # defecte no: fan el dany més precís (l'informe i les validacions les fan servir), però al
-        # banc de proves els agents guanyen menys (notes/2026-12-20_millores_agent.txt). Afecta tot
-        # el procés (estimator.ABILITIES_20_12); l'agent de referència (classic) no el toca.
+        # defecte, l'agent heurístic no: les seves regles es van ajustar amb el dany d'abans i no hi
+        # guanya res (notes/2026-12-20_millores_agent.txt). L'agent amb el model sí (valor.DECIDE_WITH),
+        # com l'informe i les validacions. Afecta tot el procés (estimator.ABILITIES_20_12); l'agent
+        # de referència (classic) no el toca.
         if not self.classic:
             from . import estimator
             estimator.ABILITIES_20_12 = abilities_20_12 in (True, "1", "True")
+            # effects_23_12: també els efectes del 23-12 (potència variable, camps, crítics...). Igual:
+            # per defecte, només l'agent amb el model.
+            estimator.EFFECTS_23_12 = effects_23_12 in (True, "1", "True")
+        # profile: què sol portar cada espècie (agent/perfil.py) en comptes d'uns punts fixos.
+        self.profile = profile in (True, "1", "True") and not self.classic
         # Quin Pokémon ha de megaevolucionar (clau de battle.team), si la vista prèvia ho ha triat.
         self._mega_plan: dict[str, str] = {}
         self.traces: dict[str, list[dict]] = {}
@@ -279,7 +287,8 @@ class HeuristicAgent(Player):
         pred = damage_fraction(hit.att, hit.dfn, hit.move, hit.weather)
         att_k = None if hit.att_key == role else mon_key(hit.att_key, hit.att_species)
         dfn_k = None if hit.dfn_key == role else mon_key(hit.dfn_key, hit.dfn_species)
-        self._calibrators[tag].observe(att_k, dfn_k, hit.physical, pred, hit.real, hit.hp_before)
+        self._calibrators[tag].observe(att_k, dfn_k, hit.physical, pred, hit.real, hit.hp_before,
+                                       own_stat=hit.own_stat if self.profile else "")
 
     def _on_order(self, tag: str, order) -> None:
         """Aprèn la velocitat del rival de l'ordre d'un torn (agent/inferencia.py) i comprova si
@@ -294,6 +303,11 @@ class HeuristicAgent(Player):
         # El torn que l'agent megaevoluciona, poke-env encara té l'espècie i les estadístiques
         # d'abans: la velocitat pròpia no seria la bona.
         if mine.is_opponent or not theirs.is_opponent or dex.to_id(order.species[me]) != dex.to_id(mine.species):
+            return
+        if theirs.speeds is not None:            # amb el perfil de l'espècie: tots els repartiments
+            options = {me: (None, *mine.speed_options(order.weather)),
+                       opp: (mon_key(opp, order.species[opp]), *theirs.speed_options(order.weather))}
+            cal.observe_order(options[order.first], options[order.second], order.trick_room)
             return
         my_speed = mine.speed(order.weather)
         assumed = theirs.stats["spe"]
@@ -341,13 +355,13 @@ class HeuristicAgent(Player):
 
     def teampreview(self, battle: AbstractBattle) -> str:
         from . import estimator
-        if self.preview_20_12 or not estimator.ABILITIES_20_12:
-            return self._teampreview(battle)
-        estimator.ABILITIES_20_12 = False      # la vista prèvia, amb el dany com fins al 19-12
+        saved = estimator.ABILITIES_20_12, estimator.EFFECTS_23_12
+        if not self.preview_20_12:             # la vista prèvia, amb el dany com fins al 19-12
+            estimator.ABILITIES_20_12 = estimator.EFFECTS_23_12 = False
         try:
             return self._teampreview(battle)
         finally:
-            estimator.ABILITIES_20_12 = True
+            estimator.ABILITIES_20_12, estimator.EFFECTS_23_12 = saved
 
     def _teampreview(self, battle: AbstractBattle) -> str:
         team = list(battle.team.values())
@@ -436,6 +450,8 @@ class HeuristicAgent(Player):
         opp.fainted_allies = sum(m.fainted for m in battle.opponent_team.values())
         opp.tailwind = SideCondition.TAILWIND in battle.opponent_side_conditions
         fainted_own = sum(m.fainted for m in battle.team.values())
+        if self.profile:
+            perfil.apply_profile(opp, opp.species, item_seen=bool(opp.item) or opp.item_lost)
         apply(opp, self._calibrators.get(battle.battle_tag), self._opponent_key(battle, opp_mon), weather)
         mine = screens_of(battle.side_conditions)
         own_tailwind = SideCondition.TAILWIND in battle.side_conditions

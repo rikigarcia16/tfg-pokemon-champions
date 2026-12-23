@@ -22,6 +22,7 @@ from __future__ import annotations
 from typing import Callable
 
 from agent import dex
+from agent.perfil import OWN_STAT_MOVES
 from aprenentatge.parser import Battle, _parse_hp, to_id
 
 BLOCKERS = ("Disguise", "Ice Face", "Focus Sash", "Substitute", "Sturdy")
@@ -68,6 +69,7 @@ class Hit:
         from aprenentatge.simulador import _weather
         a_side, d_side = b.sides[att_key], b.sides[dfn_key]
         self.att_key, self.dfn_key = att_key, dfn_key
+        self.att_mon, self.dfn_mon = a_side.active, d_side.active
         self.att_species, self.dfn_species = a_side.active.species, d_side.active.species
         self.att = view_fn(b, att_key, a_side.active)
         self.dfn = view_fn(b, dfn_key, d_side.active)
@@ -93,6 +95,12 @@ class Hit:
     @property
     def physical(self) -> bool:
         return dex.move(self.move)["category"] == "Physical"
+
+    @property
+    def own_stat(self) -> str:
+        """El moviment, si fa servir una altra estadística (Body Press, Foul Play); si no, ""."""
+        move_id = to_id(self.move)
+        return move_id if move_id in OWN_STAT_MOVES else ""
 
 
 class HitTracker:

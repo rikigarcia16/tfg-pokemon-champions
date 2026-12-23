@@ -16,19 +16,20 @@ import html
 import json
 import re
 
-from aprenentatge.informe import DECISION_LABELS, capital, de, elides
+from aprenentatge.informe import DECISION_LABELS, capital, de, elides, per, shown_loss
+from aprenentatge.qualitat import ATTACK_TRUST, LOSS_TRUST
 
 MON_RE = re.compile("\x01(p[12])\x02([^\x03]*)\x03")
 SEVERITY = {"imprecisió": "avis", "error": "serios", "errada greu": "critic"}
-PART_NAMES = {"previst": "Previst a l'inici del torn", "decisio": "La teva decisió",
-              "rival": "La jugada del rival", "atzar": "Atzar i altres", "resta": "El rival i l'atzar"}
+PART_NAMES = {"decisio": "La teva decisió", "rival": "La jugada del rival", "atzar": "Atzar i altres",
+              "resta": "El rival i l'atzar", "entrada": "Qui has fet entrar"}
 PART_HELP = {
-    "previst": "El que ja s'esperava del torn si triaves la millor opció: com estava la partida.",
     "decisio": "La diferència entre la teva opció i la millor (mai és positiva).",
     "rival": "Com t'ha anat la jugada que ha fet el rival respecte del que se n'esperava.",
     "atzar": "El que ha passat respecte del que s'esperava amb les dues jugades: crítics, fallades, "
              "el marge de dany i el que el simulador no preveu.",
     "resta": "La jugada del rival i l'atzar junts (el rival ha fet una cosa que encara no s'havia vist).",
+    "entrada": "Després del KO: la diferència entre el Pokémon que has triat i el millor que podia entrar.",
 }
 
 CSS = """
@@ -254,10 +255,8 @@ def minus(x: float, digits: int = 0) -> str:
 
 
 def loss_text(loss: float, digits: int = 0) -> str:
-    """Pèrdua amb signe menys, truncada (no arrodonida) perquè quadri amb els llindars de les
-    marques: 4,96 punts surt −4,9 i no −5,0, que ja seria una imprecisió."""
-    f = 10 ** digits
-    v = int(float(loss) * f) / f
+    """Pèrdua amb signe menys (informe.shown_loss)."""
+    v = shown_loss(loss, digits)
     return minus(-v, digits) if v > 0 else "0"
 
 
@@ -312,12 +311,6 @@ def event_html(ev: dict, me: str) -> str:
     if ev["tipus"] == "costat":
         return esc(side_text(ev, me))
     return rich(ev["text"], me)
-
-
-def event_plain(ev: dict, me: str) -> str:
-    if ev["tipus"] == "costat":
-        return side_text(ev, me)
-    return plain(ev["text"], me)
 
 
 def badge(d: dict) -> str:
@@ -424,13 +417,14 @@ def chart(r: dict) -> tuple[str, list[dict]]:
         cy = max(cy, MT - 14)
         parts.append(f'<g class="moment" aria-hidden="true"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="8"/>'
                      f'<text x="{cx:.1f}" y="{cy + 3.8:.1f}">{m["numero"]}</text></g>')
-    # decisions marcades: al punt de l'inici del torn
-    for t in r["torns"]:
-        d = t["decisio"]
+    # decisions marcades: al punt de l'inici del torn; qui entra després d'un KO, cap al final
+    for t, d in ((t, d) for t in r["torns"] for d in (t["decisio"], t["entrada"])):
         i = index.get(t["torn"])
         if d is None or i is None or d["valoracio"] not in SEVERITY:
             continue
         cx, cy = x(i), y(pts[i]["win"])
+        if d["entrada"] and i < n - 1:
+            cx, cy = cx + 0.72 * step, cy + 0.72 * (y(pts[i + 1]["win"]) - cy)
         parts.append(f'<circle class="marca-decisio" cx="{cx:.1f}" cy="{cy:.1f}" r="5" '
                      f'style="fill: var(--{SEVERITY[d["valoracio"]]})"/>'
                      f'<text class="simbol" x="{cx:.1f}" y="{cy - 10:.1f}">{esc(d["simbol"])}</text>')
@@ -458,11 +452,11 @@ def chart(r: dict) -> tuple[str, list[dict]]:
                     rows.append(["Tu:", capital(t["accio_jo"])])
                 if t.get("accio_rival"):
                     rows.append(["Rival:", capital(t["accio_rival"])])
-                d = t["decisio"]
-                if d is not None:
-                    rows.append(["Decisió:", (d["simbol"] + " " if d["simbol"] and d["simbol"] != "✓" else "")
-                                 + capital(d["valoracio"]) + (f" ({loss_text(d['perdua'])} punts)"
-                                                              if d["valoracio"] in SEVERITY else "")])
+                for name, d in (("Decisió:", t["decisio"]), ("Qui entra:", t["entrada"])):
+                    if d is not None:
+                        rows.append([name, (d["simbol"] + " " if d["simbol"] and d["simbol"] != "✓" else "")
+                                     + capital(d["valoracio"]) + (f" ({loss_text(d['perdua'])} punts)"
+                                                                  if d["valoracio"] in SEVERITY else "")])
                 if t["win_despres"] is not None:
                     rows.append(["Després del torn:", f"{pc(t['win_despres'])} ({minus(t['win_despres'] - t['win_abans'])})"])
             luck = [("▲ " if s["a_favor"] == me else "▼ ") + plain(s["text"], me) for s in (t["sort"] if t else [])]
@@ -562,7 +556,7 @@ def chart_section(r: dict) -> str:
     blob = (json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
             .replace("&", "\\u0026"))
     return ('<section class="targeta" aria-labelledby="t-grafic"><h2 id="t-grafic">Probabilitat de guanyar</h2>'
-            '<p class="sub">La teva probabilitat a l\'inici de cada torn, segons el model. Passa per sobre d\'un torn '
+            '<p class="sub">La teva probabilitat a l\'inici de cada torn, si tries la millor opció. Passa per sobre d\'un torn '
             '(o fes-hi tabulació) per veure\'n el detall, i clica-hi per anar-hi.</p>'
             f'<div class="grafic" id="grafic">{svg}<div class="tooltip" hidden aria-hidden="true"></div></div>'
             f'{legend(r)}<script type="application/json" id="dades-grafic">{blob}</script></section>')
@@ -588,6 +582,11 @@ def single_option_note(r: dict) -> str:
             "que s'han vist a la partida.")
 
 
+def shown_events(t: dict) -> list[dict]:
+    """Els esdeveniments d'un torn, sense els KO que el moviment d'abans ja ha dit."""
+    return [e for e in t["esdeveniments"] if not e.get("ja_dit")]
+
+
 def moments_section(r: dict) -> str:
     me = r["jo"]
     if not r["moments"]:
@@ -599,12 +598,13 @@ def moments_section(r: dict) -> str:
     for m in r["moments"]:
         t = turns[m["torn"]]
         delta = m["canvi"]
-        evs = [e for e in t["esdeveniments"] if e["tipus"] in ("moviment", "debilitat", "estat", "mega", "no_pot", "canvi")]
+        evs = [e for e in shown_events(t)
+               if e["tipus"] in ("moviment", "debilitat", "estat", "mega", "no_pot", "canvi")]
         body = [f'<article class="moment-c"><header><span class="num" aria-hidden="true">{m["numero"]}</span>'
                 f'<h3><a href="#torn-{m["torn"]}">Torn {m["torn"]}</a></h3>'
                 f'<span class="canvi">{arrow(delta)}<b>{pc(m["win_abans"])} → {pc(m["win_despres"])}</b> '
                 f'({esc(minus(delta))} punts)</span></header>',
-                f'<p>Sobretot per {esc(m["frase"])}.'
+                f'<p>Sobretot {esc(per(m["frase"]))}.'
                 + (single_option_note(r) if m.get("sense_alternativa") else "") + "</p>"]
         if evs:
             body.append('<ol class="esdev">' + "".join(f"<li>{event_html(e, me)}</li>" for e in evs[:7]) + "</ol>")
@@ -647,14 +647,20 @@ def expected_html(d: dict) -> str:
     return f'<p class="nota">El simulador esperava que el rival fes {esc(text)}.</p>'
 
 
+def anchor(d: dict) -> str:
+    """Identificador de la targeta d'una decisió (en un torn n'hi pot haver dues: l'acció i qui entra)."""
+    return ("entrada-" if d["entrada"] else "decisio-") + str(d["torn"])
+
+
 def decisions_section(r: dict) -> str:
     turns = {t["torn"]: t for t in r["torns"]}
-    flagged = sorted((d for d in r["decisions"] if d["valoracio"] in SEVERITY), key=lambda d: d["torn"])
+    flagged = [d for d in r["decisions"] if d["valoracio"] in SEVERITY]
     out = ['<section class="targeta" aria-labelledby="t-decisions"><h2 id="t-decisions">Les teves decisions</h2>',
-           '<p class="sub">Cada decisió comparada amb les altres opcions que tenies en aquell torn, mirant un torn '
-           'endavant i contra el que s\'esperava del rival. La sort no hi compta: es jutja l\'opció, no el resultat. '
-           'Marques: ?! imprecisió (5–10 punts de probabilitat menys que la millor opció), ? error (10–20), '
-           '?? errada greu (més de 20).</p>']
+           '<p class="sub">Cada decisió comparada amb les altres opcions que tenies en aquell torn, mirant dos torns '
+           'endavant i contra el que s\'esperava del rival. També hi ha a qui has fet entrar després d\'un KO. La sort '
+           'no hi compta: es jutja l\'opció, no el resultat. '
+           'Marques: ?! imprecisió (5 punts de probabilitat menys que la millor opció, o més), ? error (10 o més) i '
+           '?? errada greu (15 o més), com a Lichess.</p>']
     if not r["decisions"]:
         out.append("<p>No hi ha cap decisió que es pugui comparar (calen dues opcions o més).</p></section>")
         return "".join(out)
@@ -662,24 +668,37 @@ def decisions_section(r: dict) -> str:
         out.append('<p><b>Cap decisió perd 5 punts o més respecte de la millor opció.</b> Bona partida!</p>')
     for d in flagged:
         t = turns.get(d["torn"], {})
-        who = f" (amb {t['actiu_jo']})" if t.get("actiu_jo") and not d["nom_triada"].startswith("canviar") else \
-              f" ({de(t['actiu_jo'])})" if t.get("actiu_jo") else ""
-        out.append(f'<article class="decisio-c" id="decisio-{d["torn"]}"><header>{badge(d)}'
-                   f'<h3><a href="#torn-{d["torn"]}">Torn {d["torn"]}</a></h3>'
+        if d["entrada"] or not t.get("actiu_jo") or not d.get("tria_vista", True):     # el nom ja diu qui és
+            who = ""
+        elif d["nom_triada"].startswith("canviar"):
+            who = f" ({de(t['actiu_jo'])})"
+        else:
+            who = f" (amb {t['actiu_jo']})"
+        if d.get("no_feta"):
+            who += f", però {d['no_feta']}"
+        after = f", després de perdre {d['caigut']}" if d["entrada"] else ""
+        out.append(f'<article class="decisio-c" id="{anchor(d)}"><header>{badge(d)}'
+                   f'<h3><a href="#torn-{d["torn"]}">Torn {d["torn"]}</a>{esc(after)}</h3>'
                    f'<span class="canvi"><b>{esc(loss_text(d["perdua"]))}</b> punts respecte de la millor</span></header>'
-                   f'<p><b>Has fet:</b> {esc(capital(d["nom_triada"]))}{esc(who)} · '
-                   f'<b>Millor:</b> {esc(capital(d["nom_millor"]))}</p>')
+                   f'<p><b>{"Has triat" if d.get("no_feta") else "Has fet"}:</b> '
+                   f'{esc(capital(d["nom_triada"]))}{esc(who)} · <b>Millor:</b> {esc(capital(d["nom_millor"]))}</p>')
         for s in d.get("per_que", []):
             out.append(f'<p class="perque">{esc(s)}</p>')
+        if d.get("moviment_suposat"):
+            out.append('<p class="nota">El registre de la partida no diu quin moviment havies triat: es compta el '
+                       f'millor dels que podies tenir ({esc(d["moviment_suposat"])}).</p>')
+        if d["entrada"]:
+            out.append('<p class="nota">Es compara com et va el torn següent amb cada un al camp.</p>')
         out.append(options_html(d) + expected_html(d) + "</article>")
     rows = []
     for d in r["decisions"]:
         best = "" if d["valoracio"] == "la millor" else capital(d["nom_millor"])
+        done = f' <span class="nota">({esc(d["no_feta"])})</span>' if d.get("no_feta") else ""
         rows.append(f'<tr><td class="n"><a href="#torn-{d["torn"]}">{d["torn"]}</a></td>'
-                    f'<td>{esc(capital(d["nom_triada"]))}</td><td>{badge(d)}</td><td>{esc(best)}</td>'
+                    f'<td>{esc(capital(d["nom_triada"]))}{done}</td><td>{badge(d)}</td><td>{esc(best)}</td>'
                     f'<td class="n">{esc(loss_text(d["perdua"], 1))}</td></tr>')
     out.append('<h3 style="margin-top:14px">Totes les decisions</h3>'
-               '<table class="totes"><thead><tr><th scope="col">Torn</th><th scope="col">Has fet</th>'
+               '<table class="totes"><thead><tr><th scope="col">Torn</th><th scope="col">Has triat</th>'
                '<th scope="col">Valoració</th><th scope="col">Millor opció</th><th scope="col">Punts</th></tr></thead>'
                f'<tbody>{"".join(rows)}</tbody></table></section>')
     return "".join(out)
@@ -693,7 +712,7 @@ def turns_section(r: dict) -> str:
     if r["inici"]:
         out.append('<p class="nota"><b>Inici:</b> ' + " · ".join(event_html(e, me) for e in r["inici"]) + "</p>")
     for t in r["torns"]:
-        d = t["decisio"]
+        made = [d for d in (t["decisio"], t["entrada"]) if d is not None]
         win = ""
         if t["win_abans"] is not None:
             delta = t["win_despres"] - t["win_abans"]
@@ -708,18 +727,18 @@ def turns_section(r: dict) -> str:
                        f'title="{esc(plain(s["text"], me))}"></span>' for s in t["sort"])
         luck_sr = (f'<span class="sr">{len(t["sort"])} cops de sort</span>' if t["sort"] else "")
         summary = (f'<summary><span class="s-torn">Torn {t["torn"]}</span>{win}{"".join(acts)}'
-                   f'{badge(d) if d is not None and d["valoracio"] in SEVERITY else ""}{luck}{luck_sr}</summary>')
+                   f'{"".join(badge(d) for d in made if d["valoracio"] in SEVERITY)}{luck}{luck_sr}</summary>')
         body = ['<div class="cos-torn">']
         if t["esdeveniments"]:
-            body.append('<ol class="esdev">' + "".join(f"<li>{event_html(e, me)}</li>" for e in t["esdeveniments"])
+            body.append('<ol class="esdev">' + "".join(f"<li>{event_html(e, me)}</li>" for e in shown_events(t))
                         + "</ol>")
         if t["sort"]:
             body.append('<ul class="sort-llista">' + "".join(
                 f'<li><span class="triangle {"favor" if s["a_favor"] == me else "contra"}" aria-hidden="true"></span> '
                 f'Sort {"a favor teu" if s["a_favor"] == me else "en contra teva"}: {rich(s["text"], me)}</li>'
                 for s in t["sort"]) + "</ul>")
-        if d is not None:
-            line = f"<p>{badge(d)} "
+        for d in made:
+            line = f"<p>{badge(d)} " + ("Després del KO: " if d["entrada"] else "")
             if d["es_la_millor"]:
                 line += "Has triat la millor opció."
             else:
@@ -727,7 +746,7 @@ def turns_section(r: dict) -> str:
                          f"{pc(d['valor_triada'])}.")
             body.append(line + "</p>")
             if d["valoracio"] in SEVERITY:
-                body.append(f'<p class="nota"><a href="#decisio-{d["torn"]}">Per què?</a></p>')
+                body.append(f'<p class="nota"><a href="#{anchor(d)}">Per què?</a></p>')
         body.append("</div>")
         out.append(f'<details class="torn" id="torn-{t["torn"]}">{summary}{"".join(body)}</details>')
     out.append("</section>")
@@ -769,18 +788,20 @@ def teams_section(r: dict) -> str:
 
 def method_section(r: dict) -> str:
     ref = r["resum"].get("referencia") or {}
-    n = ref.get("partides")
-    validated = (f" Amb {n:,} partides reals".replace(",", ".")
-                 + " s'ha comprovat que els jugadors amb més rànquing en treuen més, també quan perden."
-                 ) if n else ""
+    n = f"{ref['partides']:,}".replace(",", ".") if ref.get("partides") else ""
+    validated = (f" Amb {n} partides reals s'ha comprovat que els jugadors amb més rànquing en treuen més, també quan "
+                 "perden.") if n else ""
     return ('<section class="targeta metode" aria-labelledby="t-metode"><h2 id="t-metode">Com es calcula</h2>'
-            '<p><b>Probabilitat de guanyar.</b> La calcula un model entrenat amb 26.546 partides reals de Champions '
-            'BSS: mira la vida, els Pokémon vius, els estats, les millores d\'estadístiques i el camp de cada jugador. '
-            'Quan diu 70%, el jugador guanya aproximadament 7 de cada 10 partides així.</p>'
-            '<p><b>Decisions.</b> Un simulador prova totes les teves opcions del torn contra totes les del rival, '
-            'calcula com quedaria la partida i en treu la probabilitat de guanyar amb cada opció. Del rival només fa '
-            'servir el que s\'ha vist fins llavors; la resta la suposa amb el que porta la majoria de jugadors, i el '
-            'dany es corregeix amb els cops que ja s\'han vist a la partida.</p>'
+            '<p><b>Probabilitat de guanyar.</b> És el que val la teva millor opció a l\'inici de cada torn. Surt d\'un '
+            'simulador, que juga els torns següents, i d\'un model entrenat amb gairebé 23.000 partides reals de '
+            'Champions BSS, que diu qui va guanyant segons la vida, els Pokémon vius, els estats, les millores '
+            'd\'estadístiques i el camp de cada jugador. Està ajustada amb partides reals: quan diu 70%, es guanyen '
+            'aproximadament 7 de cada 10 partides així.</p>'
+            '<p><b>Decisions.</b> El simulador prova totes les teves opcions del torn contra les que es poden esperar '
+            'del rival, segueix un torn més les que semblen millors i en treu la probabilitat de guanyar amb cada una. '
+            'Després d\'un KO, compara els Pokémon que podies fer entrar segons com et va el torn següent amb cada un. '
+            'Del rival només fa servir el que s\'ha vist fins llavors; la resta la suposa amb el que sol portar cada '
+            'Pokémon, i el dany es corregeix amb els cops que ja s\'han vist a la partida.</p>'
             f'<p><b>Precisió.</b> De 0 a 100, a partir de la diferència entre la teva opció i la millor de cada '
             f'torn (la mateixa fórmula que fa servir Lichess als escacs). 100 vol dir que has triat sempre la '
             f'millor opció.{esc(validated)} «Millor opció» compta les decisions que són la millor o hi '
@@ -789,12 +810,15 @@ def method_section(r: dict) -> str:
             'descongelacions. No compta per jutjar les decisions, però sí per entendre per què ha canviat la '
             'partida.</p>'
             '<p><b>Limitacions.</b></p><ul>'
-            '<li>El simulador mira un sol torn endavant: una jugada que prepara els torns següents pot semblar '
-            'pitjor del que és.</li>'
+            f'<li>El simulador exagera les diferències entre opcions: els punts perduts que veus són només el '
+            f'{LOSS_TRUST:.0%} del que ell diu, que és el que es perd de veritat a les partides reals. Si et prepares '
+            '(una millora, una curació, un estat, Protect...) i el que surt millor és atacar, només se\'n compta el '
+            f'{ATTACK_TRUST:.0%}: mira dos torns endavant, i una jugada així sovint dona fruit més tard.</li>'
             + ('<li>Dels teus Pokémon es tenen en compte tots els moviments i els tres que portaves: el '
                'servidor local desa l\'equip en acabar el combat. Del rival, només el que s\'ha vist.</li>'
                if r.get("equip_complet") else
-               '<li>Només es comparen els moviments que s\'han vist a la partida (també els teus).</li>')
+               '<li>Només es comparen els moviments que s\'han vist a la partida (també els teus). Per mirar el torn '
+               'següent, se suposa que els teus Pokémon porten els moviments habituals.</li>')
             + '<li>És una estimació: fes-la servir per trobar què revisar, no com un veredicte.</li>'
             '</ul></section>')
 

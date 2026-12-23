@@ -23,8 +23,9 @@ Adaptacions a Pokémon (decisions del TFG, no de Lichess):
     faria 0 tota la partida). La desviació típica és la poblacional. Són tries pròpies: el
     codi d'aquestes dues funcions de Lichess no s'ha pogut comprovar.
   - Classificació d'una pèrdua de Win%: imprecisió ≥ 10, error ≥ 20, errada greu ≥ 30 punts.
-    Llindars propis (els de Lichess no s'han pogut llegir del codi); són més amplis que els
-    d'escacs perquè un torn de Pokémon inclou la jugada del rival i l'atzar.
+    Són el doble que a Lichess (5, 10 i 15 punts: 0,1, 0,2 i 0,3 en la seva escala de −1 a 1;
+    lila, Advice.scala), perquè un torn de Pokémon inclou la jugada del rival i l'atzar. L'informe
+    compara opcions d'un mateix torn i fa servir els de Lichess (informe.DECISION_LABELS).
 
 Ús com a mòdul: analyse_game(files_dun_combat, model). Avaluació sobre el dataset:
     python -m aprenentatge.precisio

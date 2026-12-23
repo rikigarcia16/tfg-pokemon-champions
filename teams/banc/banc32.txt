@@ -1,0 +1,59 @@
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Drill Run
+- Bulk Up
+- Leech Life
+- Sucker Punch
+
+Baxcalibur @ Life Orb
+Ability: Thermal Exchange
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Ice Shard
+- Earthquake
+- Icicle Crash
+- Glaive Rush
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Make It Rain
+- Power Gem
+- Shadow Ball
+- Nasty Plot
+
+Palafin @ Sitrus Berry
+Ability: Zero to Hero
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Drain Punch
+- Bulk Up
+- Jet Punch
+- Wave Crash
+
+Archaludon @ Leftovers
+Ability: Stamina
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Draco Meteor
+- Stealth Rock
+- Flash Cannon
+- Thunderbolt
+
+Ceruledge @ Focus Sash
+Ability: Weak Armor
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Poltergeist
+- Shadow Sneak
+- Swords Dance
+- Bitter Blade

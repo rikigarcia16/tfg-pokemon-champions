@@ -7,29 +7,30 @@ A cada torn:
   2. Del bàndol propi s'afegeix el que l'agent sap i un espectador no: estadístiques exactes,
      moviments, objectes i habilitats, i els Pokémon que encara no han sortit.
   3. El simulador (aprenentatge/simulador.py) calcula la matriu "la meva opció × la del
-     rival" → Win%, i el valor de cada opció contra el que s'espera del rival.
+     rival" → Win%, i el valor de cada opció contra el que s'espera del rival. Les millors
+     opcions, i la de les regles, es miren dos torns (simulador.deepen).
   4. Fa el que diuen les regles de l'agent heurístic, llevat que el model vegi una opció
      que valgui almenys MARGIN punts de Win% més: llavors tria aquesta. La traça desa les
      opcions amb el seu valor, la tria de les regles i què s'esperava que fes el rival: és la
      base de les explicacions. Amb margin=0 tria sempre l'opció de més valor.
-Opcions provades el 20-12-2026 i desactivades per defecte, perquè al banc de proves no
-milloren (notes/2026-12-20_millores_agent.txt):
+Des del 23-12-2026 decideix amb les mateixes peces que l'informe: el torn complet
+(aprenentatge/torn.py), el que sol portar cada espècie (agent/perfil.py), dos torns i, després
+d'un KO, el torn següent amb cada Pokémon que pot entrar. Al banc de proves de 40 equips guanya
+el 61,7% dels combats contra l'agent de referència (IC 95% per equips: 59–65%); amb un sol torn, el
+58,8% (56–62%), i amb les peces d'abans, el 52,3% (50–55%). Detall:
+notes/2026-12-23_informe_jugades.txt i results/banc_23-12/resum.md.
+Opcions per mesurar cada peça al banc de proves (agent/banc.py, --opcio):
+  - depth=1 (--profunditat 1): un sol torn.
+  - sim_effects=0, effects_23_12=0, abilities_20_12=0, profile=0 i forced_lookahead=0, totes
+    juntes i amb depth=1: l'agent tal com decidia del 20-12 al 23-12.
   - mega_now: si el Pokémon que la vista prèvia ha triat per megaevolucionar és al camp,
     megaevoluciona amb el primer moviment, com fan les regles (el model ho pot endarrerir,
-    perquè valora tenir la mega per gastar). −1,3 ± 0,9 punts.
-  - forced_lookahead: en un canvi forçat (després d'un KO) cada opció es valora mirant el
-    torn següent, en lloc del model directament. −2,6 ± 1,8 punts.
+    perquè valora tenir la mega per gastar).
   - forced_rules: en un canvi forçat també es fa el que diuen les regles (el Pokémon amb
     millor enfrontament), llevat que el model en vegi un que valgui MARGIN punts més.
-  - sim_fidel, sim_rolls, sim_items i abilities_20_12 (aquesta, de l'agent heurístic): les
-    correccions del 20-12 al simulador (moviments del primer torn, Sucker Punch, Focus Sash,
-    Sturdy, Disguise, Intimidate, baies, Rocky Helmet; variació del dany i crítics; objectes del
-    rival no vistos) i a l'estimador (habilitats i objectes). Fan més precisos el dany i els KO
-    previstos, i l'informe de partida les fa servir, però al banc de proves l'agent guanya menys
-    amb qualsevol d'elles: el 56,7–57,8% (marge 4, 6 o 8) contra el 59,7% sense. Per això, per
-    decidir, estan desactivades per defecte (notes/2026-12-20_millores_agent.txt).
-  - sim_screens_once: les pantalles divideixen el dany per dos una sola vegada (fins al 20-12
-    es comptaven dues vegades). Activada: és un error, i cap equip del banc de proves en porta.
+  - sim_fidel, sim_rolls i sim_items: les correccions del 20-12 al simulador d'abans; no fan res
+    amb sim_effects. sim_screens_once: les pantalles divideixen el dany una sola vegada (fins al
+    20-12 es comptaven dues vegades).
 La vista prèvia (quins 3 Pokémon porta) és la de l'agent heurístic. Si el model no s'ha
 entrenat o el simulador falla en un torn, decideix l'agent heurístic.
 """
@@ -48,13 +49,15 @@ from .estimator import view_own
 from .heuristic import HeuristicAgent
 
 log = logging.getLogger(__name__)
-# Marge i rival esperat per defecte, triats al banc de proves de 10 equips (540 combats per
-# valor i rival, results/banc_valor_variants/resum.md): amb l'equilibri de Nash i marge 4,
-# 55,7% contra l'agent heurístic (contra si mateix: 49,4%) i 81,3% contra el bot heurístic de
-# poke-env (l'agent heurístic: 81,7%). Amb el model d'acció com a rival esperat guanya el
-# mateix contra l'agent heurístic, però baixa al 73,9% contra el bot de poke-env amb marge 4.
-# El 16-12, amb 2 equips i 60 combats, el marge 15 semblava el millor (notes/2026-12-16_valor_opcions.txt).
+# Marge i rival esperat per defecte, triats el 18-12 al banc de proves de 10 equips (540 combats
+# per valor i rival, results/banc_valor_variants/resum.md), quan mirava un sol torn. Amb el model
+# d'acció com a rival esperat guanya el mateix contra l'agent heurístic, però baixa del 81,3% al
+# 73,9% contra el bot heurístic de poke-env.
 MARGIN = 4.0
+# Amb què decideix, per defecte (vegeu l'inici del fitxer): dos torns i les peces de l'estimador que
+# fa servir l'informe. DECIDE_WITH són opcions de l'agent heurístic, que per defecte no les té.
+DEPTH = 2
+DECIDE_WITH = {"abilities_20_12": True, "effects_23_12": True, "profile": True}
 
 
 class ValueAgent(HeuristicAgent):
@@ -62,12 +65,12 @@ class ValueAgent(HeuristicAgent):
     # (agent/rival.py). Fins al 18-12-2026 per defecte era True (un atac STAB suposat), i per
     # això el torneig del 17-12 no feia servir la taula per als moviments del rival.
     def __init__(self, *args, opponent: str = "nash", hypothetical_stab: bool | str = "usage",
-                 switch_penalty: float = 0.0, margin: float | None = None, depth: int = 1,
+                 switch_penalty: float = 0.0, margin: float | None = None, depth: int = DEPTH,
                  sim_self_drops: bool = True, sim_pivots: bool = True, mega_now: bool = False,
-                 forced_lookahead: bool = False, forced_rules: bool = False, sim_fidel: bool = False,
+                 forced_lookahead: bool = True, forced_rules: bool = False, sim_fidel: bool = False,
                  sim_rolls: bool = False, sim_items: bool = True, sim_screens_once: bool = True,
-                 **kwargs):
-        super().__init__(*args, **kwargs)
+                 sim_effects: bool = True, **kwargs):
+        super().__init__(*args, **{**DECIDE_WITH, **kwargs})
         # Per mesurar les correccions del simulador per separat (afecta tot el procés).
         from aprenentatge import simulador
         simulador.SIM_OPTIONS["self_drops"] = sim_self_drops not in (False, "0", "False")
@@ -77,6 +80,8 @@ class ValueAgent(HeuristicAgent):
         simulador.SIM_OPTIONS["rolls"] = sim_rolls not in (False, "0", "False")
         simulador.SIM_OPTIONS["objectes"] = sim_items not in (False, "0", "False")
         simulador.SIM_OPTIONS["pantalles_un_cop"] = sim_screens_once not in (False, "0", "False")
+        simulador.SIM_OPTIONS["efectes"] = sim_effects not in (False, "0", "False")
+        simulador.SIM_OPTIONS["perfil"] = self.profile       # al simulador, només amb sim_effects
         self.mega_now = mega_now not in (False, "0", "False")
         self.forced_lookahead = forced_lookahead not in (False, "0", "False")
         self.forced_rules = forced_rules not in (False, "0", "False")
@@ -86,8 +91,8 @@ class ValueAgent(HeuristicAgent):
         # quan el model veu una opció que val almenys 'margin' punts de Win% més.
         self.margin = float(margin) if margin is not None else MARGIN
         # depth=2: les millors opcions (i la de les regles) es valoren mirant dos torns
-        # (simulador.option_values_deep); és unes 12 vegades més lent.
-        self.depth = depth
+        # (simulador.option_values_deep). Tarda més o menys un segon per decisió.
+        self.depth = int(depth)
         self.overrides = 0
         self._trackers: dict[str, Tracker] = {}
         self.fallbacks = 0
@@ -157,6 +162,12 @@ class ValueAgent(HeuristicAgent):
             return super()._choose(battle)
         return order
 
+    def _pick(self, battle, ev, rule: int | None) -> int:
+        """L'opció que es juga: la de les regles (rule), llevat que el model en vegi una que valgui
+        margin punts més. Sense la de les regles, la que val més."""
+        best = ev.best()
+        return best if rule is None or ev.values[best] - ev.values[rule] >= self.margin else rule
+
     def _choose_by_value(self, battle):
         from aprenentatge.simulador import Action, option_values, option_values_deep
 
@@ -203,13 +214,8 @@ class ValueAgent(HeuristicAgent):
             for i, a in enumerate(ev.actions):
                 if a.kind == "switch":
                     ev.values[i] -= self.switch_penalty
-        rows = getattr(ev, "deep_rows", None) if deep else None
-        best = max(rows, key=lambda i: ev.values[i]) if rows else ev.best()
-        if use_rules:
-            if rule is not None and ev.values[best] - ev.values[rule] < self.margin:
-                best = rule
-            elif rule is not None and best != rule:
-                self.overrides += 1
+        best = self._pick(battle, ev, rule)
+        self.overrides += rule is not None and best != rule
         self.decisions += 1
         expected = sorted(zip(ev.opponent_actions, ev.opponent_mix), key=lambda x: -x[1])[:3]
         self._record(battle, {

@@ -1,7 +1,7 @@
 """Explica com ha anat una partida torn a torn: probabilitat de guanyar, moments clau i sort.
 
-    python -m aprenentatge.analitzar_partida gen9championsbssregmd-2723734843
-    python -m aprenentatge.analitzar_partida https://replay.pokemonshowdown.com/gen9championsbssregmd-2723734843
+    python -m aprenentatge.analitzar_partida gen9championsbssregmd-2723448562
+    python -m aprenentatge.analitzar_partida https://replay.pokemonshowdown.com/gen9championsbssregmd-2723448562
     python -m aprenentatge.analitzar_partida partida.json        (o un .log amb el text del log)
     python -m aprenentatge.analitzar_partida <id> --json         (sortida en JSON)
 
@@ -12,11 +12,11 @@ Dues parts:
   - Moments clau: el canvi de probabilitat d'un torn inclou la decisió del jugador, la del
     rival i l'atzar (results/precisio/resultats.md). Diu ON s'ha guanyat o perdut la partida,
     no QUI s'ha equivocat.
-  - Decisions: cada acció comparada amb les alternatives de la mateixa situació
-    (aprenentatge/simulador.py, aprenentatge/qualitat.py). Aquí la sort no hi entra, i sí
-    que es pot parlar de les millors decisions i de les més costoses. El dany es corregeix amb
-    el que s'ha vist dels cops anteriors de la partida (agent/inferencia.py);
-    --sense-aprendre fa servir només el supòsit de punts.
+  - Decisions: cada acció, i qui entra després d'un KO, comparats amb les alternatives de la mateixa
+    situació (aprenentatge/simulador.py, aprenentatge/qualitat.py), mirant dos torns. Aquí la sort no
+    hi entra, i sí que es pot parlar de les millors decisions i de les més costoses. El dany es
+    corregeix amb el que s'ha vist dels cops anteriors de la partida (agent/inferencia.py);
+    --sense-aprendre es queda amb el que cada espècie sol portar.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -31,13 +32,16 @@ from pathlib import Path
 
 import pandas as pd
 
+from agent import rival
 from aprenentatge.parser import parse_log
 from aprenentatge.precisio import analyse_game, game_accuracy, load_model, win_p1
-from aprenentatge.qualitat import evaluate_game
+from aprenentatge.qualitat import evaluate_game, evaluate_split
 
 ROOT = Path(__file__).resolve().parent.parent
 REPLAYS = ROOT / "aprenentatge" / "dades" / "replays"
 REPLAY_URL = "https://replay.pokemonshowdown.com/{}.json"
+PROCESSOS = min(6, max(1, (os.cpu_count() or 2) // 3))       # per a una sola partida
+PARALLEL_TURNS = 4            # amb menys torns, engegar els processos triga més que fer la feina
 
 
 def find_replay(arg: str) -> dict:
@@ -63,9 +67,11 @@ def find_replay(arg: str) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
-def analyse(rec: dict, model=None, learn: bool = True, detail=None, teams: dict | None = None) -> dict:
-    """detail i teams: els mateixos que a qualitat.evaluate_game (camps de més per a cada
-    decisió; equips complets coneguts)."""
+def analyse(rec: dict, model=None, learn: bool = True, detail=None, facts=None, teams: dict | None = None,
+            choices: dict | None = None, me: str = "", processos: int = 1) -> dict:
+    """detail, facts, teams, choices i me: els mateixos que a qualitat.evaluate_game (camps de més per a cada
+    decisió; equips complets i tries dels jugadors, si se saben; el jugador de l'informe). Amb me, 'valors'
+    té el que se sap de cada torn seu, jutjat o no. processos: entre quants es reparteixen les decisions."""
     b = parse_log(rec["log"])
     if not b.rows:
         raise SystemExit("La partida no té cap torn (es va acabar a la vista prèvia)")
@@ -78,8 +84,13 @@ def analyse(rec: dict, model=None, learn: bool = True, detail=None, teams: dict 
     model = model or load_model()
     win = win_p1(rows, model)
     res = analyse_game(rows, win, b.winner, b.ending)
-    res["decisions"] = evaluate_game(rec.get("id", ""), rec["log"], model, learn=learn, detail=detail,
-                                     teams=teams)
+    kw = dict(learn=learn, detail=detail, facts=facts, teams=teams, choices=choices, me=me)
+    if processos > 1 and len(b.rows) >= PARALLEL_TURNS:
+        out = evaluate_split(rec.get("id", ""), rec["log"], min(processos, len(b.rows)), **kw)
+    else:
+        out = evaluate_game(rec.get("id", ""), rec["log"], model, **kw)
+    res["decisions"] = [d for d in out if d.get("jutjada", True)]
+    res["valors"] = {d["torn"]: d for d in out if d["costat"] == me and not d["entrada"]}
     for side in ("p1", "p2"):
         d = [x for x in res["decisions"] if x["costat"] == side]
         res["resum"][side]["decisions"] = {
@@ -135,8 +146,9 @@ def show(res: dict) -> None:
     worst = sorted((d for d in res["decisions"] if d["perdua"] >= 2), key=lambda d: -d["perdua"])[:5]
     if not worst:
         print("  Cap decisió perd més de 2 punts de Win% respecte de la millor opció.")
-    for d in sorted(worst, key=lambda d: d["torn"]):
-        print(f"  Torn {d['torn']}, {names[d['costat']]}: {d['triada']} ({d['valor_triada']:.0f}%); "
+    for d in sorted(worst, key=lambda d: (d["torn"], d["entrada"])):
+        after = " (després del KO)" if d["entrada"] else ""
+        print(f"  Torn {d['torn']}{after}, {names[d['costat']]}: {d['triada']} ({d['valor_triada']:.0f}%); "
               f"la millor era {d['millor']} ({d['valor_millor']:.0f}%), -{d['perdua']:.0f} punts")
 
     print("\nResum per jugador:")
@@ -162,7 +174,8 @@ def main():
     args = ap.parse_args()
     # Per stderr, perquè la sortida de --json quedi neta; si no, en uns 10 segons no es veu res.
     print(f"Analitzant la partida {args.partida}... (tarda uns segons)", file=sys.stderr, flush=True)
-    res = analyse(find_replay(args.partida), learn=not args.sense_aprendre)
+    rival.use("producte")                 # què sol portar cada espècie, amb totes les partides
+    res = analyse(find_replay(args.partida), learn=not args.sense_aprendre, processos=PROCESSOS)
     if args.json:
         print(json.dumps(res, indent=1, ensure_ascii=False))
     else:

@@ -4,26 +4,26 @@ Generat amb `python -m aprenentatge.validar_ordre`: 6000 partides de prova. Torn
 
 | Torns | Nombre | Encert |
 |---|---|---|
-| tots | 24431 | 87.7% |
-| el supòsit dona empat | 1105 | 50.0% |
-| velocitats suposades a menys d'un 10% | 4613 | 72.9% |
-| velocitats suposades a més d'un 10% | 18713 | 93.6% |
-| amb Trick Room | 325 | 94.2% |
+| tots | 24498 | 87.8% |
+| el supòsit dona empat | 1183 | 50.0% |
+| velocitats suposades a menys d'un 10% | 4643 | 72.7% |
+| velocitats suposades a més d'un 10% | 18672 | 93.9% |
+| amb Trick Room | 331 | 92.6% |
 
 Espècies que es mouen després quan el supòsit deia que anirien primer (vegades):
 
 - Charizard-Mega-Y: 196
-- Archaludon: 175
-- Mimikyu-Busted: 146
-- Corviknight: 120
-- Garchomp: 119
+- Archaludon: 174
+- Mimikyu-Busted: 140
+- Garchomp: 123
 - Metagross-Mega: 118
+- Corviknight: 113
 - Rotom-Wash: 101
-- Dragonite-Mega: 71
-- Salamence-Mega: 63
+- Dragonite-Mega: 70
+- Salamence-Mega: 62
 - Starmie-Mega: 58
 - Floette-Mega: 50
-- Staraptor-Mega: 42
-- Lucario-Mega-Z: 40
-- Umbreon: 40
-- Primarina: 38
+- Staraptor-Mega: 43
+- Lucario-Mega-Z: 43
+- Volcarona: 32
+- Baxcalibur: 31

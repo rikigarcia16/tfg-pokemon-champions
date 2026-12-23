@@ -11,7 +11,9 @@ primer. Un empat segons el supòsit compta mig encert.
     python -m aprenentatge.validar_ordre [--max 6000]
 
 Escriu results/ordre/resultats.json i resultats.md. Les partides són les mateixes de prova que
-fa servir aprenentatge/validar_dany.py (mateixa mostra aleatòria, sense les d'ajust).
+fa servir aprenentatge/validar_dany.py (mateixa mostra aleatòria, sense les d'ajust). L'informe no
+fa servir aquest supòsit sinó el que sol portar cada espècie: es mesura a
+aprenentatge/perfil_especie.py.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from aprenentatge.cops import HitTracker
-from aprenentatge.validar_dany import FORMATS, TUNING_GAMES, read_replays
+from aprenentatge.validar_dany import FORMATS, TUNING_GAMES, fixed_points, read_replays
 
 OUT = Path(__file__).resolve().parents[1] / "results" / "ordre"
 CLOSE = 0.10          # «parells ajustats»: les velocitats suposades es diferencien menys d'un 10%
@@ -61,6 +63,7 @@ def main():
     ap = argparse.ArgumentParser(description="Encert del supòsit de velocitat amb l'ordre real dels torns")
     ap.add_argument("--max", type=int, default=6000, help="partides de prova (mostra aleatòria)")
     args = ap.parse_args()
+    fixed_points()
     games = [r for fmt in FORMATS for r in read_replays(fmt)]
     random.Random(0).shuffle(games)
     games = games[TUNING_GAMES:TUNING_GAMES + args.max]

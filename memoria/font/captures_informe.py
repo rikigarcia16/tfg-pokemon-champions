@@ -8,12 +8,13 @@ sense finestra, pel protocol DevTools (escala 2, mode clar, pàgina de 896 px d'
 
 Ús (des de l'arrel del projecte):
     .venv\\Scripts\\python.exe memoria\\font\\captures_informe.py
-    .venv\\Scripts\\python.exe memoria\\font\\captures_informe.py --partida ID --jugador p1 --moment 2 --decisio 4
+    .venv\\Scripts\\python.exe memoria\\font\\captures_informe.py --partida ID --jugador p1 --moment 2 --decisio decisio-4
 
 L'informe es fa amb `python -m aprenentatge.informe` (mateixa partida, mateixes opcions), de
 manera que cal el model de probabilitat de guanyar i la repetició de la partida, local o
 baixada de replay.pokemonshowdown.com. --moment és el número del moment clau (el del cercle de
-la gràfica) i --decisio, el torn de la decisió marcada que es vol mostrar.
+la gràfica) i --decisio, la decisió marcada que es vol mostrar: decisio-N (la del torn N) o entrada-N
+(qui ha entrat després del KO del torn N).
 """
 
 from __future__ import annotations
@@ -45,14 +46,14 @@ section[aria-labelledby="t-equips"], section.metode, footer { display: none !imp
 """
 
 
-def hide_detail(moment: int, decision: int) -> str:
-    """Detall: només el moment clau número `moment` i la decisió del torn `decision`. Les seccions
+def hide_detail(moment: int, decision: str) -> str:
+    """Detall: només el moment clau número `moment` i la decisió `decision` (el seu id). Les seccions
     que els contenen perden la vora i el fons, perquè quedin dues targetes sobre blanc."""
     return f"""
 main > header, .titular, .rajoles, section[aria-labelledby="t-grafic"], #torns,
 section[aria-labelledby="t-equips"], section.metode, footer,
 section[aria-labelledby="t-moments"] > :not(.moments),
-section[aria-labelledby="t-decisions"] > :not(#decisio-{decision}),
+section[aria-labelledby="t-decisions"] > :not(#{decision}),
 .moments > article:not(:nth-child({moment})) {{ display: none !important; }}
 html, body, main {{ background: #fff !important; }}
 section.targeta {{ border: none !important; box-shadow: none !important; background: transparent !important;
@@ -152,7 +153,7 @@ async def close_edge(proc: subprocess.Popen, browser_ws: str | None) -> None:
         subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, check=False)
 
 
-async def capture(html: Path, moment: int, decision: int, edge: Path) -> None:
+async def capture(html: Path, moment: int, decision: str, edge: Path) -> None:
     uri = html.resolve().as_uri()
     port = free_port()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
@@ -173,7 +174,7 @@ async def capture(html: Path, moment: int, decision: int, edge: Path) -> None:
                            ["main > header", ".titular", ".rajoles", 'section[aria-labelledby="t-grafic"]'],
                            OUT / "fig_informe_resum.png")
                 await shot(cdp, uri + "?detall", hide_detail(moment, decision),
-                           [f".moments > article:nth-child({moment})", f"#decisio-{decision}"],
+                           [f".moments > article:nth-child({moment})", f"#{decision}"],
                            OUT / "fig_informe_detall.png", pad=6)
         finally:
             await close_edge(proc, browser_ws)
@@ -181,10 +182,10 @@ async def capture(html: Path, moment: int, decision: int, edge: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--partida", default="gen9championsbssregmd-2723734843")
+    ap.add_argument("--partida", default="gen9championsbssregmd-2723448562")
     ap.add_argument("--jugador", default="p1")
     ap.add_argument("--moment", type=int, default=2, help="número del moment clau del detall")
-    ap.add_argument("--decisio", type=int, default=4, help="torn de la decisió marcada del detall")
+    ap.add_argument("--decisio", default="entrada-6", help="decisió marcada del detall: decisio-N o entrada-N (N, el torn)")
     ap.add_argument("--edge", type=Path, default=next((p for p in EDGES if p.exists()), EDGES[0]))
     a = ap.parse_args()
     if not a.edge.exists():

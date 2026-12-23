@@ -1,0 +1,59 @@
+Charizard @ Charizardite Y
+Ability: Solar Power
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Weather Ball
+- Dragon Pulse
+- Solar Beam
+- Rock Tomb
+
+Hippowdon @ Leftovers
+Ability: Sand Stream
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Yawn
+- Protect
+- Earthquake
+- Slack Off
+
+Basculegion @ Spell Tag
+Ability: Mold Breaker
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Last Respects
+- Agility
+- Substitute
+- Aqua Jet
+
+Kangaskhan @ Kangaskhanite
+Ability: Early Bird
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Circle Throw
+- Ice Punch
+- Earthquake
+- Body Slam
+
+Hatterene @ Sitrus Berry
+Ability: Healer
+Level: 50
+EVs: 32 HP / 32 SpA / 2 Def
+Modest Nature
+- Draining Kiss
+- Trick Room
+- Healing Wish
+- Psychic Noise
+
+Hydreigon @ Focus Sash
+Ability: Levitate
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Draco Meteor
+- Dark Pulse
+- Flamethrower
+- Focus Blast

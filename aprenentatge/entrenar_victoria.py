@@ -136,16 +136,18 @@ def monotone(cols) -> tuple:
     return tuple(c.get(k, 0) for k in cols)
 
 
-def fit_xgb(x1, x2, y, v1, v2, vy, depth, verbose=False):
+def fit_xgb(x1, x2, y, v1=None, v2=None, vy=None, depth=6, verbose=False, weight=None, **kw):
+    """v1, v2, vy: les files amb què es decideix quants arbres (sense, els que digui n_estimators).
+    weight: pes de cada fila; kw: altres paràmetres de XGBoost (experiments_victoria.py)."""
     X, Y = augmented(x1, x2, y)
-    VX, VY = augmented(v1, v2, vy)
-    model = xgb.XGBClassifier(
+    stop = {} if v1 is None else {"early_stopping_rounds": 100}
+    model = xgb.XGBClassifier(**{**dict(
         monotone_constraints=monotone(list(X.columns)),
         n_estimators=3000, learning_rate=0.05, max_depth=depth, min_child_weight=10,
         subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0, tree_method="hist",
-        objective="binary:logistic", eval_metric="logloss", early_stopping_rounds=100,
-        random_state=SEED, n_jobs=-1)
-    model.fit(X, Y, eval_set=[(VX, VY)], verbose=verbose)
+        objective="binary:logistic", eval_metric="logloss", random_state=SEED, n_jobs=-1), **stop, **kw})
+    model.fit(X, Y, sample_weight=None if weight is None else np.concatenate([weight, weight]),
+              eval_set=None if v1 is None else [augmented(v1, v2, vy)], verbose=verbose)
     return model, (lambda d: model.predict_proba(d)[:, 1])
 
 

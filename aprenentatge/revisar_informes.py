@@ -81,7 +81,9 @@ _IDS: set[str] = set()
 
 def _init() -> None:
     global _MODEL, _IDS
+    from agent import perfil
     from aprenentatge.precisio import load_model
+    perfil.use("entrenament")             # el perfil que no ha vist aquestes partides (són de prova)
     _MODEL = load_model()
     _MODEL[0].set_param({"nthread": 1})   # un fil per procés, com en acabar un combat
     _IDS = _ids()

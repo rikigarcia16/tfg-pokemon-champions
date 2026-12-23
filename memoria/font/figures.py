@@ -7,7 +7,6 @@ Les dades surten dels fitxers del projecte (results/, aprenentatge/dades/index/)
 from __future__ import annotations
 
 import json
-import math
 import re
 from pathlib import Path
 
@@ -268,7 +267,7 @@ def _band_lines(ax, rows, title, ylabel, scale=1.0):
 
 def precisio():
     lich = json.loads((ROOT / "results" / "precisio" / "resultats.json").read_text(encoding="utf-8"))
-    real = json.loads((ROOT / "results" / "qualitat" / "resultats.json").read_text(encoding="utf-8"))
+    real = json.loads((ROOT / "results" / "qualitat_apren" / "resultats.json").read_text(encoding="utf-8"))
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.5))
     _band_lines(axes[0], lich["per_franja_i_resultat"], "Precisió a l'estil de Lichess", "Precisió (0–100)")
     _band_lines(axes[1], real["per_franja_i_resultat"]["encerts"], "Comparant amb les alternatives",

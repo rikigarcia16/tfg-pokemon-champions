@@ -1,10 +1,10 @@
-"""Simulador aproximat d'un torn i valor esperat de cada opció.
+"""Valor esperat de cada opció d'un torn, mirant-ne un o dos endavant.
 
 Estat: les mateixes classes del lector de repeticions (parser.Battle, Side, Mon). Així un
 estat simulat es converteix amb Battle.snapshot() en una fila idèntica a les d'entrenament
 i el model de probabilitat de guanyar el pot puntuar directament.
 
-Un torn (resolve):
+Un torn (resolve; la versió que fa servir l'agent, perquè l'informe fa servir la de torn.py):
   1. canvis (abans que cap moviment; peatges d'entrada: Stealth Rock, Spikes...)
   2. megaevolució si l'acció la demana
   3. moviments per prioritat i velocitat (Tailwind, paràlisi, Trick Room; empat 50/50)
@@ -28,33 +28,38 @@ Des del 20-12-2026 (SIM_OPTIONS["fidel"] i ["rolls"]; notes/2026-12-20_millores_
   - variació aleatòria del dany (16 valors del 85% al 100% del màxim) i cops crítics (1/24,
     ×1,5): si un cop pot debilitar o no, dues branques (la del KO i la que no)
   - la forma mega fa servir la seva habilitat (Mawile-Mega: Huge Power, no Intimidate)
-No modela: atacs de dos torns, objectes Choice del rival, efectes secundaris amb probabilitat
-(cremar, retrocedir llevat de Fake Out...).
+Des del 23-12-2026 (SIM_OPTIONS["efectes"]; notes/2026-12-23_informe_jugades.txt), el torn el fa
+aprenentatge/torn.py, amb tots els efectes del motor de Showdown: Encore, Yawn, Wish, temps i camps,
+efectes secundaris, atacs de dos torns, canvis forçats... I legal_actions només dona les opcions que
+el joc deixa triar (Choice, Encore, Taunt, atrapament...). La versió d'aquest fitxer és la que fa
+servir l'agent per defecte, perquè és la que s'ha mesurat al banc de proves.
 
 Valor de les opcions (option_values): els dos jugadors trien alhora, així que es construeix
 la matriu W[a][b] = Win% del jugador si ell fa a i el rival fa b, i es resol com un joc de
 suma zero (equilibri de Nash amb programació lineal). El valor de cada opció és la seva
 Win% esperada contra l'estratègia d'equilibri del rival barrejada amb un 25% d'uniforme
 (per no confiar del tot que el rival juga perfecte). El jugador no sap què porta el rival
-sense revelar: les opcions del rival només inclouen el que s'ha vist.
+sense revelar: les opcions del rival són el que s'ha vist i els moviments habituals de l'espècie.
+
+Dos torns (deepen): el valor de cada estat és la mitjana del que en diu el model i del que val el
+torn següent, a les opcions que competeixen amb la millor. Qui entra després d'un KO (entry_values):
+el que val el torn següent amb cada Pokémon al camp. Quan algú ha de triar enmig del torn (relleus,
+U-turn), settle agafa la tria que li val més, sabent només el que sabria en aquell moment.
 """
 
 from __future__ import annotations
 
-import copy
 from dataclasses import dataclass, field
 
 import numpy as np
-import pandas as pd
-import xgboost as xgb
 from poke_env.battle import Status, Weather
 from scipy.optimize import linprog
 
-from agent import dex, rival
+from agent import dex, perfil, rival
 from agent.estimator import (HYPOTHETICAL_STAB_BP, MOLD_BREAKERS, RANDOM_ROLL_MEAN, SP_ASSUMED,
                              SPEED_NATURE_ASSUMED, View, _damage, best_damage, damage_fraction,
                              resist_berry)
-from aprenentatge.caracteristiques import views
+from aprenentatge.caracteristiques import matrices
 from aprenentatge.parser import STATS, Battle, Mon, to_id
 
 PROTECT = {"protect", "detect", "spikyshield", "kingsshield", "banefulbunker", "silktrap", "burningbulwark"}
@@ -79,6 +84,14 @@ SIM_OPTIONS["objectes"] = True
 # vegada. Fins al 20-12 es dividia aquí i a l'estimador (la vista porta les pantalles des del
 # 18-12), és a dir, per quatre; "classic" ho manté com era.
 SIM_OPTIONS["pantalles_un_cop"] = True
+# "efectes" (23-12-2026): el torn complet d'aprenentatge/torn.py i només les opcions legals.
+SIM_OPTIONS["efectes"] = True
+# "perfil" (23-12-2026, només amb "efectes"): el que sol portar cada espècie (agent/perfil.py) en
+# comptes d'uns punts fixos, amb els dos ordres possibles si no se sap qui és més ràpid.
+SIM_OPTIONS["perfil"] = True
+# Qui entra després d'un KO o d'un U-turn: el que més convé a qui tria, segons el model (settle). Si
+# no, el de més vida o el de millor enfrontament. Només amb "efectes".
+SIM_OPTIONS["tries"] = True
 OPPONENT_UNIFORM_MIX = 0.25
 NOT_FOE_TARGETS = ("self", "allySide", "foeSide", "all", "allyTeam", "adjacentAllyOrSelf")
 FIRST_TURN_MOVES = {"fakeout", "firstimpression", "matblock"}
@@ -119,6 +132,13 @@ class Action:
 
 
 # ------------------------------------------------------------------ estat
+def _copy(x):
+    """copy.copy per a les classes del lector (sense res especial), unes tres vegades més ràpid."""
+    c = object.__new__(type(x))
+    c.__dict__.update(x.__dict__)
+    return c
+
+
 def clone(b: Battle) -> Battle:
     """Còpia lleugera (sense les files del lector) per simular sense tocar l'original."""
     nb = Battle.__new__(Battle)
@@ -126,29 +146,31 @@ def clone(b: Battle) -> Battle:
 
     def cp(m):
         if id(m) not in memo:
-            c = copy.copy(m)
+            c = _copy(m)
             c.moves = list(m.moves)
             memo[id(m)] = c
         return memo[id(m)]
 
     nb.sides = {}
     for key, s in b.sides.items():
-        ns = copy.copy(s)
+        ns = _copy(s)
         ns.mons = [cp(m) for m in s.mons]
         ns.reserve = [cp(m) for m in getattr(s, "reserve", [])]
         ns.active = cp(s.active) if s.active is not None else None
         ns.boosts = dict(s.boosts)
         ns.volatiles = set(s.volatiles)
         ns.conditions = dict(s.conditions)
+        ns.durades = dict(s.durades)
         ns.moves_this_entry = list(getattr(s, "moves_this_entry", []))
         ns.by_ident = {}
         ns.stats = getattr(s, "stats", {})
         nb.sides[key] = ns
     nb.weather, nb.terrain, nb.pseudo = b.weather, b.terrain, set(b.pseudo)
-    nb.turn = b.turn
+    nb.turn, nb.durades = b.turn, dict(b.durades)
     nb.rows, nb.warnings = [], []
     nb.protected = set(getattr(b, "protected", set()))
     nb.calibrador = getattr(b, "calibrador", None)     # el que s'ha après del rival (agent/inferencia.py)
+    nb.tries = getattr(b, "tries", None)               # qui ha fet entrar cadascú (aprenentatge/torn.py)
     return nb
 
 
@@ -161,41 +183,80 @@ def _types(species: str) -> list[str]:
     return e["types"] if e else []
 
 
-def view(b: Battle, key: str, mon: Mon) -> View:
-    side = b.sides[key]
-    entry = _entry(mon.species) or {"types": ["Normal"], "baseStats": dict.fromkeys(
+def _efectes() -> bool:
+    """El torn complet del 23-12-2026 (aprenentatge/torn.py); mai amb l'estimador del 18-12."""
+    return SIM_OPTIONS["efectes"] and not SIM_OPTIONS["classic"]
+
+
+def _perfil() -> bool:
+    return SIM_OPTIONS["perfil"] and _efectes()
+
+
+# El que no canvia mentre se simula (estadístiques, habilitats possibles, perfil de l'espècie i el que
+# s'ha après del rival) es calcula un sol cop: view() es crida desenes de vegades a cada torn simulat.
+_FIXED: dict = {}
+
+
+def _fixed_view(b: Battle, key: str, mon: Mon, name: str, exact: dict | None, cal) -> tuple[View, bool]:
+    """(vista sense el que depèn del moment, si té Slow Start)."""
+    entry = _entry(name) or {"types": ["Normal"], "baseStats": dict.fromkeys(
         ("hp", "atk", "def", "spa", "spd", "spe"), 80), "abilities": []}
-    exact = side.stats.get(mon.species) if getattr(side, "stats", None) else None
     if exact:
         stats = dict(exact)
     else:
         base = entry["baseStats"]
         stats = {s: dex.stat_value(base[s], SP_ASSUMED[s], s) for s in SP_ASSUMED}
         stats["spe"] = int(stats["spe"] * SPEED_NATURE_ASSUMED)
-    active = mon is side.active
+        if name != mon.species and _entry(mon.species):               # els PS no canvien amb la forma
+            stats["hp"] = dex.stat_value(_entry(mon.species)["baseStats"]["hp"], SP_ASSUMED["hp"], "hp")
     possible = [to_id(a) for a in entry.get("abilities", [])]
     ability = to_id(mon.ability) if mon.ability else None
     if ability and possible and ability not in possible and not SIM_OPTIONS["classic"]:
         # l'habilitat revelada era la d'abans de megaevolucionar (Mawile: Intimidate → Huge Power)
         ability = possible[0] if len(possible) == 1 else None
-    has_slow_start = to_id(mon.ability) == "slowstart" if mon.ability else possible == ["slowstart"]
     v = View(
-        species=mon.species, types=entry["types"], stats=stats, hp_frac=mon.hp,
-        boosts=dict(side.boosts) if active else {}, status=STATUS_ENUM.get(mon.status),
-        item=None if mon.item_lost or not mon.item else to_id(mon.item),
-        item_lost=bool(mon.item_lost),
-        fainted_allies=sum(m.fainted for m in side.mons),
-        ability=ability,
-        possible_abilities=possible,
-        moves=list(mon.moves), is_opponent=not exact,
-        slow_start=has_slow_start and (not active or "slowstart" in side.volatiles),
-        ability_weights=None if exact else rival.ability_weights(mon.species),
-        screens=frozenset(c for c in side.conditions if c in ("reflect", "lightscreen", "auroraveil")),
-        classic=SIM_OPTIONS["classic"])
-    cal = getattr(b, "calibrador", None)
-    if cal is not None and not exact:
+        species=mon.species, types=entry["types"], stats=stats, hp_frac=1.0,
+        item=None if mon.item_lost or not mon.item else to_id(mon.item), item_lost=bool(mon.item_lost),
+        ability=ability, possible_abilities=possible, is_opponent=not exact,
+        ability_weights=None if exact else rival.ability_weights(mon.species), classic=SIM_OPTIONS["classic"])
+    if not exact and _perfil():
+        perfil.apply_profile(v, name, item_seen=bool(mon.item) or bool(mon.item_lost))
+    if cal is not None:
         from agent.inferencia import apply, mon_key
         apply(v, cal, mon_key(key, mon.species), _weather(b))
+    return v, to_id(mon.ability) == "slowstart" if mon.ability else possible == ["slowstart"]
+
+
+def view(b: Battle, key: str, mon: Mon) -> View:
+    side = b.sides[key]
+    efectes = _efectes()
+    name = (mon.forma or mon.species) if efectes else mon.species     # Aegislash-Blade, Ditto transformat
+    exact = side.stats.get(name) if getattr(side, "stats", None) else None
+    cal = None if exact else getattr(b, "calibrador", None)
+    what = (key, name, mon.species, mon.ability, mon.item, mon.item_lost, id(exact) if exact else 0,
+            (id(cal), cal.version, b.weather) if cal is not None else 0, SIM_OPTIONS["classic"], efectes,
+            perfil.version if _perfil() else None, rival.version)
+    hit = _FIXED.get(what)
+    if hit is None:
+        if len(_FIXED) > 5000:
+            _FIXED.clear()
+        # exact i cal s'hi guarden perquè el seu id no es pugui repetir mentre hi siguin
+        hit = _FIXED[what] = (*_fixed_view(b, key, mon, name, exact, cal), exact, cal)
+    v, has_slow_start = _copy(hit[0]), hit[1]
+    active = mon is side.active
+    v.hp_frac, v.status, v.moves = mon.hp, STATUS_ENUM.get(mon.status), list(mon.moves)
+    v.boosts = dict(side.boosts) if active else {}
+    v.fainted_allies = sum(m.fainted for m in side.mons)
+    v.slow_start = has_slow_start and (not active or "slowstart" in side.volatiles)
+    v.screens = frozenset(c for c in side.conditions if c in ("reflect", "lightscreen", "auroraveil"))
+    if efectes:
+        v.terrain, v.hits_taken = b.terrain, mon.cops_rebuts
+        if active:
+            v.volatiles = frozenset(side.volatiles)
+            if side.tipus:
+                v.types = [t for t in side.tipus if t != "???"]
+            if "roost" in side.volatiles:
+                v.types = [t for t in v.types if t != "Flying"] or ["Normal"]
     return v
 
 
@@ -231,8 +292,51 @@ def mega_form(mon: Mon, item: str | None = None, guess: bool = False) -> str | N
     return None
 
 
+def _move_filter(b: Battle, key: str):
+    """Què deixa triar el joc: (funció que diu si un moviment es pot triar, si es pot canviar), o
+    (None, False) si aquest torn no hi ha cap decisió (recuperar-se d'Hyper Beam)."""
+    side, opp = b.sides[key], b.sides[_other(key)]
+    act, vol = side.active, side.volatiles
+    if "mustrecharge" in vol:
+        return None, False
+    locked = side.carrega or side.fixat                       # Solar Beam a mig fer, Outrage
+    if locked:
+        return (lambda m: m == locked), False
+    item = "" if act.item_lost else to_id(act.item or "")
+    used = side.moves_this_entry
+    only = ""
+    if "encore" in vol and side.encore_move:
+        only = side.encore_move
+    elif item.startswith("choice") and used and used[-1] in act.moves:
+        only = used[-1]
+
+    def ok(m: str) -> bool:
+        mv = dex.move(m)
+        flags = mv["flags"] or []
+        if only and m != only:
+            return False
+        if mv["category"] == "Status" and ("taunt" in vol or item == "assaultvest"):
+            return False
+        return not (("disable" in vol and m == side.disable_move) or ("healblock" in vol and "heal" in flags)
+                    or ("throatchop" in vol and "sound" in flags)
+                    or (m in FIRST_TURN_MOVES and used) or ("cantusetwice" in flags and used and used[-1] == m))
+
+    foe = opp.active
+    types = side.tipus or _types(act.species)
+    trapped = "partiallytrapped" in vol or "noretreat" in vol or "ingrain" in vol or "trapped" in vol
+    if not trapped and foe is not None and not foe.fainted:
+        ability = to_id(foe.ability) if foe.ability else ""
+        if not ability:
+            possible = [to_id(a) for a in (_entry(foe.species) or {}).get("abilities", [])]
+            ability = possible[0] if len(possible) == 1 else ""
+        trapped = (ability == "shadowtag" and to_id(act.ability or "") != "shadowtag") or (
+            ability == "arenatrap" and "Flying" not in types) or (ability == "magnetpull" and "Steel" in types)
+    return ok, not trapped or "Ghost" in types or item == "shedshell"
+
+
 def legal_actions(b: Battle, key: str, hypothetical_stab: bool | str = False) -> list[Action]:
     """Opcions d'un jugador: moviments coneguts de l'actiu (+ mega si pot) i canvis.
+    Amb "efectes", només les que el joc deixa triar (_move_filter).
 
     Per al rival (hypothetical_stab no és False), moviments que encara no se li han vist:
       "usage"  els més probables segons la taula d'ús fins a tenir-ne 4 (si l'espècie no hi
@@ -242,6 +346,11 @@ def legal_actions(b: Battle, key: str, hypothetical_stab: bool | str = False) ->
     side = b.sides[key]
     act = side.active
     out = []
+    ok, can_switch = (lambda m: True), True
+    if _efectes() and act is not None and not act.fainted:
+        ok, can_switch = _move_filter(b, key)
+        if ok is None:
+            return [Action("pass", "")]
     if act is not None and not act.fainted:
         moves = [m for m in act.moves if dex.move(m)]
         guess = hypothetical_stab == "usage"
@@ -252,16 +361,20 @@ def legal_actions(b: Battle, key: str, hypothetical_stab: bool | str = False) ->
             else:
                 hypothetical_stab = True
         can_mega = not side.mega_used and mega_form(act, act.item, guess=guess) is not None
+        known, moves = moves, [m for m in moves if ok(m)]
+        # No pot triar res: Struggle. Amb menys de quatre moviments vistos, en té d'altres que no se saben.
+        if len(known) >= 4 and not moves and _efectes():
+            out.append(Action("move", "struggle"))
         for m in moves:
             out.append(Action("move", m))
             if can_mega:
                 out.append(Action("move", m, mega=True))
         if hypothetical_stab and hypothetical_stab != "usage":
-            known_damage = any(dex.move(m)["category"] != "Status" for m in moves)
-            if (not known_damage) if hypothetical_stab == "strict" else (len(moves) < 4 or not known_damage):
+            known_damage = any(dex.move(m)["category"] != "Status" for m in known)
+            if (not known_damage) if hypothetical_stab == "strict" else (len(known) < 4 or not known_damage):
                 for t in _types(act.species):
                     out.append(Action("stab", t))
-    for m in list(side.mons) + list(getattr(side, "reserve", [])):
+    for m in list(side.mons) + list(getattr(side, "reserve", [])) if can_switch else []:
         if m is not act and not m.fainted:
             out.append(Action("switch", to_id(m.species), target=m))
     return out
@@ -663,10 +776,15 @@ def _priority(b: Battle, key: str, act: Action) -> int:
     return (mv or {"priority": 0})["priority"]
 
 
-def resolve(b: Battle, a1: Action, a2: Action, residual: bool = True) -> list[tuple[float, Battle]]:
+def resolve(b: Battle, a1: Action, a2: Action, residual: bool = True,
+            tries: bool = False) -> list[tuple[float, Battle]]:
     """Totes les branques (probabilitat, estat a l'inici del torn següent) d'un parell d'accions.
 
-    residual=False per als canvis forçats (després d'un KO): no hi ha final de torn."""
+    residual=False per als canvis forçats (després d'un KO): no hi ha final de torn.
+    tries=True (només amb "efectes"): a part, cada Pokémon que pot entrar; cal settle()."""
+    if _efectes():
+        from aprenentatge.torn import resolve as resolve_full     # import tardà: torn importa aquest mòdul
+        return resolve_full(b, a1, a2, residual, tries)
     start = clone(b)
     acts = {"p1": a1, "p2": a2}
     switched = []
@@ -719,10 +837,9 @@ def resolve(b: Battle, a1: Action, a2: Action, residual: bool = True) -> list[tu
 # ------------------------------------------------------------------ valors
 def predict_win_p1(states: list[Battle], model) -> np.ndarray:
     booster, columns = model
-    rows = pd.DataFrame([s.snapshot() for s in states])
-    x1, x2 = views(rows)
-    p1 = booster.predict(xgb.DMatrix(x1[columns]))
-    p2 = booster.predict(xgb.DMatrix(x2[columns]))
+    x1, x2 = matrices([s.snapshot() for s in states], columns)
+    p = booster.inplace_predict(np.concatenate([x1, x2]), validate_features=False)
+    p1, p2 = p[:len(states)], p[len(states):]
     win = 100 * (p1 + 1 - p2) / 2
     for i, s in enumerate(states):     # si algú s'ha quedat sense Pokémon, ja s'ha acabat
         a1, a2 = s.sides["p1"].alive(), s.sides["p2"].alive()
@@ -744,6 +861,73 @@ def solve_zero_sum(W: np.ndarray) -> tuple[np.ndarray, float]:
     return res.x[:n], float(res.x[-1])
 
 
+def _settle_cell(states: list[tuple], key: str) -> tuple[float, list, dict]:
+    """(Win% d'una casella amb les tries fetes, estats que hi queden, {(qui, opció): [Win%, estats]} de
+    les que es fan a cegues). states: (número de l'estat, probabilitat × Win%, camí de tries que queden)."""
+    total, kept, nodes, blind = 0.0, [], {}, {}
+    for n, v, path in states:
+        if path:
+            nodes.setdefault(path[0], {}).setdefault(path[1], []).append((n, v, path[2:]))
+        else:
+            total += v
+            kept.append(n)
+    for (_, who, known), options in nodes.items():
+        done = {o: _settle_cell(rest, key)[:2] for o, rest in options.items()}
+        if known:
+            v, rest = (max if who == key else min)(done.values(), key=lambda x: x[0])
+            total += v
+            kept += rest
+        else:
+            for o, (v, rest) in done.items():
+                b = blind.setdefault((who, o), [0.0, []])
+                b[0] += v
+                b[1] += rest
+    return total, kept, blind
+
+
+def settle(cells: list[tuple], win: np.ndarray, key: str, shape: tuple, mix: np.ndarray | None = None,
+           kept: list | None = None) -> np.ndarray:
+    """Matriu de Win% de 'key' (files: les seves accions; columnes: les del rival) a partir del que
+    val cada estat: cells són (fila, columna, probabilitat, estat) i win, la Win% de cadascun.
+
+    Qui fa entrar un Pokémon sabent què ha fet l'altre (després d'un KO o d'un U-turn més lent)
+    agafa el que més li convé a cada cas; qui surt abans que l'altre es mogui fa una sola tria per a
+    tota la fila (o la columna, el rival), contra el que s'espera (mix; per defecte, qualsevol
+    resposta igual de probable).
+    kept: llista on es posen els números dels estats que queden un cop fetes les tries."""
+    W = np.zeros(shape)
+    kept = [] if kept is None else kept
+    choices: dict = {}
+    for n, ((i, j, p, st), w) in enumerate(zip(cells, win)):
+        if st.tries:
+            path = tuple(x for node, who, option, known in st.tries for x in ((node, who, known), option))
+            choices.setdefault((i, j), []).append((n, p * w, path))
+        else:
+            W[i, j] += p * w
+            kept.append(n)
+    lines: dict = {}
+    for (i, j), states in choices.items():
+        total, rest, blind = _settle_cell(states, key)
+        W[i, j] += total
+        kept += rest
+        for (who, option), (v, rest) in blind.items():
+            mine = who == key
+            line = lines.setdefault((mine, i if mine else j), {})
+            values, those = line.setdefault(option, (np.zeros(shape[1] if mine else shape[0]), []))
+            values[j if mine else i] += v
+            those += rest
+    for (mine, n), options in lines.items():
+        values = np.stack([v for v, _ in options.values()])
+        if mine:
+            best = int(np.argmax(values @ mix if mix is not None else values.mean(axis=1)))
+            W[n] += values[best]
+        else:
+            best = int(np.argmin(values.mean(axis=1)))
+            W[:, n] += values[best]
+        kept += list(options.values())[best][1]
+    return W
+
+
 @dataclass
 class Evaluation:
     actions: list
@@ -753,9 +937,15 @@ class Evaluation:
     strategy: np.ndarray               # estratègia d'equilibri del jugador
     opponent_mix: np.ndarray           # el que s'espera del rival
     game_value: float
+    cells: list = field(default_factory=list, repr=False)     # (fila, columna, probabilitat, estat)
+    win: np.ndarray | None = field(default=None, repr=False)  # Win% del jugador a cada estat de cells
+    deep_rows: list | None = None      # opcions mirades a dos torns (deepen): només es comparen aquestes
+    seen: np.ndarray | None = field(default=None, repr=False)  # quins estats s'han mirat a dos torns
+    direct: np.ndarray | None = field(default=None, repr=False)  # deepen: win abans de mirar el segon torn
+    entry: bool = False                # qui entra després d'un KO (entry_values), i no l'acció d'un torn
 
     def best(self) -> int:
-        return int(np.argmax(self.values))
+        return max(self.deep_rows or range(len(self.actions)), key=lambda i: self.values[i])
 
     def ranking(self) -> list[tuple[str, float]]:
         order = np.argsort(-self.values)
@@ -780,6 +970,37 @@ def opponent_mix(W: np.ndarray, how: str) -> np.ndarray:
     return (1 - OPPONENT_UNIFORM_MIX) * base + OPPONENT_UNIFORM_MIX / m
 
 
+def _cells(b: Battle, key: str, mine: list, theirs: list, residual: bool = True) -> list[tuple]:
+    """(fila, columna, probabilitat, estat) de tot el que pot passar amb cada parell d'accions."""
+    out = []
+    for i, a in enumerate(mine):
+        for j, o in enumerate(theirs):
+            pair = (a, o) if key == "p1" else (o, a)
+            out += [(i, j, p, st) for p, st in resolve(b, *pair, residual=residual, tries=SIM_OPTIONS["tries"])]
+    return out
+
+
+def predict_win(states: list[Battle], key: str, model) -> np.ndarray:
+    """Win% de 'key' a cada estat."""
+    win = predict_win_p1(states, model)
+    return win if key == "p1" else 100 - win
+
+
+def _against_expected(b: Battle, key: str, mine: list, theirs: list, cells: list, win: np.ndarray,
+                      opponent: str) -> tuple[np.ndarray, np.ndarray]:
+    """(matriu de Win% del jugador, el que s'espera del rival)."""
+    shape = (len(mine), len(theirs))
+    W = settle(cells, win, key, shape)
+    if opponent == "model" and len(theirs) > 1:
+        from aprenentatge.model_accio import predict_choice    # import tardà: model_accio importa aquest mòdul
+        mix = predict_choice(b, _other(key), theirs, 100 - W.T)
+    else:
+        mix = opponent_mix(W, "nash" if opponent == "model" else opponent)
+    if any(st.tries and not st.tries[0][3] for *_, st in cells):     # tries a cegues: contra el que s'espera
+        W = settle(cells, win, key, shape, mix)
+    return W, mix
+
+
 def option_values(b: Battle, key: str, model, mine=None, theirs=None,
                   forced: bool = False, opponent: str = "nash",
                   hypothetical_stab: bool | str = "usage", lookahead: bool = False) -> Evaluation | None:
@@ -787,7 +1008,7 @@ def option_values(b: Battle, key: str, model, mine=None, theirs=None,
 
     forced=True: canvi forçat després d'un KO; el rival no actua i no hi ha final de torn.
     lookahead=True (només amb forced): cada estat es valora mirant el torn següent
-    (continuation_value), perquè sense cap torn simulat el model no veu si el Pokémon que
+    (continuation_values), perquè sense cap torn simulat el model no veu si el Pokémon que
     entra té bon enfrontament contra l'actiu del rival."""
     opp_key = _other(key)
     b = clone(b)
@@ -798,102 +1019,161 @@ def option_values(b: Battle, key: str, model, mine=None, theirs=None,
     theirs = theirs if theirs is not None else legal_actions(b, opp_key, hypothetical_stab=hypothetical_stab)
     if not mine or not theirs:
         return None
-    states, index = [], []
-    for i, a in enumerate(mine):
-        for j, o in enumerate(theirs):
-            pair = (a, o) if key == "p1" else (o, a)
-            for p, st in resolve(b, *pair, residual=not forced):
-                states.append(st)
-                index.append((i, j, p))
+    cells = _cells(b, key, mine, theirs, residual=not forced)
+    states = [c[3] for c in cells]
+    win = predict_win(states, key, model)
     if forced and lookahead:
-        win = _lookahead_p1(states, key, model, opponent, hypothetical_stab)
-    else:
-        win = predict_win_p1(states, model)
-    if key == "p2":
-        win = 100 - win
-    W = np.zeros((len(mine), len(theirs)))
-    for (i, j, p), w in zip(index, win):
-        W[i, j] += p * w
+        ahead = continuation_values(states, key, model, opponent, hypothetical_stab)
+        win = np.where(np.isnan(ahead), win, ahead)
+    W, mix = _against_expected(b, key, mine, theirs, cells, win, opponent)
     strategy, value = solve_zero_sum(W)
-    if opponent == "model" and len(theirs) > 1:
-        from aprenentatge.model_accio import predict_choice    # import tardà: model_accio importa aquest mòdul
-        mix = predict_choice(b, opp_key, theirs, 100 - W.T)
-    else:
-        mix = opponent_mix(W, "nash" if opponent == "model" else opponent)
-    return Evaluation(mine, theirs, W, W @ mix, strategy, mix, value)
+    return Evaluation(mine, theirs, W, W @ mix, strategy, mix, value, cells, win)
 
 
 # ------------------------------------------------------------------ dos torns
-def continuation_value(st: Battle, key: str, model, opponent: str = "nash",
-                       hypothetical_stab: bool | str = "usage") -> float | None:
-    """Win% de 'key' a l'estat st (inici d'un torn) mirant un torn més: el valor de la seva
-    millor opció contra el que s'espera del rival. None si la partida s'ha acabat o algun dels
-    dos ha de fer un canvi forçat (llavors es fa servir el model directament)."""
-    me, opp = st.sides[key], st.sides[_other(key)]
-    if me.alive() == 0 or opp.alive() == 0:
-        return None
-    if me.active is None or me.active.fainted or opp.active is None or opp.active.fainted:
-        return None
-    ev = option_values(st, key, model, opponent=opponent, hypothetical_stab=hypothetical_stab)
-    return None if ev is None else float(ev.values.max())
+def _next_options(b: Battle, key: str, hypothetical_stab: bool | str = "usage") -> tuple[list, list]:
+    """(opcions de 'key', opcions del rival) al segon torn: qui pot megaevolucionar, ho fa."""
+    both = legal_actions(b, key), legal_actions(b, _other(key), hypothetical_stab=hypothetical_stab)
+    megas = [{a.what for a in actions if a.mega} for actions in both]
+    return tuple([a for a in actions if a.mega or a.kind == "switch" or a.what not in m]
+                 for actions, m in zip(both, megas))
 
 
-def _lookahead_p1(states: list[Battle], key: str, model, opponent: str,
-                  hypothetical_stab: bool | str) -> np.ndarray:
-    """Win% de p1 de cada estat mirant el torn següent des del punt de vista de 'key' (el
-    model directament si la partida s'ha acabat o cal un altre canvi forçat)."""
-    win = np.empty(len(states))
-    leaf = []
-    for i, st in enumerate(states):
-        v = continuation_value(st, key, model, opponent, hypothetical_stab)
-        if v is None:
-            leaf.append(i)
-        else:
-            win[i] = v if key == "p1" else 100 - v
-    if leaf:
-        win[leaf] = predict_win_p1([states[i] for i in leaf], model)
-    return win
+def _over(st: Battle) -> bool:
+    return any(s.alive() == 0 for s in st.sides.values())
 
 
-def option_values_deep(b: Battle, key: str, model, mine=None, theirs=None, opponent: str = "nash",
-                       hypothetical_stab: bool | str = "usage", top_mine: int = 3,
-                       top_theirs: int = 3, extra_rows=()) -> Evaluation | None:
-    """Com option_values, però les caselles més rellevants de la matriu (les top_mine millors
-    opcions pròpies × les top_theirs respostes més probables del rival) es valoren mirant dos
-    torns: el valor de cada estat resultant és el del torn següent (continuation_value) en lloc
-    del model directament. La resta de caselles es queden amb el valor d'un torn.
-    extra_rows: opcions pròpies que també es valoren a dos torns (p. ex. la de les regles).
-    Evaluation.deep_rows diu quines files s'han valorat a dos torns: només aquestes són
-    comparables entre si."""
-    ev = option_values(b, key, model, mine=mine, theirs=theirs, opponent=opponent,
-                       hypothetical_stab=hypothetical_stab)
-    if ev is None or len(ev.actions) < 2:
-        return ev
+def continuation_values(states: list[Battle], key: str, model, opponent: str = "nash",
+                        hypothetical_stab: bool | str = "usage") -> np.ndarray:
+    """Win% de 'key' a cada estat (inici d'un torn) mirant un torn més: el valor de la seva millor
+    opció contra el que s'espera del rival. NaN si la partida s'ha acabat o si algú encara ha de fer
+    entrar un Pokémon (llavors es fa servir el model directament)."""
     opp_key = _other(key)
-    base = clone(b)
-    base.sides[opp_key].reserve = []
-    W = ev.matrix.copy()
-    rows = list(dict.fromkeys([*np.argsort(-ev.values)[:top_mine], *extra_rows]))
-    cols = np.argsort(-ev.opponent_mix)[:top_theirs]
-    for i in rows:
-        for j in cols:
-            a, o = ev.actions[i], ev.opponent_actions[j]
-            pair = (a, o) if key == "p1" else (o, a)
-            branches = resolve(base, *pair)
-            vals, leaf = [], []
-            for p, st in branches:
-                v = continuation_value(st, key, model, opponent, hypothetical_stab)
-                vals.append(v)
-                if v is None:
-                    leaf.append(st)
-            if leaf:
-                w = predict_win_p1(leaf, model)
-                w = w if key == "p1" else 100 - w
-                it = iter(w)
-                vals = [float(next(it)) if v is None else v for v in vals]
-            W[i, j] = sum(p * v for (p, _), v in zip(branches, vals))
-    out = Evaluation(ev.actions, ev.opponent_actions, W, W @ ev.opponent_mix, ev.strategy,
-                     ev.opponent_mix, ev.game_value)
-    out.deep_rows = [int(i) for i in rows]
+    out, jobs, cells = np.full(len(states), np.nan), [], []
+    for n, st in enumerate(states):
+        if _over(st) or any(s.active is None or s.active.fainted for s in st.sides.values()):
+            continue
+        b = clone(st)
+        b.sides[opp_key].reserve = []
+        mine, theirs = _next_options(b, key, hypothetical_stab)
+        if mine and theirs:
+            start = len(cells)
+            cells += _cells(b, key, mine, theirs)
+            jobs.append((n, b, mine, theirs, slice(start, len(cells))))
+    if jobs:
+        win = predict_win([c[3] for c in cells], key, model)       # tots de cop: és molt més ràpid
+        for n, b, mine, theirs, part in jobs:
+            W, mix = _against_expected(b, key, mine, theirs, cells[part], win[part], opponent)
+            out[n] = (W @ mix).max()
     return out
 
+
+DEEP_MARGIN = 20.0
+DEEP_COVER = 0.85
+DEEP_WEIGHT = 0.5
+
+
+def deepen(ev: Evaluation, key: str, model, extra_rows=(), opponent: str = "nash",
+           hypothetical_stab: bool | str = "usage", margin: float = DEEP_MARGIN,
+           cover: float = DEEP_COVER, second: float = DEEP_WEIGHT) -> Evaluation:
+    """La mateixa avaluació mirant dos torns. Un sol torn jutja malament les jugades que preparen el
+    següent (millores, curar-se, U-turn): el que en treus encara no s'ha vist. El valor de cada estat
+    passa a ser la mitjana del que en diu el model i del que val el torn següent (continuation_values),
+    amb pes 'second' per a aquest. Són dues estimacions de la mateixa cosa que no fallen alhora (la
+    segona depèn de tot el que se suposa d'un torn més): la mitjana encerta més el resultat de les
+    partides que qualsevol de les dues soles (19.057 decisions; notes/2026-12-23_informe_jugades.txt).
+
+    Es miren les opcions a menys de 'margin' punts de la millor i les d'extra_rows (deep_rows) i, de
+    cadascuna, els estats que més pesen fins a cobrir la part 'cover' del que pot passar. La resta
+    d'estats de la fila es corregeixen amb la diferència mitjana dels que s'han mirat. Amb aquests
+    valors, la pèrdua surt a 1 punt de la de mirar-ho tot (de mitjana quadràtica, 400 decisions) amb
+    una quarta part de la feina."""
+    rows = sorted({*np.flatnonzero(ev.values >= ev.values.max() - margin).tolist(), *extra_rows})
+    if len(rows) < 2:
+        return ev
+    row = np.array([c[0] for c in ev.cells])
+    weight = np.array([ev.opponent_mix[j] * p for _, j, p, _ in ev.cells])
+    look = []
+    for i in rows:
+        order = np.flatnonzero(row == i)
+        order = order[np.argsort(-weight[order], kind="stable")]
+        covered = np.cumsum(weight[order]) / weight[order].sum()
+        look += order[:1 + int(np.searchsorted(covered, cover - 1e-9))].tolist()
+    ahead = np.full(len(ev.cells), np.nan)
+    ahead[look] = continuation_values([ev.cells[n][3] for n in look], key, model, opponent, hypothetical_stab)
+    seen = ~np.isnan(ahead)
+    if not seen.any():
+        return ev
+    ahead = (1 - second) * ev.win + second * ahead
+    gain, win = np.where(seen, ahead - ev.win, 0.0), ev.win.copy()
+    rest = ~seen & np.array([not _over(c[3]) for c in ev.cells])
+    mean = np.average(gain[seen], weights=weight[seen])
+    for i in range(len(ev.actions)):
+        mine = row == i
+        known = mine & seen
+        win[mine & rest] += np.average(gain[known], weights=weight[known]) if known.any() else mean
+    win = np.where(seen, ahead, np.clip(win, 0, 100))
+    W = settle(ev.cells, win, key, ev.matrix.shape, ev.opponent_mix)
+    return Evaluation(ev.actions, ev.opponent_actions, W, W @ ev.opponent_mix, ev.strategy, ev.opponent_mix,
+                      ev.game_value, ev.cells, win, rows, seen, ev.win)
+
+
+def cell_value(ev: Evaluation, i: int, j: int, key: str, model, opponent: str = "nash",
+               hypothetical_stab: bool | str = "usage", second: float = DEEP_WEIGHT) -> float:
+    """Win% de l'opció i contra la jugada j del rival. Si ev ve de deepen, mira a dos torns els estats
+    d'aquesta casella que encara no s'havien mirat (els de poc pes només hi són corregits)."""
+    rest = [] if ev.seen is None else [n for n, c in enumerate(ev.cells) if c[:2] == (i, j) and not ev.seen[n]]
+    if not rest:
+        return float(ev.matrix[i, j])
+    ahead = continuation_values([ev.cells[n][3] for n in rest], key, model, opponent, hypothetical_stab)
+    win = ev.win.copy()
+    win[rest] = np.where(np.isnan(ahead), win[rest], (1 - second) * ev.direct[rest] + second * ahead)
+    return float(settle(ev.cells, win, key, ev.matrix.shape, ev.opponent_mix)[i, j])
+
+
+def final_states(ev: Evaluation, i: int, key: str, mix: np.ndarray | None = None) -> list[tuple[float, Battle]]:
+    """(probabilitat, estat) de com pot acabar el torn si 'key' fa l'opció i, contra el que s'espera del
+    rival i amb les tries de qui entra ja fetes: la mitjana de les seves Win% és ev.values[i]. mix: el pes
+    de cada jugada del rival, si no és el que se n'esperava (la que ha fet de veritat, qualitat.rival_mix)."""
+    kept: list = []
+    settle(ev.cells, ev.win, key, ev.matrix.shape, ev.opponent_mix, kept)
+    mix = ev.opponent_mix if mix is None else mix
+    return [(mix[j] * p, st) for r, j, p, st in (ev.cells[n] for n in sorted(kept)) if r == i and mix[j] > 0]
+
+
+def next_turn(st: Battle, key: str, model, opponent: str = "nash",
+              hypothetical_stab: bool | str = "usage") -> Evaluation | None:
+    """L'avaluació del torn que comença a l'estat st, amb les mateixes opcions que continuation_values.
+    None si la partida s'ha acabat o algú encara ha de fer entrar un Pokémon."""
+    if _over(st) or any(s.active is None or s.active.fainted for s in st.sides.values()):
+        return None
+    mine, theirs = _next_options(st, key, hypothetical_stab)
+    return option_values(st, key, model, mine=mine, theirs=theirs, opponent=opponent)
+
+
+def entry_values(b: Battle, key: str, model, opponent: str = "nash",
+                 hypothetical_stab: bool | str = "usage", deep: bool = True) -> Evaluation | None:
+    """Valor de cada Pokémon que 'key' pot fer entrar després d'un KO (b: l'estat de just abans): el que
+    val el torn següent amb ell al camp, si el juga amb la seva millor opció. Amb deep, aquest torn també
+    es valora mirant-ne dos (deepen). El model tot sol no hi serveix: fins que no es juga cap torn, no veu
+    si el que entra té bon enfrontament contra l'actiu del rival."""
+    ev = option_values(b, key, model, forced=True, opponent=opponent, hypothetical_stab=hypothetical_stab)
+    if ev is None:
+        return None
+    win = ev.win.copy()
+    for n, (*_, st) in enumerate(ev.cells):
+        nxt = next_turn(st, key, model, opponent, hypothetical_stab)
+        if nxt is not None:
+            nxt = deepen(nxt, key, model, opponent=opponent, hypothetical_stab=hypothetical_stab) if deep else nxt
+            win[n] = nxt.values[nxt.best()]
+    W = settle(ev.cells, win, key, ev.matrix.shape, ev.opponent_mix)
+    values = W @ ev.opponent_mix
+    return Evaluation(ev.actions, ev.opponent_actions, W, values, np.eye(len(values))[int(np.argmax(values))],
+                      ev.opponent_mix, float(values.max()), ev.cells, win, entry=True)
+
+
+def option_values_deep(b: Battle, key: str, model, mine=None, opponent: str = "nash",
+                       hypothetical_stab: bool | str = "usage", **kw) -> Evaluation | None:
+    """option_values mirant dos torns (deepen)."""
+    ev = option_values(b, key, model, mine=mine, opponent=opponent, hypothetical_stab=hypothetical_stab)
+    return ev if ev is None else deepen(ev, key, model, opponent=opponent, hypothetical_stab=hypothetical_stab, **kw)

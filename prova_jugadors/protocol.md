@@ -77,8 +77,8 @@ només es prenen notes.
   trencada). No afecta el joc.
 - L'informe tarda uns segons a estar a punt després de la partida. Si s'obre abans, la pàgina
   d'espera es recarrega sola.
-- L'informe només mira un torn endavant: una jugada que prepara els torns següents pot semblar
-  pitjor del que és. Si un participant ho comenta, és una dada valuosa: s'apunta.
+- L'informe mira com a molt dos torns endavant: una jugada que es veu més tard pot semblar pitjor del
+  que és. Si un participant ho comenta, és una dada valuosa: s'apunta.
 
 ## Criteris orientatius
 

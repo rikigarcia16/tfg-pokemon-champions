@@ -215,6 +215,27 @@ class StatusAndHp(unittest.TestCase):
         self.assertEqual(b.rows[2]["p2_actiu_estat"], "")
         self.assertEqual(b.warnings, [])
 
+    def test_revival_blessing(self):
+        """Un Pokémon debilitat que torna amb Revival Blessing deixa d'estar debilitat."""
+        b = parse_log(log("""
+|switch|p1a: Charizard|Charizard, L50, F|100/100
+|switch|p2a: Metagross|Metagross, L50|100/100
+|turn|1
+|move|p2a: Metagross|Rock Slide|p1a: Charizard
+|-damage|p1a: Charizard|0 fnt
+|faint|p1a: Charizard
+|upkeep
+|switch|p1a: Pawmot|Pawmot, L50, M|100/100
+|turn|2
+|move|p1a: Pawmot|Revival Blessing|p1a: Pawmot
+|-heal|p1: Charizard|50/100|[from] move: Revival Blessing
+|upkeep
+|turn|3
+"""))
+        self.assertEqual([r["p1_vius"] for r in b.rows], [3, 2, 3])
+        revived = next(m for m in b.sides["p1"].mons if m.species == "Charizard")
+        self.assertEqual((revived.fainted, revived.hp), (False, 0.5))
+
     def test_item_and_ability_owner_is_the_of_pokemon(self):
         b = parse_log(log("""
 |switch|p1a: Charizard|Charizard, L50, F|100/100
@@ -230,6 +251,51 @@ class StatusAndHp(unittest.TestCase):
         sets = {s["especie"]: s for s in revealed_sets(b)}
         self.assertEqual(sets["Metagross"]["objecte"], "Rocky Helmet")
         self.assertEqual(sets["Charizard"]["objecte"], "Life Orb")
+
+
+class Abilities(unittest.TestCase):
+    """De qui és l'habilitat que ensenya cada missatge."""
+
+    START = """
+|switch|p1a: Vaporeon|Vaporeon, L50|50/100
+|switch|p2a: Rotom|Rotom-Wash, L50|100/100
+|turn|1
+"""
+
+    def abilities(self, text):
+        b = parse_log(log(self.START + text))
+        return tuple(b.sides[k].active.ability for k in ("p1", "p2"))
+
+    def test_qui_es_cura_es_qui_te_l_habilitat(self):
+        self.assertEqual(self.abilities("""
+|move|p2a: Rotom|Hydro Pump|p1a: Vaporeon
+|-heal|p1a: Vaporeon|75/100|[from] ability: Water Absorb|[of] p2a: Rotom
+"""), ("Water Absorb", ""))
+
+    def test_el_dany_ensenya_la_de_l_altre(self):
+        self.assertEqual(self.abilities("""
+|move|p1a: Vaporeon|Quick Attack|p2a: Rotom
+|-damage|p1a: Vaporeon|38/100|[from] ability: Rough Skin|[of] p2a: Rotom
+"""), ("", "Rough Skin"))
+
+    def test_missatges_que_no_son_ability(self):
+        self.assertEqual(self.abilities("""
+|move|p1a: Vaporeon|Earthquake|p2a: Rotom
+|-immune|p2a: Rotom|[from] ability: Levitate
+|-activate|p1a: Vaporeon|ability: Supreme Overlord
+"""), ("Supreme Overlord", "Levitate"))
+
+    def test_trace_ensenya_les_dues(self):
+        self.assertEqual(self.abilities("""
+|-ability|p1a: Vaporeon|Levitate|[from] ability: Trace|[of] p2a: Rotom
+"""), ("Trace", "Levitate"))
+
+    def test_reflect_type_copia_els_tipus(self):
+        b = parse_log(log(self.START + """
+|move|p1a: Vaporeon|Reflect Type|p2a: Rotom
+|-start|p1a: Vaporeon|typechange|[from] move: Reflect Type|[of] p2a: Rotom
+"""))
+        self.assertEqual(b.sides["p1"].tipus, ("Electric", "Water"))
 
 
 class Illusion(unittest.TestCase):

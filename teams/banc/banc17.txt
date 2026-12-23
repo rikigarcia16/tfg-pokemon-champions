@@ -1,0 +1,59 @@
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Sucker Punch
+- Iron Head
+- Close Combat
+- U-turn
+
+Salamence @ Salamencite
+Ability: Intimidate
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Double-Edge
+- Dragon Dance
+- Earthquake
+- Roost
+
+Basculegion @ Sitrus Berry
+Ability: Mold Breaker
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Last Respects
+- Flip Turn
+- Wave Crash
+- Aqua Jet
+
+Pawmot @ Focus Sash
+Ability: Volt Absorb
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Revival Blessing
+- Mach Punch
+- Double Shock
+- Ice Punch
+
+Sylveon @ Leftovers
+Ability: Cute Charm
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Hyper Voice
+- Yawn
+- Wish
+- Protect
+
+Skeledirge @ Life Orb
+Ability: Blaze
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Torch Song
+- Will-O-Wisp
+- Slack Off
+- Shadow Ball

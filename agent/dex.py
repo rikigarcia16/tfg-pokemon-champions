@@ -13,6 +13,7 @@ DATA_FILE = Path(__file__).resolve().parent / "data" / "champions_dex.json"
 _EFFECTIVENESS = {0: 1.0, 1: 2.0, 2: 0.5, 3: 0.0}
 
 
+@lru_cache(maxsize=50000)
 def to_id(text: str) -> str:
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
@@ -38,11 +39,48 @@ def type_effectiveness(move_type: str, defender_types: list[str]) -> float:
     return mult
 
 
+def weight(name: str) -> float:
+    """Pes en kg (Low Kick, Heavy Slam...)."""
+    return float((species(name) or species(name.split("-")[0]) or {}).get("weightkg") or 50.0)
+
+
 def stat_value(base: int, stat_points: int, stat: str, nature_mult: float = 1.0) -> int:
     """Fórmula d'estadístiques de Champions a nivell 50 (data/mods/champions/scripts.ts)."""
     if stat == "hp":
         return base + stat_points + 75
     return int((base + stat_points + 20) * nature_mult)
+
+
+# Naturaleses que canvien alguna estadística: (la que puja un 10%, la que baixa un 10%).
+NATURES = {
+    "adamant": ("atk", "spa"), "bold": ("def", "atk"), "brave": ("atk", "spe"), "calm": ("spd", "atk"),
+    "careful": ("spd", "spa"), "gentle": ("spd", "def"), "hasty": ("spe", "def"), "impish": ("def", "spa"),
+    "jolly": ("spe", "spa"), "lax": ("def", "spd"), "lonely": ("atk", "def"), "mild": ("spa", "def"),
+    "modest": ("spa", "atk"), "naive": ("spe", "spd"), "naughty": ("atk", "spd"), "quiet": ("spa", "spe"),
+    "rash": ("spa", "spd"), "relaxed": ("def", "spe"), "sassy": ("spd", "spe"), "timid": ("spe", "atk")}
+
+
+def set_stats(form: str, points: dict, nature: str, base_form: str | None = None) -> dict[str, int] | None:
+    """Estadístiques exactes d'un conjunt (punts i naturalesa) quan té la forma 'form'. Els PS són
+    sempre els de la forma amb què comença (base_form)."""
+    e, first = species(form), species(base_form or form)
+    if e is None or first is None:
+        return None
+    up, down = NATURES.get(to_id(nature or ""), ("", ""))
+    out = {s: stat_value(b, int(points.get(s) or 0), s, 1.1 if s == up else 0.9 if s == down else 1.0)
+           for s, b in e["baseStats"].items()}
+    out["hp"] = stat_value(first["baseStats"]["hp"], int(points.get("hp") or 0), "hp")
+    return out
+
+
+@lru_cache(maxsize=None)
+def forms(name: str) -> list[str]:
+    """Totes les formes de la mateixa espècie (megues i canvis de forma durant el combat)."""
+    e = species(name)
+    if e is None:
+        return []
+    base = e.get("baseSpecies") or e["name"]
+    return [x["name"] for x in _data()["species"].values() if (x.get("baseSpecies") or x["name"]) == base]
 
 
 def mega_species(name: str, item: str | None) -> str | None:

@@ -1,10 +1,20 @@
-"""Banc de proves amb els equips del metajoc (teams/meta/, aprenentatge/equips_meta.py).
+"""Banc de proves amb els equips del metajoc (teams/banc/, aprenentatge/equips_meta.py).
 
-Ús:  python -m agent.banc [--agent heuristic|valor] [--combats 4] [--rivals Aleatori,...]
+Ús:  python -m agent.banc [--agent heuristic|valor] [--combats 2] [--rivals Aleatori,...]
 
-Per a cada rival, l'agent juga tots els parells ordenats d'equips diferents (10 equips → 90
+Per a cada rival, l'agent juga tots els parells ordenats d'equips diferents (40 equips → 1.560
 parells), amb el mateix nombre de combats per parell. Com que cada equip fa tant d'agent com de
 rival, la força dels equips es compensa: contra l'agent heurístic, la referència és el 50%.
+
+Molts equips i pocs combats per parell: els agents trien sempre igual, i els combats d'un mateix
+parell surten gairebé tots iguals. Fins al 23-12-2026 eren 10 equips (teams/meta/) i 30 combats per
+parell, i el resultat depenia més de quins equips eren que de l'agent. L'interval de confiança
+torna a sortejar els equips (resum_banc.by_teams): diu què es pot esperar amb uns altres.
+
+AgentHeuristic és la referència: l'agent heurístic del 18-12-2026, que no canvia mai. Amb
+--rivals HeuristicActual el rival és l'agent heurístic d'ara: serveix per comprovar que l'agent
+no guanya només perquè la referència té errors que ja estan corregits.
+
 Necessita el servidor local (1_servidor.bat). Desa results/banc_<agent>/resultats.json i .md.
 No desa repeticions ni traces (serien milers de fitxers).
 """
@@ -23,32 +33,34 @@ from poke_env import AccountConfiguration
 
 from .config import FORMAT
 from .heuristic import HeuristicAgent
+from .resum_banc import by_pair, by_teams
 from .tournament import AGENTS, BASELINES, wilson
 
 ROOT = Path(__file__).resolve().parent.parent
-META = ROOT / "teams" / "meta"
-RIVALS = list(BASELINES) + ["AgentHeuristic"]
+TEAMS = ROOT / "teams" / "banc"
+RIVALS = list(BASELINES) + ["AgentHeuristic"]      # els de sempre; HeuristicActual, només si es demana
 
 
-def meta_teams() -> dict[str, str]:
-    teams = {p.stem: p.read_text(encoding="utf-8") for p in sorted(META.glob("meta*.txt"))}
-    if not teams:
-        sys.exit("No hi ha equips a teams/meta/: executa python -m aprenentatge.equips_meta")
+def load_teams(folder: Path = TEAMS) -> dict[str, str]:
+    teams = {p.stem: p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.txt"))}
+    if len(teams) < 2:
+        sys.exit(f"No hi ha prou equips a {folder}: vegeu python -m aprenentatge.equips_meta --help")
     return teams
 
 
 async def play_rival(rival_name: str, agent: str, teams: dict[str, str], n: int, tag: str,
                      agent_kwargs: dict | None = None, shard: int = 0, shards: int = 1) -> list[dict]:
     names = list(teams)
-    ours = AGENTS[agent](AccountConfiguration(f"B{agent[:5]}{rival_name[:5]}{tag}", None),
+    code = rival_name[:2] + rival_name[-3:]      # els noms de Showdown tenen 18 caràcters com a màxim
+    ours = AGENTS[agent](AccountConfiguration(f"B{agent[:5]}{code}{tag}", None),
                          battle_format=FORMAT, team=teams[names[0]], max_concurrent_battles=10,
                          **(agent_kwargs or {}))
     # L'agent heurístic de referència és el del 18-12-2026: no aprèn del rival durant el combat
     # (agent/inferencia.py), fa la vista prèvia d'abans i l'estimador d'abans (classic). Així els
     # resultats es poden comparar amb els d'abans.
-    rival_cls = HeuristicAgent if rival_name == "AgentHeuristic" else BASELINES[rival_name]
+    rival_cls = BASELINES.get(rival_name, HeuristicAgent)
     extra = {"learn": False, "preview": "18-12", "classic": True} if rival_name == "AgentHeuristic" else {}
-    rival = rival_cls(AccountConfiguration(f"R{rival_name[:9]}{agent[0]}{tag}", None),
+    rival = rival_cls(AccountConfiguration(f"R{code}{agent[0]}{tag}", None),
                       battle_format=FORMAT, team=teams[names[1]], max_concurrent_battles=10, **extra)
     rows = []
     for k, (a, b) in enumerate(itertools.permutations(names, 2)):
@@ -78,16 +90,24 @@ def summarise(rows: list[dict], key: str, value: str) -> dict:
     return {"victories": wins, "combats": total, "taxa": wins / total if total else 0.0, "ic95": [lo, hi]}
 
 
+def to_json(d: dict) -> str:
+    """El JSON dels resultats, amb una línia per parell d'equips al detall: amb 40 equips i un camp per línia,
+    cada execució en feia 33.000 o més."""
+    rows = ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in d["detall"])
+    return json.dumps({**d, "detall": []}, indent=1, ensure_ascii=False).replace(
+        '"detall": []', '"detall": [\n' + rows + "\n ]") + "\n"
+
+
 def _shard(args) -> list[dict]:
     rv, agent, teams, n, tag, kw, shard, shards = args
     return asyncio.run(play_rival(rv, agent, teams, n, f"{tag}{shard}", kw, shard, shards))
 
 
 async def main(agent: str, n: int, rivals: list[str], out: Path, agent_kwargs: dict | None = None,
-               processes: int = 1) -> None:
+               processes: int = 1, folder: Path = TEAMS) -> None:
     """processes > 1: els parells d'equips es reparteixen entre processos (cadascun amb els seus
     jugadors), per a agents lents com el que mira dos torns."""
-    teams = meta_teams()
+    teams = load_teams(folder)
     tag = str(int(time.time()) % 1000)
     rows = []
     for rv in rivals:
@@ -101,16 +121,17 @@ async def main(agent: str, n: int, rivals: list[str], out: Path, agent_kwargs: d
             part = await play_rival(rv, agent, teams, n, tag, agent_kwargs)
         rows += part
         s = summarise(part, "rival", rv)
-        print(f"{rv:17} {s['victories']}/{s['combats']} = {s['taxa']:.1%} "
-              f"(IC {s['ic95'][0]:.0%}–{s['ic95'][1]:.0%}), errors {sum(r['errors_agent'] for r in part)}, "
-              f"{time.perf_counter() - start:.0f} s", flush=True)
+        _, lo, hi = by_teams(by_pair([{"detall": part}], rv))
+        print(f"{rv:17} {s['victories']}/{s['combats']} = {s['taxa']:.1%} (IC per equips {lo:.1%}–{hi:.1%}), "
+              f"errors {sum(r['errors_agent'] for r in part)}, {time.perf_counter() - start:.0f} s", flush=True)
 
-    summary = [{"rival": rv, **summarise(rows, "rival", rv)} for rv in rivals]
+    summary = [{"rival": rv, **summarise(rows, "rival", rv),
+                "ic95_equips": list(by_teams(by_pair([{"detall": rows}], rv))[1:])} for rv in rivals]
     for s in summary:      # agent amb el model: fracció de decisions que canvia respecte de les regles
         dec = [r["decisions"] for r in rows if r["rival"] == s["rival"] and "decisions" in r]
         if dec:
             tot = {k: sum(d[k] for d in dec) for k in dec[0]}
-            s["decisions"] = {**tot, "fraccio_canviades": tot["overrides"] / tot["decisions"] if tot["decisions"] else 0.0}
+            s["decisions"] = {**tot, "fraccio_canviades": tot["overrides"] / max(tot["decisions"], 1)}
     for s in summary:      # qui es mou primer: encert del supòsit i del que s'aprèn durant el combat
         order = [r["ordre"] for r in rows if r["rival"] == s["rival"] and "ordre" in r]
         if order:
@@ -122,16 +143,16 @@ async def main(agent: str, n: int, rivals: list[str], out: Path, agent_kwargs: d
                          "com_rival": 1 - summarise([r for r in rows if r["rival"] == rv], "equip_rival", t)["taxa"]}
                      for t in teams} for rv in rivals}
     out.mkdir(parents=True, exist_ok=True)
-    (out / "resultats.json").write_text(json.dumps(
+    (out / "resultats.json").write_text(to_json(
         {"format": FORMAT, "agent": agent, "opcions_agent": agent_kwargs or {}, "equips": list(teams),
-         "combats_per_parell": n,
-         "resum": summary, "per_equip": per_team, "detall": rows}, indent=1, ensure_ascii=False), encoding="utf-8")
+         "combats_per_parell": n, "resum": summary, "per_equip": per_team, "detall": rows}), encoding="utf-8")
     lines = [f"# Banc de proves amb {len(teams)} equips del metajoc · agent {agent}", "",
              f"{len(teams) * (len(teams) - 1)} parells ordenats d'equips × {n} combats per rival.", "",
+             "IC 95%: tornant a sortejar els equips (què es pot esperar amb uns altres equips).", "",
              "| Rival | Victòries agent | Taxa | IC 95% |", "| --- | --- | --- | --- |"]
     for s in summary:
         lines.append(f"| {s['rival']} | {s['victories']}/{s['combats']} | {s['taxa']:.1%} | "
-                     f"{s['ic95'][0]:.1%}–{s['ic95'][1]:.1%} |")
+                     f"{s['ic95_equips'][0]:.1%}–{s['ic95_equips'][1]:.1%} |")
     if any("ordre" in s for s in summary):
         lines += ["", "## Qui es mou primer (torns amb la mateixa prioritat)", "",
                   "Encert de la predicció abans de veure el torn: amb el supòsit de velocitat màxima i amb el "
@@ -143,7 +164,8 @@ async def main(agent: str, n: int, rivals: list[str], out: Path, agent_kwargs: d
             if o:
                 lines.append(f"| {s['rival']} | {o['torns']:.0f} | {o.get('taxa_encert_suposit', 0):.1%} | "
                              f"{o.get('taxa_encert_apres', 0):.1%} | {o['torns_amb_previ']:.0f} | "
-                             f"{o.get('taxa_encert_suposit_previ', 0):.1%} | {o.get('taxa_encert_apres_previ', 0):.1%} |")
+                             f"{o.get('taxa_encert_suposit_previ', 0):.1%} | "
+                             f"{o.get('taxa_encert_apres_previ', 0):.1%} |")
     if any("decisions" in s for s in summary):
         lines += ["", "## Decisions de l'agent amb el model", "",
                   "Quantes decisions canvia respecte de les regles de l'agent heurístic (el model hi veu una opció "
@@ -159,14 +181,15 @@ async def main(agent: str, n: int, rivals: list[str], out: Path, agent_kwargs: d
     for t in teams:
         lines.append(f"| {t} | " + " | ".join(f"{per_team[rv][t]['com_agent']:.0%}" for rv in rivals) + " |")
     (out / "resultats.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines[4:4 + len(summary) + 2]))
+    print("\n".join(lines[6:6 + len(summary) + 2]))
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Banc de proves amb els equips del metajoc")
     ap.add_argument("--agent", choices=sorted(AGENTS), default="heuristic")
-    ap.add_argument("--combats", type=int, default=4, help="combats per parell ordenat d'equips i rival")
+    ap.add_argument("--combats", type=int, default=2, help="combats per parell ordenat d'equips i rival")
+    ap.add_argument("--equips", type=Path, default=TEAMS, help="carpeta dels equips (per defecte, teams/banc)")
     ap.add_argument("--rivals", default=",".join(RIVALS))
     ap.add_argument("--rival-esperat", default=None, choices=["nash", "model", "greedy", "uniform"],
                     help="agent valor: què s'espera que faci el rival (per defecte, nash)")
@@ -176,7 +199,7 @@ if __name__ == "__main__":
     ap.add_argument("--sense-aprendre", action="store_true",
                     help="l'agent no aprèn del rival durant el combat (com fins al 18-12-2026)")
     ap.add_argument("--profunditat", type=int, default=None, choices=[1, 2],
-                    help="agent valor: torns que mira endavant (per defecte, 1)")
+                    help="agent valor: torns que mira endavant (per defecte, 2; amb 1 va unes 6 vegades més ràpid)")
     ap.add_argument("--processos", type=int, default=1, help="processos en paral·lel (parells d'equips repartits)")
     ap.add_argument("--opcio", action="append", default=[], metavar="CLAU=VALOR",
                     help="altres opcions de l'agent, p. ex. --opcio preview=cobertura --opcio preview_beta=0.5")
@@ -198,4 +221,4 @@ if __name__ == "__main__":
         kw[k] = v
     suffix = "".join(f"_{k[:3]}{v}" for k, v in kw.items())
     asyncio.run(main(args.agent, args.combats, args.rivals.split(","),
-                     args.out or ROOT / "results" / f"banc_{args.agent}{suffix}", kw, args.processos))
+                     args.out or ROOT / "results" / f"banc_{args.agent}{suffix}", kw, args.processos, args.equips))

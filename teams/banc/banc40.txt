@@ -1,0 +1,59 @@
+Salamence @ Salamencite
+Ability: Intimidate
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Dragon Claw
+- Dragon Dance
+- Double-Edge
+- Earthquake
+
+Samurott-Hisui @ Sitrus Berry
+Ability: Torrent
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Ceaseless Edge
+- Sucker Punch
+- Sacred Sword
+- Razor Shell
+
+Garchomp @ Leftovers
+Ability: Rough Skin
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Earthquake
+- Poison Jab
+- Dragon Claw
+- Stealth Rock
+
+Aegislash @ Focus Sash
+Ability: Stance Change
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Shadow Sneak
+- King's Shield
+- Swords Dance
+- Poltergeist
+
+Volcarona @ Life Orb
+Ability: Flame Body
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Fiery Dance
+- Quiver Dance
+- Giga Drain
+- Bug Buzz
+
+Sneasler @ Lum Berry
+Ability: Poison Touch
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Dire Claw
+- Close Combat
+- Fake Out
+- Swords Dance

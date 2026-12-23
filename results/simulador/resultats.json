@@ -1,0 +1,97 @@
+{
+ "generat": "2026-12-23 22:12",
+ "llavors": 100,
+ "moviments": 363,
+ "no_jugables": 0,
+ "soroll_del_motor": 0.27,
+ "abans": {
+  "casos": 2412,
+  "error_absolut": 3.75,
+  "biaix": -0.03,
+  "rmse": 7.44,
+  "casos_a_menys_de_2": 0.61,
+  "casos_a_mes_de_10": 0.114
+ },
+ "ara": {
+  "casos": 2412,
+  "error_absolut": 0.3,
+  "biaix": -0.02,
+  "rmse": 0.56,
+  "casos_a_menys_de_2": 0.988,
+  "casos_a_mes_de_10": 0.0
+ },
+ "per_classe": {
+  "atacs especials": {
+   "abans": {
+    "casos": 606,
+    "error_absolut": 4.32,
+    "biaix": -0.3,
+    "rmse": 8.57,
+    "casos_a_menys_de_2": 0.581,
+    "casos_a_mes_de_10": 0.14
+   },
+   "ara": {
+    "casos": 606,
+    "error_absolut": 0.34,
+    "biaix": -0.04,
+    "rmse": 0.61,
+    "casos_a_menys_de_2": 0.985,
+    "casos_a_mes_de_10": 0.0
+   }
+  },
+  "atacs físics": {
+   "abans": {
+    "casos": 966,
+    "error_absolut": 3.87,
+    "biaix": 0.46,
+    "rmse": 7.55,
+    "casos_a_menys_de_2": 0.6,
+    "casos_a_mes_de_10": 0.114
+   },
+   "ara": {
+    "casos": 966,
+    "error_absolut": 0.38,
+    "biaix": 0.01,
+    "rmse": 0.66,
+    "casos_a_menys_de_2": 0.983,
+    "casos_a_mes_de_10": 0.0
+   }
+  },
+  "canvis de Pokémon": {
+   "abans": {
+    "casos": 240,
+    "error_absolut": 1.45,
+    "biaix": 0.14,
+    "rmse": 3.55,
+    "casos_a_menys_de_2": 0.8,
+    "casos_a_mes_de_10": 0.033
+   },
+   "ara": {
+    "casos": 240,
+    "error_absolut": 0.16,
+    "biaix": -0.03,
+    "rmse": 0.33,
+    "casos_a_menys_de_2": 1.0,
+    "casos_a_mes_de_10": 0.0
+   }
+  },
+  "moviments d'estat": {
+   "abans": {
+    "casos": 600,
+    "error_absolut": 3.88,
+    "biaix": -0.63,
+    "rmse": 7.18,
+    "casos_a_menys_de_2": 0.578,
+    "casos_a_mes_de_10": 0.122
+   },
+   "ara": {
+    "casos": 600,
+    "error_absolut": 0.18,
+    "biaix": -0.03,
+    "rmse": 0.4,
+    "casos_a_menys_de_2": 0.995,
+    "casos_a_mes_de_10": 0.0
+   }
+  }
+ }
+}

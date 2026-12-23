@@ -2,24 +2,24 @@
   "partides": 6000,
   "grups": {
     "tots": {
-      "torns": 24431,
-      "encert": 0.8772
+      "torns": 24498,
+      "encert": 0.8777
     },
     "el supòsit dona empat": {
-      "torns": 1105,
+      "torns": 1183,
       "encert": 0.5
     },
     "velocitats suposades a menys d'un 10%": {
-      "torns": 4613,
-      "encert": 0.7286
+      "torns": 4643,
+      "encert": 0.7269
     },
     "velocitats suposades a més d'un 10%": {
-      "torns": 18713,
-      "encert": 0.9361
+      "torns": 18672,
+      "encert": 0.9392
     },
     "amb Trick Room": {
-      "torns": 325,
-      "encert": 0.9415
+      "torns": 331,
+      "encert": 0.926
     }
   },
   "mes_lents_del_suposit": [
@@ -29,23 +29,23 @@
     ],
     [
       "Archaludon",
-      175
+      174
     ],
     [
       "Mimikyu-Busted",
-      146
-    ],
-    [
-      "Corviknight",
-      120
+      140
     ],
     [
       "Garchomp",
-      119
+      123
     ],
     [
       "Metagross-Mega",
       118
+    ],
+    [
+      "Corviknight",
+      113
     ],
     [
       "Rotom-Wash",
@@ -53,11 +53,11 @@
     ],
     [
       "Dragonite-Mega",
-      71
+      70
     ],
     [
       "Salamence-Mega",
-      63
+      62
     ],
     [
       "Starmie-Mega",
@@ -69,19 +69,19 @@
     ],
     [
       "Staraptor-Mega",
-      42
+      43
     ],
     [
       "Lucario-Mega-Z",
-      40
+      43
     ],
     [
-      "Umbreon",
-      40
+      "Volcarona",
+      32
     ],
     [
-      "Primarina",
-      38
+      "Baxcalibur",
+      31
     ]
   ]
 }

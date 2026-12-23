@@ -1,0 +1,38 @@
+{
+ "totes": {
+  "conjunts": 3238,
+  "moviments": 5234,
+  "entrenament": {
+   "encert": 0.5861673672143676,
+   "sense_dades": 0.18931439159975294
+  },
+  "producte": {
+   "encert": 0.7006113870844478,
+   "sense_dades": 0.0033971587399629403
+  }
+ },
+ "noves": {
+  "conjunts": 613,
+  "moviments": 910,
+  "entrenament": {
+   "encert": 0.0,
+   "sense_dades": 1.0
+  },
+  "producte": {
+   "encert": 0.6120879120879121,
+   "sense_dades": 0.01794453507340946
+  }
+ },
+ "la resta": {
+  "conjunts": 2625,
+  "moviments": 4324,
+  "entrenament": {
+   "encert": 0.7095282146160962,
+   "sense_dades": 0.0
+  },
+  "producte": {
+   "encert": 0.7192414431082331,
+   "sense_dades": 0.0
+  }
+ }
+}

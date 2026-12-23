@@ -1,0 +1,122 @@
+{
+  "generat": "2026-12-23 19:10",
+  "partides": {
+    "validacio": 2931,
+    "prova": 617
+  },
+  "oficial": {
+    "validacio": {
+      "log_loss": 0.5711,
+      "auc": 0.7676
+    },
+    "prova": {
+      "log_loss": 0.5477,
+      "auc": 0.7874
+    }
+  },
+  "variants": {
+    "enfrontaments": {
+      "validacio": {
+        "log_loss": 0.5588,
+        "auc": 0.7788,
+        "diferencia": [
+          -0.0123,
+          0.0051
+        ]
+      },
+      "prova": {
+        "log_loss": 0.5471,
+        "auc": 0.7855,
+        "diferencia": [
+          -0.0006,
+          0.0099
+        ]
+      }
+    },
+    "comptes": {
+      "validacio": {
+        "log_loss": 0.5763,
+        "auc": 0.7618,
+        "diferencia": [
+          0.0051,
+          0.0021
+        ]
+      },
+      "prova": {
+        "log_loss": 0.5517,
+        "auc": 0.7823,
+        "diferencia": [
+          0.0041,
+          0.0065
+        ]
+      }
+    },
+    "mitjana": {
+      "validacio": {
+        "log_loss": 0.5693,
+        "auc": 0.7691,
+        "diferencia": [
+          -0.0018,
+          0.0015
+        ]
+      },
+      "prova": {
+        "log_loss": 0.5458,
+        "auc": 0.7885,
+        "diferencia": [
+          -0.0019,
+          0.0032
+        ]
+      }
+    },
+    "xarxa": {
+      "validacio": {
+        "log_loss": 0.5771,
+        "auc": 0.7609,
+        "diferencia": [
+          0.0059,
+          0.0037
+        ]
+      },
+      "prova": {
+        "log_loss": 0.566,
+        "auc": 0.7699,
+        "diferencia": [
+          0.0183,
+          0.0106
+        ]
+      }
+    },
+    "bosc": {
+      "validacio": {
+        "log_loss": 0.5811,
+        "auc": 0.7569,
+        "diferencia": [
+          0.0099,
+          0.0051
+        ]
+      },
+      "prova": {
+        "log_loss": 0.5721,
+        "auc": 0.7636,
+        "diferencia": [
+          0.0245,
+          0.0118
+        ]
+      }
+    },
+    "recents": {
+      "prova": {
+        "log_loss": 0.5488,
+        "auc": 0.788,
+        "diferencia": [
+          0.0012,
+          0.0092
+        ]
+      }
+    }
+  },
+  "notes": {
+    "log_loss_nomes_comptes": 0.6333
+  }
+}

@@ -1,0 +1,59 @@
+Charizard @ Charizardite X
+Ability: Solar Power
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Dragon Dance
+- Dragon Claw
+- Flare Blitz
+- Thunder Punch
+
+Samurott-Hisui @ Leftovers
+Ability: Torrent
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Ceaseless Edge
+- Sucker Punch
+- Ice Beam
+- Sacred Sword
+
+Gholdengo @ Air Balloon
+Ability: Good as Gold
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Shadow Ball
+- Thunderbolt
+- Make It Rain
+- Nasty Plot
+
+Hippowdon @ Rocky Helmet
+Ability: Sand Stream
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Yawn
+- Earthquake
+- Stealth Rock
+- Slack Off
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Level: 50
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Sucker Punch
+- Leech Life
+- Swords Dance
+- Close Combat
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Moonblast
+- Draining Kiss
+- Calm Mind
+- Synthesis

@@ -1,0 +1,59 @@
+Greninja @ Greninjite
+Ability: Protean
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Ice Beam
+- Water Shuriken
+- Dark Pulse
+- Sludge Wave
+
+Salamence @ Salamencite
+Ability: Intimidate
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Dragon Dance
+- Double-Edge
+- Dragon Claw
+- Earthquake
+
+Gallade @ Sitrus Berry
+Ability: Steadfast
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Sacred Sword
+- Fire Punch
+- Leaf Blade
+- Psycho Cut
+
+Cinderace @ Life Orb
+Ability: Libero
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Pyro Ball
+- Iron Head
+- Court Change
+- High Jump Kick
+
+Toxtricity @ Air Balloon
+Ability: Punk Rock
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Overdrive
+- Boomburst
+- Nuzzle
+- Volt Switch
+
+Zoroark-Hisui @ Leftovers
+Ability: Illusion
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Icy Wind
+- Hyper Voice
+- Bitter Malice
+- Flamethrower

@@ -10,8 +10,9 @@ import unittest
 import numpy as np
 
 from aprenentatge.parser import Battle, Mon
-from aprenentatge.simulador import (Action, clone, legal_actions, mega_form, option_values, resolve,
-                                    solve_zero_sum, _outcomes, _p_survive, view)
+from aprenentatge.simulador import (DEEP_WEIGHT, SIM_OPTIONS, Action, cell_value, clone, continuation_values, deepen,
+                                    entry_values, final_states, legal_actions, mega_form, next_turn, option_values,
+                                    resolve, settle, solve_zero_sum, _outcomes, _p_survive, view)
 
 
 def state(p1, p2, **extra):
@@ -42,9 +43,19 @@ def switch(b, key, i):
     return Action("switch", "", target=b.sides[key].mons[i])
 
 
-class Resolve(unittest.TestCase):
+class SensePerfil(unittest.TestCase):
+    """La mecànica del torn, sense el que sol portar cada espècie: la taula canvia amb les dades."""
+
+    def setUp(self):
+        SIM_OPTIONS["perfil"] = False
+
+    def tearDown(self):
+        SIM_OPTIONS["perfil"] = True
+
+
+class Resolve(SensePerfil):
     def test_probabilities_sum_to_one(self):
-        b = state([("Garchomp", ["earthquake", "focusblast"])], [("Gengar", ["thunderwave"])])
+        b = state([("Garchomp", ["earthquake", "focusblast"])], [("Kangaskhan", ["thunderwave"])])
         b.sides["p1"].active.status = "par"
         br = resolve(b, move("focusblast"), move("thunderwave"))
         self.assertAlmostEqual(sum(p for p, _ in br), 1.0)
@@ -74,7 +85,7 @@ class Resolve(unittest.TestCase):
 
     def test_consecutive_protect(self):
         b = state([("Garchomp", ["earthquake"])], [("Kangaskhan", ["protect"])])
-        b.sides["p2"].last_move = "protect"
+        b.sides["p2"].last_move, b.sides["p2"].repeticions = "protect", 1
         br = resolve(b, move("earthquake"), move("protect"))
         self.assertAlmostEqual(sum(p for p, _ in br), 1.0)
         self.assertAlmostEqual(expected(br, lambda s: s.sides["p2"].active.hp == 1.0), 1 / 3)
@@ -162,7 +173,7 @@ class Resolve(unittest.TestCase):
         self.assertIs(c.sides["p1"].active, c.sides["p1"].mons[0])
 
 
-class Actions(unittest.TestCase):
+class Actions(SensePerfil):
     def test_legal_actions_and_mega(self):
         b = state([("Garchomp", ["earthquake", "swordsdance"]), ("Gengar", [])], [("Kangaskhan", [])])
         acts = legal_actions(b, "p1")
@@ -191,6 +202,18 @@ class Actions(unittest.TestCase):
         self.assertIn("atac Ghost (suposat)", labels)
         self.assertIn("atac Poison (suposat)", labels)
 
+    def test_struggle_nomes_si_se_li_coneixen_tots_els_moviments(self):
+        """Un Zangoose del qual només s'ha vist Fake Out (ja no el pot fer) té altres moviments, encara
+        que no se sàpiguen: un atac suposat, no Struggle. Amb els quatre coneguts i cap de possible, sí."""
+        b = state([("Garchomp", ["earthquake"])], [("Zangoose", ["fakeout"])])
+        b.sides["p2"].moves_this_entry = ["fakeout"]
+        labels = [a.label for a in legal_actions(b, "p2", hypothetical_stab="usage")]
+        self.assertNotIn("struggle", labels)
+        self.assertIn("atac Normal (suposat)", labels)
+        b = state([("Garchomp", ["earthquake"])], [("Blissey", ["softboiled", "toxic", "protect", "calmmind"])])
+        b.sides["p2"].volatiles = {"taunt"}
+        self.assertEqual([a.label for a in legal_actions(b, "p2")], ["struggle"])
+
     def test_matches_dataset_actions(self):
         b = state([("Garchomp", ["earthquake"]), ("Charizard", [])], [("Gengar", [])])
         self.assertTrue(move("earthquake").matches("move:earthquake"))
@@ -210,7 +233,7 @@ class ZeroSum(unittest.TestCase):
         self.assertAlmostEqual(v, 60.0, places=4)
 
 
-class Values(unittest.TestCase):
+class Values(SensePerfil):
     @classmethod
     def setUpClass(cls):
         try:
@@ -267,62 +290,149 @@ class Values(unittest.TestCase):
         self.assertEqual(ev.opponent_actions[0].kind, "pass")
         self.assertGreater(ev.values[1], ev.values[0] + 10)
 
-    def test_two_turns(self):
-        from aprenentatge.simulador import option_values_deep
+    def test_qui_entra_despres_d_un_ko(self):
+        """entry_values: cada Pokémon que pot entrar val el que val el torn següent amb ell al camp."""
+        b = state([("Primarina", ["moonblast"]), ("Mawile", ["playrough", "suckerpunch"]),
+                   ("Garchomp", ["earthquake", "scaleshot"])],
+                  [("Heatran", ["magmastorm", "earthpower", "flashcannon"])])
+        b.sides["p1"].active.hp, b.sides["p1"].active.fainted = 0.0, True
+        ev = entry_values(b, "p1", self.model)
+        self.assertTrue(ev.entry)
+        self.assertEqual([a.target.species for a in ev.actions], ["Mawile", "Garchomp"])
+        self.assertEqual(ev.best(), 1)
+        self.assertGreater(ev.values[1], ev.values[0] + 10)
+        for i, value in enumerate(ev.values):
+            (_, st), = final_states(ev, i, "p1")
+            nxt = deepen(next_turn(st, "p1", self.model), "p1", self.model)
+            self.assertAlmostEqual(float(nxt.values[nxt.best()]), float(value), places=4)
+        # Les opcions d'un torn normal no són una entrada
+        self.assertFalse(self._two_turns().entry)
+
+    def _two_turns(self):
         b = state([("Garchomp", ["earthquake", "swordsdance"]), ("Kangaskhan", []), ("Rotom-Wash", [])],
                   [("Gengar", ["shadowball"]), ("Charizard", []), ("Tyranitar", [])])
-        one = option_values(b, "p1", self.model)
-        last = len(one.actions) - 1
-        ev = option_values_deep(b, "p1", self.model, top_mine=1, extra_rows=[last])
+        return option_values(b, "p1", self.model)
+
+    def test_two_turns(self):
+        one = self._two_turns()
+        worst = int(np.argmin(one.values))
+        ev = deepen(one, "p1", self.model, extra_rows=[worst], margin=0.0)
+        self.assertEqual(ev.deep_rows, sorted({int(np.argmax(one.values)), worst}))
+        self.assertIn(ev.best(), ev.deep_rows)               # només es comparen les que s'han mirat
         self.assertTrue(((ev.values >= 0) & (ev.values <= 100)).all())
-        self.assertEqual(sorted(ev.deep_rows), sorted({int(np.argmax(one.values)), last}))
-        # les files que no es miren a dos torns es queden igual
-        others = [i for i in range(len(one.actions)) if i not in ev.deep_rows]
-        np.testing.assert_allclose(ev.values[others], one.values[others])
+        # Sense marge per a cap altra opció no hi ha res a comparar: es queda com estava
+        self.assertIs(deepen(one, "p1", self.model, margin=0.0), one)
+
+    def test_two_turns_looks_at_every_state(self):
+        """Mirant-ho tot, cada estat val la mitjana del que diu el model i del que val el torn següent."""
+        one = self._two_turns()
+        ahead = continuation_values([c[3] for c in one.cells], "p1", self.model)
+        for second in (DEEP_WEIGHT, 1.0):
+            ev = deepen(one, "p1", self.model, margin=100.0, cover=1.0, second=second)
+            self.assertEqual(ev.deep_rows, list(range(len(one.actions))))
+            win = np.where(np.isnan(ahead), one.win, (1 - second) * one.win + second * ahead)
+            np.testing.assert_allclose(ev.values, settle(one.cells, win, "p1", one.matrix.shape, one.opponent_mix)
+                                       @ one.opponent_mix, atol=1e-6)
+        # next_turn fa la mateixa avaluació d'un d'aquests estats
+        nxt = next_turn(one.cells[0][3], "p1", self.model)
+        self.assertAlmostEqual(float(nxt.values.max()), float(ahead[0]), places=6)
+
+    def test_cell_value(self):
+        """El valor amb la jugada real del rival es mira del tot, encara que pesés poc a la cerca."""
+        one = self._two_turns()
+        few = deepen(one, "p1", self.model, margin=100.0, cover=0.01)
+        every = deepen(one, "p1", self.model, margin=100.0, cover=1.0)
+        for i, j in ((0, 0), (1, len(one.opponent_actions) - 1)):
+            self.assertAlmostEqual(cell_value(few, i, j, "p1", self.model), float(every.matrix[i, j]), places=6)
+        self.assertEqual(cell_value(one, 0, 0, "p1", self.model), float(one.matrix[0, 0]))    # un sol torn
+
+    def test_final_states(self):
+        """Els estats finals d'una opció sumen el seu valor: són els que fa servir l'explicació."""
+        one = self._two_turns()
+        win = {id(c[3]): w for c, w in zip(one.cells, one.win)}
+        for i, value in enumerate(one.values):
+            ends = final_states(one, i, "p1")
+            self.assertAlmostEqual(sum(p for p, _ in ends), 1.0, places=6)
+            self.assertAlmostEqual(sum(p * win[id(st)] for p, st in ends), value, places=3)
 
 
-if __name__ == "__main__":
-    unittest.main()
+class QuiEntra(unittest.TestCase):
+    """settle(): qui fa entrar un Pokémon tria el que més li convé, i només amb el que sap."""
+
+    def _cells(self, *cells):
+        from types import SimpleNamespace
+        return [(i, j, p, SimpleNamespace(tries=t)) for i, j, p, t in cells]
+
+    def test_es_tria_sabent_que_ha_passat(self):
+        # Un KO (la meitat de les vegades) i dos Pokémon per entrar: a cada casella, el millor
+        cells = self._cells((0, 0, 0.5, ()), (0, 0, 0.5, ((1, "p1", 0, True),)), (0, 0, 0.5, ((1, "p1", 1, True),)))
+        kept = []
+        W = settle(cells, np.array([80.0, 30.0, 60.0]), "p1", (1, 1), None, kept)
+        self.assertAlmostEqual(W[0, 0], 0.5 * 80 + 0.5 * 60)
+        self.assertEqual(sorted(kept), [0, 2])
+        # Si qui tria és el rival, agafa el que més li convé a ell
+        cells = self._cells((0, 0, 0.5, ()), (0, 0, 0.5, ((1, "p2", 0, True),)), (0, 0, 0.5, ((1, "p2", 1, True),)))
+        self.assertAlmostEqual(settle(cells, np.array([80.0, 30.0, 60.0]), "p1", (1, 1))[0, 0], 55.0)
+
+    def test_a_cegues_es_tria_una_sola_vegada(self):
+        # U-turn abans que es mogui el rival: el Pokémon que entra és el mateix faci el que faci ell
+        cells = self._cells((0, 0, 1.0, ((1, "p1", 0, False),)), (0, 0, 1.0, ((1, "p1", 1, False),)),
+                            (0, 1, 1.0, ((2, "p1", 0, False),)), (0, 1, 1.0, ((2, "p1", 1, False),)))
+        win = np.array([90.0, 50.0, 10.0, 40.0])
+        np.testing.assert_allclose(settle(cells, win, "p1", (1, 2), np.array([0.5, 0.5]))[0], [90.0, 10.0])
+        np.testing.assert_allclose(settle(cells, win, "p1", (1, 2), np.array([0.2, 0.8]))[0], [50.0, 40.0])
 
 
-class FromReplay(unittest.TestCase):
-    """L'estat de cada torn d'una repetició i el judici de les decisions (qualitat.py)."""
+class PerfilAlSimulador(unittest.TestCase):
+    """L'ordre i el dany quan no se sap què porta el rival (agent/perfil.py)."""
 
-    @classmethod
-    def setUpClass(cls):
-        from aprenentatge.test_parser import Basic
-        cls.log = Basic.LOG
+    def setUp(self):
+        from agent import dex, perfil
+        self.perfil = perfil
+        perfil.use({"especies": {"garchomp": {"habilitats": {"roughskin": 1.0}, "atac": {}, "defensa": {},
+                                              "velocitat": [0.6, 0.0, 0.0, 0.4, 0.0, 0.0, 0.0]}}})
+        self.b = state([("Garchomp", ["earthquake"])], [("Heatran", ["flashcannon"])])
+        # El Heatran, amb el conjunt sencer: 32 punts de velocitat i res més (129)
+        self.b.sides["p2"].stats = {"Heatran": dex.set_stats("Heatran", {"spe": 32}, "Serious")}
 
-    def test_turn_states_know_own_moves(self):
-        from aprenentatge.qualitat import perspective, turn_states
-        final, snaps = turn_states(self.log)
-        self.assertEqual(len(snaps), len(final.rows))
-        p1, p2 = perspective(snaps[0], "p1"), perspective(snaps[0], "p2")
-        # Al torn 1, p1 ja sap que el seu Charizard porta Flare Blitz (el fa servir al torn 2),
-        # però p2 encara no ho sap
-        self.assertIn("flareblitz", p1.sides["p1"].active.moves)
-        self.assertNotIn("flareblitz", p2.sides["p1"].active.moves)
-        # p2 sap que el seu Metagross es megaevolucionarà; p1 no ho veu fins que passa
-        self.assertEqual(mega_form(p2.sides["p2"].active), "Metagross-Mega")
-        self.assertNotEqual(p1.sides["p2"].active.final_species, "Metagross-Mega")
-        self.assertEqual(snaps[0].sides["p2"].active.hp, 1.0)    # còpia, no l'estat final
+    def tearDown(self):
+        self.perfil.use("producte")
 
-    def test_evaluate_game(self):
-        try:
-            from aprenentatge.precisio import load_model
-            model = load_model()
-        except Exception:  # noqa: BLE001
-            self.skipTest("cal entrenar el model")
-        from aprenentatge.qualitat import evaluate_game
-        d = evaluate_game("prova", self.log, model)
-        self.assertTrue(d)
-        for x in d:
-            self.assertGreaterEqual(x["valor_millor"], x["valor_triada"])
-            self.assertTrue(0 <= x["precisio"] <= 100)
-        self.assertIn("swordsdance", {x["triada"] for x in d if x["torn"] == 1 and x["costat"] == "p1"})
+    def test_dos_ordres_si_no_se_sap_la_velocitat(self):
+        # Garchomp va a 169 (60%) o a 122 (40%): l'Earthquake debilita el Heatran abans que ataqui, o no
+        br = resolve(self.b, move("earthquake"), move("flashcannon"))
+        self.assertAlmostEqual(sum(p for p, _ in br), 1.0, places=2)
+        untouched = sum(p for p, s in br if s.sides["p1"].active.hp == 1.0)
+        self.assertAlmostEqual(untouched, 0.6, delta=0.05)
+
+    def test_un_sol_ordre_si_se_sap(self):
+        from agent import dex
+        self.b.sides["p1"].stats = {"Garchomp": dex.set_stats("Garchomp", {"spe": 32, "atk": 32}, "Jolly")}
+        br = resolve(self.b, move("earthquake"), move("flashcannon"))
+        self.assertEqual({s.sides["p1"].active.hp for _, s in br}, {1.0})
+        v = view(self.b, "p1", self.b.sides["p1"].active)
+        self.assertIsNone(v.speeds)                       # amb el conjunt sencer, el perfil no hi pinta res
+        self.assertEqual(v.off_mult, (1.0, 1.0))
+
+    def test_el_dany_es_menys_segur_si_no_se_sap_que_porta(self):
+        """El Heatran té un 20% més de PS que el dany previst: si se sap tot, cap tirada el
+        debilita; si no, potser l'altre porta més Atac del que sol portar."""
+        from agent import dex
+        from agent.estimator import damage_fraction
+
+        def ko():
+            foe = self.b.sides["p2"].active
+            foe.hp = 1.0
+            views = [view(self.b, k, self.b.sides[k].active) for k in ("p1", "p2")]
+            foe.hp = 1.2 * damage_fraction(*views, "dragonclaw", {})
+            return sum(p for p, s in resolve(self.b, move("dragonclaw"), move("willowisp"))
+                       if s.sides["p2"].active.fainted)
+        self.assertGreater(ko(), 0.05)
+        self.b.sides["p1"].stats = {"Garchomp": dex.set_stats("Garchomp", {"spe": 32, "atk": 32}, "Jolly")}
+        self.assertLess(ko(), 0.05)                      # només amb un cop crític
 
 
-class SlowStart(unittest.TestCase):
+class SlowStart(SensePerfil):
     """El lector segueix Slow Start (|-start| i |-end|) i el simulador en fa servir l'efecte."""
 
     def test_lector_i_vista(self):
@@ -347,7 +457,7 @@ class SlowStart(unittest.TestCase):
         self.assertIn("slowstart", side.volatiles)
 
 
-class Fidelitat(unittest.TestCase):
+class Fidelitat(SensePerfil):
     """Correccions del simulador del 20-12-2026 (SIM_OPTIONS["fidel"] i ["rolls"])."""
 
     @staticmethod
@@ -409,7 +519,7 @@ class Fidelitat(unittest.TestCase):
         br = resolve(b, move("earthquake"), move("swordsdance"))
         for _, s in br:
             self.assertEqual(s.sides["p2"].active.species, "Mimikyu-Busted")
-            self.assertAlmostEqual(s.sides["p2"].active.hp, 7 / 8)
+            self.assertEqual(s.sides["p2"].active.hp, 0.87)      # 7/8, com ho ensenya Showdown
 
     def test_intimidate_en_entrar(self):
         b = state([("Garchomp", ["earthquake"]), ("Salamence", [])], [("Garchomp", ["protect"])])
@@ -428,7 +538,7 @@ class Fidelitat(unittest.TestCase):
         self.known(b.sides["p2"].active, "Sand Force", "Rocky Helmet")
         b.sides["p1"].active.hp = 0.5
         br = resolve(b, move("dragonclaw"), move("slackoff"), residual=False)
-        self.assertTrue(all(abs(s.sides["p1"].active.hp - (0.5 - 1 / 6)) < 1e-9 for _, s in br))
+        self.assertTrue(all(abs(s.sides["p1"].active.hp - (0.5 - 1 / 6)) < 0.011 for _, s in br))
 
     def test_variacio_del_dany_i_critics(self):
         two = _outcomes(0.5, 0.5)                      # pot debilitar o no: dues branques
@@ -450,7 +560,7 @@ class Fidelitat(unittest.TestCase):
             self.assertEqual(view(s, "p1", mon).ability, "hugepower")
 
 
-class Pantalles(unittest.TestCase):
+class Pantalles(SensePerfil):
     def test_reflect_divideix_el_dany_una_sola_vegada(self):
         # Dragon Claw contra Heatran (poc eficaç): no debilita, i amb Reflect fa la meitat
         b = state([("Garchomp", ["dragonclaw"])], [("Heatran", ["protect"])])
@@ -461,10 +571,12 @@ class Pantalles(unittest.TestCase):
         b.sides["p2"].conditions["reflect"] = 1
         amb = expected(resolve(b, move("dragonclaw"), move("swordsdance"), residual=False), lost)
         self.assertGreater(sense, 0.05)
-        self.assertAlmostEqual(amb / sense, 0.5, delta=0.03)
+        crit = 1 / 24                    # els crítics fan 1,5 vegades el dany i no fan cas de Reflect
+        ratio = ((1 - crit) * 0.5 + crit * 1.5) / (1 - crit + crit * 1.5)
+        self.assertAlmostEqual(amb, sense * ratio, delta=0.011)      # els PS s'arrodoneixen a l'1%
         from aprenentatge import simulador as sim     # com fins al 20-12: per quatre
         saved = dict(sim.SIM_OPTIONS)
-        sim.SIM_OPTIONS.update({"fidel": False, "pantalles_un_cop": False})
+        sim.SIM_OPTIONS.update({"efectes": False, "fidel": False, "pantalles_un_cop": False})
         try:
             twice = expected(resolve(b, move("dragonclaw"), move("swordsdance"), residual=False), lost)
         finally:
@@ -472,3 +584,7 @@ class Pantalles(unittest.TestCase):
             sim.SIM_OPTIONS.update(saved)
         b.sides["p2"].conditions.pop("reflect")
         self.assertAlmostEqual(twice / sense, 0.25, delta=0.03)
+
+
+if __name__ == "__main__":
+    unittest.main()

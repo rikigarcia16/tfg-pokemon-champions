@@ -44,6 +44,7 @@ from pathlib import Path
 from poke_env import AccountConfiguration
 from poke_env.concurrency import POKE_LOOP
 
+from . import rival
 from .config import FORMAT, FORMAT_NAME
 from .heuristic import HeuristicAgent
 from .valor import ValueAgent
@@ -254,6 +255,7 @@ def make_agent(team: str, kind: str = "valor", report: bool = True, open_report:
                base_url: str | None = None, server_configuration=None, max_concurrent_battles: int = 1):
     """L'agent que juga contra persones. Les dades de cada combat van per battle_tag, així que
     pot jugar-ne uns quants alhora (prova amb jugadors)."""
+    rival.use("producte")              # què sol portar cada espècie, també amb les partides de M-D
     cls = NarratedValueAgent if kind == "valor" else NarratedAgent
     extra = {"server_configuration": server_configuration} if server_configuration else {}
     agent = cls(

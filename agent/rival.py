@@ -1,8 +1,15 @@
-"""Què és probable que porti el rival, segons la taula d'ús (agent/data/us_rival.json).
+"""Què és probable que porti el rival, segons la taula d'ús (agent/data/us_rival*.json).
 
-La taula es construeix amb python -m aprenentatge.us_rival a partir de les repeticions
-públiques. Si no hi és, o l'espècie no hi surt, les funcions tornen None / llistes buides i
+Les taules es construeixen amb python -m aprenentatge.us_rival a partir de les repeticions
+públiques. Si no hi són, o l'espècie no hi surt, les funcions tornen None / llistes buides i
 l'agent fa servir els supòsits de sempre (habilitats uniformes, atac STAB suposat).
+
+N'hi ha dues, i use() diu quina es fa servir:
+  - "entrenament" (per defecte): només les partides d'entrenament, que són d'abans de M-D. És la de
+    les validacions, que es fan amb partides que no ha vist, i la del banc de proves, perquè
+    l'agent de referència sigui sempre el mateix.
+  - "producte": totes les partides, també les de M-D. És la de l'informe de partida i la dels
+    combats contra persones: un de cada cinc Pokémon que es veuen a M-D no surt a l'altra.
 """
 
 from __future__ import annotations
@@ -13,16 +20,30 @@ from pathlib import Path
 
 from . import dex
 
-TABLE = Path(__file__).resolve().parent / "data" / "us_rival.json"
+DATA = Path(__file__).resolve().parent / "data"
+TABLES = {"entrenament": DATA / "us_rival.json", "producte": DATA / "us_rival_producte.json"}
 MIN_MOVE_P = 0.2         # moviments menys probables no es consideren opcions del rival
 MIN_MEGA_P = 0.5         # a partir d'aquí se suposa que porta la megapedra
 
 
-@lru_cache(maxsize=1)
+active = "entrenament"
+version = 0             # canvia amb cada use(): per als resultats que se'n guarden en altres mòduls
+
+
+@lru_cache(maxsize=None)
+def _read(name: str) -> dict:
+    path = TABLES[name]
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def use(name: str) -> None:
+    """Quina taula es fa servir: "entrenament" o "producte"."""
+    global active, version
+    active, version = name, version + (name != active)
+
+
 def _full() -> dict:
-    if not TABLE.exists():
-        return {}
-    return json.loads(TABLE.read_text(encoding="utf-8"))
+    return _read(active)
 
 
 def _table() -> dict:

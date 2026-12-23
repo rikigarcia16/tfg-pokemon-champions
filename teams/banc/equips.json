@@ -1,0 +1,2936 @@
+{
+  "format": "gen9championsbssregmd",
+  "equips": [
+    {
+      "nom": "banc01",
+      "especies": [
+        "Garchomp",
+        "Golisopod",
+        "Heatran",
+        "Latios",
+        "Mimikyu",
+        "Primarina"
+      ],
+      "jugadors": 5,
+      "partides": 27,
+      "rating_mediana": 1030.0,
+      "regulacions": [
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc01.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Garchomp-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Latios",
+          "conjunts_vistos": 14,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Heatran",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 2,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc02",
+      "especies": [
+        "Regice",
+        "Regidrago",
+        "Regieleki",
+        "Regigigas",
+        "Regirock",
+        "Registeel"
+      ],
+      "jugadors": 5,
+      "partides": 13,
+      "rating_mediana": 1063.0,
+      "regulacions": [
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc02.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Regigigas",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Regirock",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Regice",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Registeel",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Regieleki",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Regidrago",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 3,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc03",
+      "especies": [
+        "Gengar",
+        "Golisopod",
+        "Greninja",
+        "Heatran",
+        "Hippowdon",
+        "Latios"
+      ],
+      "jugadors": 5,
+      "partides": 7,
+      "rating_mediana": 1261.0,
+      "regulacions": [
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc03.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Gengar",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Gengar-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Greninja",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Heatran",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 2,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Latios",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 1,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc04",
+      "especies": [
+        "Charizard",
+        "Garchomp",
+        "Mawile",
+        "Meowscarada",
+        "Mimikyu",
+        "Primarina"
+      ],
+      "jugadors": 18,
+      "partides": 138,
+      "rating_mediana": 1114.5,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc04.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Charizard",
+          "conjunts_vistos": 112,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Charizard-Mega-Y",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Mawile",
+          "conjunts_vistos": 31,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Mawile-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 78,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 25,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Meowscarada",
+          "conjunts_vistos": 26,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 113,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc05",
+      "especies": [
+        "Baxcalibur",
+        "Garchomp",
+        "Gholdengo",
+        "Golisopod",
+        "Primarina",
+        "Salamence"
+      ],
+      "jugadors": 18,
+      "partides": 55,
+      "rating_mediana": 1161.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc05.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 39,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 16,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 35,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 21,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Baxcalibur",
+          "conjunts_vistos": 20,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 26,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc06",
+      "especies": [
+        "Aegislash",
+        "Basculegion",
+        "Dragonite",
+        "Hippowdon",
+        "Lucario",
+        "Mimikyu"
+      ],
+      "jugadors": 15,
+      "partides": 114,
+      "rating_mediana": 1273.0,
+      "regulacions": [
+        "M-C",
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc06.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Lucario",
+          "conjunts_vistos": 41,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Lucario-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Dragonite",
+          "conjunts_vistos": 70,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Dragonite-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 50,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 67,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Aegislash",
+          "conjunts_vistos": 33,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 53,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc07",
+      "especies": [
+        "Corviknight",
+        "Glimmora",
+        "Golisopod",
+        "Hippowdon",
+        "Indeedee",
+        "Primarina"
+      ],
+      "jugadors": 15,
+      "partides": 54,
+      "rating_mediana": 1135.5,
+      "regulacions": [
+        "M-C",
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc07.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 25,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Glimmora",
+          "conjunts_vistos": 32,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Glimmora-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 33,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Corviknight",
+          "conjunts_vistos": 17,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 19,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Indeedee",
+          "conjunts_vistos": 23,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc08",
+      "especies": [
+        "Garchomp",
+        "Gholdengo",
+        "Hippowdon",
+        "Metagross",
+        "Mimikyu",
+        "Primarina"
+      ],
+      "jugadors": 14,
+      "partides": 64,
+      "rating_mediana": 1211.5,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc08.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 38,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Garchomp-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Metagross",
+          "conjunts_vistos": 24,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Metagross-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 24,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 28,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 29,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 38,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        }
+      ]
+    },
+    {
+      "nom": "banc09",
+      "especies": [
+        "Basculegion",
+        "Charizard",
+        "Hatterene",
+        "Hippowdon",
+        "Hydreigon",
+        "Kangaskhan"
+      ],
+      "jugadors": 10,
+      "partides": 47,
+      "rating_mediana": 1182.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc09.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Charizard",
+          "conjunts_vistos": 26,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Charizard-Mega-Y",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Kangaskhan",
+          "conjunts_vistos": 22,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Kangaskhan-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 19,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hatterene",
+          "conjunts_vistos": 34,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Hydreigon",
+          "conjunts_vistos": 14,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc10",
+      "especies": [
+        "Gholdengo",
+        "Hippowdon",
+        "Lucario",
+        "Primarina",
+        "Rillaboom",
+        "Salamence"
+      ],
+      "jugadors": 8,
+      "partides": 33,
+      "rating_mediana": 1165.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc10.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Lucario",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Lucario-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 23,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 27,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 13,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 15,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Rillaboom",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc11",
+      "especies": [
+        "Charizard",
+        "Floette-Eternal",
+        "Gholdengo",
+        "Golisopod",
+        "Hippowdon",
+        "Samurott-Hisui"
+      ],
+      "jugadors": 8,
+      "partides": 26,
+      "rating_mediana": 1345.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc11.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Floette-Eternal",
+          "conjunts_vistos": 10,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Floette-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Charizard",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Charizard-Mega-X",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Samurott-Hisui",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 16,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 19,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        }
+      ]
+    },
+    {
+      "nom": "banc12",
+      "especies": [
+        "Archaludon",
+        "Garchomp",
+        "Lucario",
+        "Primarina",
+        "Rillaboom",
+        "Slowking-Galar"
+      ],
+      "jugadors": 8,
+      "partides": 14,
+      "rating_mediana": 1032.5,
+      "regulacions": [
+        "M-C",
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc12.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Lucario",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Lucario-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Garchomp-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 10,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Archaludon",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 2,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Rillaboom",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Slowking-Galar",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        }
+      ]
+    },
+    {
+      "nom": "banc13",
+      "especies": [
+        "Basculegion",
+        "Gardevoir",
+        "Golisopod",
+        "Indeedee-F",
+        "Pelipper",
+        "Sneasler"
+      ],
+      "jugadors": 8,
+      "partides": 8,
+      "rating_mediana": 1000.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc13.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Indeedee-F",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 2,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Gardevoir",
+          "conjunts_vistos": 0,
+          "moviments_vistos": 0,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Pelipper",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 0,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Sneasler",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc14",
+      "especies": [
+        "Floette-Eternal",
+        "Garchomp",
+        "Golisopod",
+        "Mimikyu",
+        "Rotom-Wash",
+        "Volcarona"
+      ],
+      "jugadors": 7,
+      "partides": 16,
+      "rating_mediana": 1245.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc14.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Floette-Eternal",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Floette-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Rotom-Wash",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Volcarona",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc15",
+      "especies": [
+        "Archaludon",
+        "Chimecho",
+        "Falinks",
+        "Scovillain",
+        "Skarmory",
+        "Sylveon"
+      ],
+      "jugadors": 7,
+      "partides": 15,
+      "rating_mediana": 1000.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc15.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Skarmory",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": "Skarmory-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Chimecho",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Chimecho-Mega",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Falinks",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Falinks-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Scovillain",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": "Scovillain-Mega",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Archaludon",
+          "conjunts_vistos": 15,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Sylveon",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc16",
+      "especies": [
+        "Archaludon",
+        "Basculegion",
+        "Gholdengo",
+        "Greninja",
+        "Hippowdon",
+        "Staraptor"
+      ],
+      "jugadors": 7,
+      "partides": 14,
+      "rating_mediana": 1205.5,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc16.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Staraptor",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Staraptor-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Greninja",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Greninja-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Archaludon",
+          "conjunts_vistos": 10,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        }
+      ]
+    },
+    {
+      "nom": "banc17",
+      "especies": [
+        "Basculegion",
+        "Golisopod",
+        "Pawmot",
+        "Salamence",
+        "Skeledirge",
+        "Sylveon"
+      ],
+      "jugadors": 7,
+      "partides": 13,
+      "rating_mediana": 1284.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc17.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 1,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Pawmot",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Sylveon",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Skeledirge",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc18",
+      "especies": [
+        "Blaziken",
+        "Garchomp",
+        "Greninja",
+        "Hydreigon",
+        "Metagross",
+        "Mimikyu"
+      ],
+      "jugadors": 7,
+      "partides": 13,
+      "rating_mediana": 1208.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc18.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Metagross",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Metagross-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Blaziken",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Blaziken-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Greninja",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hydreigon",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc19",
+      "especies": [
+        "Charizard",
+        "Corviknight",
+        "Garchomp",
+        "Metagross",
+        "Primarina",
+        "Rotom-Wash"
+      ],
+      "jugadors": 7,
+      "partides": 13,
+      "rating_mediana": 1148.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc19.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Charizard",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Charizard-Mega-Y",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Metagross",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Metagross-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Corviknight",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Rotom-Wash",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc20",
+      "especies": [
+        "Garchomp",
+        "Gholdengo",
+        "Glimmora",
+        "Gyarados",
+        "Salamence",
+        "Sylveon"
+      ],
+      "jugadors": 6,
+      "partides": 18,
+      "rating_mediana": 1158.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc20.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Glimmora",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Glimmora-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gyarados",
+          "conjunts_vistos": 13,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Sylveon",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc21",
+      "especies": [
+        "Blastoise",
+        "Garchomp",
+        "Indeedee",
+        "Lucario",
+        "Primarina",
+        "Vanilluxe"
+      ],
+      "jugadors": 6,
+      "partides": 12,
+      "rating_mediana": 1316.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc21.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Blastoise",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Blastoise-Mega",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Lucario",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Lucario-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Indeedee",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Vanilluxe",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc22",
+      "especies": [
+        "Basculegion",
+        "Delphox",
+        "Floette-Eternal",
+        "Garchomp",
+        "Scizor",
+        "Toucannon"
+      ],
+      "jugadors": 6,
+      "partides": 11,
+      "rating_mediana": 1093.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc22.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Floette-Eternal",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": "Floette-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Delphox",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Delphox-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Toucannon",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Scizor",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 1,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 8,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc23",
+      "especies": [
+        "Espeon",
+        "Flareon",
+        "Glaceon",
+        "Sylveon",
+        "Umbreon",
+        "Vaporeon"
+      ],
+      "jugadors": 6,
+      "partides": 11,
+      "rating_mediana": 1214.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc23.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Vaporeon",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Flareon",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 2,
+          "habilitat": "primera de l'espècie",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Espeon",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Umbreon",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Glaceon",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Sylveon",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc24",
+      "especies": [
+        "Floette-Eternal",
+        "Garchomp",
+        "Gholdengo",
+        "Grimmsnarl",
+        "Gyarados",
+        "Volcarona"
+      ],
+      "jugadors": 6,
+      "partides": 9,
+      "rating_mediana": 1209.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc24.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Floette-Eternal",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Floette-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gyarados",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Gyarados-Mega",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Grimmsnarl",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Volcarona",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc25",
+      "especies": [
+        "Archaludon",
+        "Meowscarada",
+        "Pelipper",
+        "Salamence",
+        "Sneasler",
+        "Swampert"
+      ],
+      "jugadors": 5,
+      "partides": 41,
+      "rating_mediana": 1084.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc25.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Swampert",
+          "conjunts_vistos": 25,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Swampert-Mega",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Pelipper",
+          "conjunts_vistos": 22,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Archaludon",
+          "conjunts_vistos": 28,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Sneasler",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Meowscarada",
+          "conjunts_vistos": 10,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc26",
+      "especies": [
+        "Archaludon",
+        "Garchomp",
+        "Kingambit",
+        "Metagross",
+        "Pelipper",
+        "Swampert"
+      ],
+      "jugadors": 5,
+      "partides": 34,
+      "rating_mediana": 1199.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc26.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Metagross",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Metagross-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Swampert",
+          "conjunts_vistos": 26,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Swampert-Mega",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Archaludon",
+          "conjunts_vistos": 31,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Kingambit",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Pelipper",
+          "conjunts_vistos": 22,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc27",
+      "especies": [
+        "Basculegion",
+        "Garchomp",
+        "Mimikyu",
+        "Raichu",
+        "Scizor",
+        "Staraptor"
+      ],
+      "jugadors": 5,
+      "partides": 24,
+      "rating_mediana": 1121.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc27.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Raichu",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Raichu-Mega-Y",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Staraptor",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Staraptor-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Scizor",
+          "conjunts_vistos": 10,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 10,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 13,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 10,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc28",
+      "especies": [
+        "Cinderace",
+        "Gallade",
+        "Greninja",
+        "Salamence",
+        "Toxtricity",
+        "Zoroark-Hisui"
+      ],
+      "jugadors": 5,
+      "partides": 19,
+      "rating_mediana": 1161.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc28.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Greninja",
+          "conjunts_vistos": 13,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Greninja-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gallade",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Cinderace",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Toxtricity",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Zoroark-Hisui",
+          "conjunts_vistos": 17,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc29",
+      "especies": [
+        "Absol",
+        "Gyarados",
+        "Infernape",
+        "Lucario",
+        "Slurpuff",
+        "Snorlax"
+      ],
+      "jugadors": 5,
+      "partides": 14,
+      "rating_mediana": 1190.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc29.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Absol",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 1,
+          "habilitat": "taula d'ús",
+          "mega": "Absol-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Lucario",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Lucario-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gyarados",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Gyarados-Mega",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Infernape",
+          "conjunts_vistos": 14,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Slurpuff",
+          "conjunts_vistos": 12,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Snorlax",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 1,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "lent i resistent"
+        }
+      ]
+    },
+    {
+      "nom": "banc30",
+      "especies": [
+        "Hippowdon",
+        "Hydreigon",
+        "Metagross",
+        "Primarina",
+        "Salamence",
+        "Skeledirge"
+      ],
+      "jugadors": 5,
+      "partides": 14,
+      "rating_mediana": 1091.5,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc30.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 11,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Metagross",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Metagross-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Skeledirge",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hydreigon",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc31",
+      "especies": [
+        "Basculegion",
+        "Corviknight",
+        "Floette-Eternal",
+        "Garchomp",
+        "Raichu",
+        "Umbreon"
+      ],
+      "jugadors": 5,
+      "partides": 12,
+      "rating_mediana": 1344.5,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc31.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Raichu",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Raichu-Mega-Y",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Floette-Eternal",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Floette-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 1,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Corviknight",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Umbreon",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc32",
+      "especies": [
+        "Archaludon",
+        "Baxcalibur",
+        "Ceruledge",
+        "Gholdengo",
+        "Golisopod",
+        "Palafin"
+      ],
+      "jugadors": 5,
+      "partides": 11,
+      "rating_mediana": 1098.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc32.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Golisopod",
+          "conjunts_vistos": 9,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Golisopod-Mega",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Baxcalibur",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Gholdengo",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Palafin",
+          "conjunts_vistos": 10,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Archaludon",
+          "conjunts_vistos": 0,
+          "moviments_vistos": 0,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Ceruledge",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc33",
+      "especies": [
+        "Blaziken",
+        "Garchomp",
+        "Hippowdon",
+        "Mimikyu",
+        "Raichu",
+        "Umbreon"
+      ],
+      "jugadors": 5,
+      "partides": 11,
+      "rating_mediana": 1155.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc33.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Raichu",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Raichu-Mega-Y",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Blaziken",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hippowdon",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Umbreon",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 2,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Mimikyu",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc34",
+      "especies": [
+        "Absol",
+        "Cinderace",
+        "Garchomp",
+        "Metagross",
+        "Primarina",
+        "Vanilluxe"
+      ],
+      "jugadors": 5,
+      "partides": 10,
+      "rating_mediana": 1291.0,
+      "regulacions": [
+        "M-C",
+        "M-D"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc34.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Absol",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Absol-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Metagross",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Metagross-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Vanilluxe",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Cinderace",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 1,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    },
+    {
+      "nom": "banc35",
+      "especies": [
+        "Corviknight",
+        "Floette-Eternal",
+        "Hydreigon",
+        "Samurott-Hisui",
+        "Skeledirge",
+        "Venusaur"
+      ],
+      "jugadors": 5,
+      "partides": 8,
+      "rating_mediana": 1064.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc35.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Floette-Eternal",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Floette-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Skeledirge",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Hydreigon",
+          "conjunts_vistos": 0,
+          "moviments_vistos": 0,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Venusaur",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Venusaur-Mega",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Samurott-Hisui",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 1,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Corviknight",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc36",
+      "especies": [
+        "Corviknight",
+        "Garchomp",
+        "Gengar",
+        "Indeedee",
+        "Primarina",
+        "Umbreon"
+      ],
+      "jugadors": 5,
+      "partides": 8,
+      "rating_mediana": 1289.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc36.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Gengar",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": "Gengar-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 2,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Umbreon",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Corviknight",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Indeedee",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 1,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 1,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc37",
+      "especies": [
+        "Archaludon",
+        "Bellibolt",
+        "Gengar",
+        "Primarina",
+        "Salamence",
+        "Umbreon"
+      ],
+      "jugadors": 5,
+      "partides": 7,
+      "rating_mediana": 1000.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc37.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gengar",
+          "conjunts_vistos": 0,
+          "moviments_vistos": 0,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Bellibolt",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Umbreon",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Archaludon",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 2,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Primarina",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc38",
+      "especies": [
+        "Corviknight",
+        "Gengar",
+        "Indeedee",
+        "Lopunny",
+        "Slowking-Galar",
+        "Tyranitar"
+      ],
+      "jugadors": 5,
+      "partides": 7,
+      "rating_mediana": 1000.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc38.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Slowking-Galar",
+          "conjunts_vistos": 7,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Indeedee",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Gengar",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 0,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Tyranitar",
+          "conjunts_vistos": 0,
+          "moviments_vistos": 0,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Lopunny",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": "Lopunny-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Corviknight",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ofensiu"
+        }
+      ]
+    },
+    {
+      "nom": "banc39",
+      "especies": [
+        "Absol",
+        "Basculegion",
+        "Hatterene",
+        "Kingambit",
+        "Pawmot",
+        "Pyroar"
+      ],
+      "jugadors": 5,
+      "partides": 6,
+      "rating_mediana": 1104.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc39.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Absol",
+          "conjunts_vistos": 3,
+          "moviments_vistos": 4,
+          "habilitat": "vista",
+          "mega": "Absol-Mega-Z",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Pyroar",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 0,
+          "habilitat": "vista",
+          "mega": "Pyroar-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Basculegion",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Kingambit",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "lent i resistent"
+        },
+        {
+          "especie": "Pawmot",
+          "conjunts_vistos": 5,
+          "moviments_vistos": 4,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "vist",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Hatterene",
+          "conjunts_vistos": 1,
+          "moviments_vistos": 1,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "lent i resistent"
+        }
+      ]
+    },
+    {
+      "nom": "banc40",
+      "especies": [
+        "Aegislash",
+        "Garchomp",
+        "Salamence",
+        "Samurott-Hisui",
+        "Sneasler",
+        "Volcarona"
+      ],
+      "jugadors": 5,
+      "partides": 6,
+      "rating_mediana": 1057.0,
+      "regulacions": [
+        "M-C"
+      ],
+      "legal": true,
+      "validador": "OK: teams\\banc\\banc40.txt és legal a gen9championsbssregmd",
+      "conjunts": [
+        {
+          "especie": "Salamence",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 3,
+          "habilitat": "vista",
+          "mega": "Salamence-Mega",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Samurott-Hisui",
+          "conjunts_vistos": 6,
+          "moviments_vistos": 2,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Garchomp",
+          "conjunts_vistos": 4,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Aegislash",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 3,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ofensiu"
+        },
+        {
+          "especie": "Volcarona",
+          "conjunts_vistos": 2,
+          "moviments_vistos": 1,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        },
+        {
+          "especie": "Sneasler",
+          "conjunts_vistos": 0,
+          "moviments_vistos": 0,
+          "habilitat": "taula d'ús",
+          "mega": null,
+          "objecte": "suposat",
+          "rol_suposat": "ràpid"
+        }
+      ]
+    }
+  ]
+}

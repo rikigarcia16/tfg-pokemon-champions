@@ -28,6 +28,11 @@ de les habituals que hi caben: la màxima, 32 punts sense naturalesa, 0 punts, 0
 naturalesa desfavorable i, si és més ràpid que la màxima, les mateixes amb Choice Scarf. Es
 guarda per forma (la mega té una altra base) i, per a les espècies que poden tenir una
 habilitat de temps (Chlorophyll, Swift Swim...), per temps.
+
+Amb el perfil de l'espècie (agent/perfil.py, des del 23-12-2026) es fa el mateix, però partint del
+que sol portar cada Pokémon i no d'uns punts fixos: els multiplicadors s'hi multipliquen, i en
+comptes d'una velocitat es guarda com de compatible és cada repartiment habitual amb els ordres
+vistos (observe_order). Aquí un torn també dona informació si no se sap la velocitat de cap dels dos.
 """
 
 from __future__ import annotations
@@ -36,12 +41,16 @@ import math
 import re
 from functools import lru_cache
 
-from . import dex
+import numpy as np
+
+from . import dex, perfil
 
 PRIOR_N = 1.0          # triat a la validació amb repeticions (results/dany/resultats.md)
 MAX_LOG = 1.2          # |r| màxim per observació (×3,3): talla casos estranys (habilitats, objectes no vistos)
+ORDER_SLIP = 0.02      # vegades que l'ordre no el decideix la velocitat (Quick Claw, un objecte no vist...)
 
 
+@lru_cache(maxsize=None)
 def mon_key(side: str, species: str) -> str:
     """Clau d'un Pokémon dins d'un combat: el costat i l'espècie sense la forma mega.
     Accepta el nom del protocol ("Charizard-Mega-Y") i l'id de poke-env ("charizardmegay")."""
@@ -92,12 +101,29 @@ def order_bound(my_speed: float, opp_known_mult: float, opp_first: bool, trick_r
     return (bound, None) if faster else (None, bound)
 
 
+def order_likelihood(first, second, trick_room: bool = False) -> np.ndarray:
+    """Probabilitat que el primer es mogui abans que el segon per a cada parella de velocitats."""
+    a, b = np.asarray(first, float)[:, None], np.asarray(second, float)[None, :]
+    p = np.where(np.abs(a - b) < 1e-9, 0.5, (a > b).astype(float))
+    return 1 - p if trick_room else p
+
+
+def order_probability(first: tuple, second: tuple, trick_room: bool = False) -> float:
+    """Probabilitat que el primer es mogui abans (cada un, com View.speed_options)."""
+    return float(np.asarray(first[1]) @ order_likelihood(first[0], second[0], trick_room) @ np.asarray(second[1]))
+
+
 def apply(view, cal: "Calibrador | None", key: str, weather=None):
     """Posa a una View del rival el que se n'ha après: els multiplicadors del dany i la
     velocitat (no fa res si no n'hi ha)."""
     if cal is not None:
-        view.off_mult = (cal.offensive(key, True), cal.offensive(key, False))
-        view.def_mult = (cal.defensive(key, True), cal.defensive(key, False))
+        view.off_mult = (view.off_mult[0] * cal.offensive(key, True), view.off_mult[1] * cal.offensive(key, False))
+        view.def_mult = (view.def_mult[0] * cal.defensive(key, True), view.def_mult[1] * cal.defensive(key, False))
+        view.move_mult = {m: f * cal.offensive(key, m) for m, f in view.move_mult.items()}
+        if view.speeds is not None:
+            if key in cal._spread:
+                perfil.set_speeds(view, perfil.speeds(view.speeds.species, view.speeds.scarf, cal._spread[key]))
+            return view
         side = key.split(":")[0]
         est = cal.speed_estimate(view.species, speed_key(side, view.species),
                                  weather_key(view.species, weather), view.stats["spe"])
@@ -109,9 +135,11 @@ def apply(view, cal: "Calibrador | None", key: str, weather=None):
 class Calibrador:
     def __init__(self, prior_n: float = PRIOR_N):
         self.prior_n = prior_n
+        self.version = 0                      # canvia cada vegada que aprèn alguna cosa
         self._off: dict[tuple, list] = {}     # (clau, físic?) -> [Σr, n]
         self._def: dict[tuple, list] = {}
         self._speed: dict[tuple, list] = {}   # (clau amb forma, temps) -> [mínim, màxim]
+        self._spread: dict[str, np.ndarray] = {}   # clau -> compatibilitat de cada perfil.SPREADS
         # Comprovació en directe: qui es mou primer segons el supòsit i segons el que s'ha après.
         self.order_stats = {"torns": 0, "encert_suposit": 0.0, "encert_apres": 0.0,
                             "torns_amb_previ": 0, "encert_suposit_previ": 0.0, "encert_apres_previ": 0.0}
@@ -121,7 +149,8 @@ class Calibrador:
         s, n = table.get(key, (0.0, 0))
         return s, n
 
-    def offensive(self, key: str, physical: bool) -> float:
+    def offensive(self, key: str, physical) -> float:
+        """physical: cert, fals o un moviment amb multiplicador propi (perfil.OWN_STAT_MOVES)."""
         s, n = self._factor(self._off, (key, physical))
         return math.exp(s / (n + self.prior_n)) if n else 1.0
 
@@ -129,34 +158,55 @@ class Calibrador:
         s, n = self._factor(self._def, (key, physical))
         return math.exp(s / (n + self.prior_n)) if n else 1.0
 
-    def correction(self, att_key: str | None, dfn_key: str | None, physical: bool) -> float:
+    def correction(self, att_key: str | None, dfn_key: str | None, physical: bool, own_stat: str = "") -> float:
         """Multiplicador del dany previst d'un cop (None = Pokémon propi, ja conegut)."""
         f = 1.0
         if att_key is not None:
-            f *= self.offensive(att_key, physical)
+            f *= self.offensive(att_key, own_stat or physical)
         if dfn_key is not None:
             f *= self.defensive(dfn_key, physical)
         return f
 
     def observe(self, att_key: str | None, dfn_key: str | None, physical: bool,
-                predicted: float, real: float, hp_before: float) -> None:
-        """Aprèn d'un cop: 'predicted' és el dany de l'estimador SENSE correcció (fracció de PS)."""
+                predicted: float, real: float, hp_before: float, own_stat: str = "") -> None:
+        """Aprèn d'un cop: 'predicted' és el dany de l'estimador SENSE correcció (fracció de PS).
+        own_stat: el moviment, si fa servir una altra estadística (perfil.OWN_STAT_MOVES)."""
         if predicted <= 0.01 or real <= 0.01 or real >= hp_before - 1e-9:
             return
         r = max(-MAX_LOG, min(MAX_LOG, math.log(real / predicted)))
+        how = own_stat or physical
         if att_key is not None and dfn_key is not None:
             r_att = r - math.log(self.defensive(dfn_key, physical))
-            r_dfn = r - math.log(self.offensive(att_key, physical))
-            self._add(self._off, (att_key, physical), r_att)
+            r_dfn = r - math.log(self.offensive(att_key, how))
+            self._add(self._off, (att_key, how), r_att)
             self._add(self._def, (dfn_key, physical), r_dfn)
         elif att_key is not None:
-            self._add(self._off, (att_key, physical), r)
+            self._add(self._off, (att_key, how), r)
         elif dfn_key is not None:
             self._add(self._def, (dfn_key, physical), r)
 
-    # --- velocitat -----------------------------------------------------------------------
+    # --- velocitat amb el perfil: quins repartiments encaixen amb els ordres vistos ----------
+    def spread_likelihood(self, key: str) -> np.ndarray:
+        return self._spread.get(key, np.ones(len(perfil.SPREADS)))
+
+    def observe_order(self, first: tuple, second: tuple, trick_room: bool = False) -> None:
+        """Aprèn de qui s'ha mogut primer. Cada un: (clau o None si és propi, velocitats possibles,
+        probabilitats sense el que ja s'havia après)."""
+        prior = [np.asarray(w, float) * (1.0 if k is None else self.spread_likelihood(k))
+                 for k, _, w in (first, second)]
+        self.version += 1
+        joint = ORDER_SLIP + (1 - 2 * ORDER_SLIP) * order_likelihood(first[1], second[1], trick_room)
+        joint = prior[0][:, None] * prior[1][None, :] * joint
+        for (key, _, _), before, after in ((first, prior[0], joint.sum(1)), (second, prior[1], joint.sum(0))):
+            if key is not None:
+                ratio = np.divide(after, before, out=np.zeros_like(after), where=before > 0)
+                new = self.spread_likelihood(key) * np.where(before > 0, ratio / max(ratio.max(), 1e-12), 1.0)
+                self._spread[key] = np.maximum(new / new.max(), 1e-3)
+
+    # --- velocitat (sense el perfil) -------------------------------------------------------
     def observe_speed(self, key: str, weather: str = "", lo: float | None = None,
                       hi: float | None = None) -> None:
+        self.version += 1
         b = self._speed.setdefault((key, weather), [0.0, math.inf])
         new_lo = max(b[0], lo) if lo is not None else b[0]
         new_hi = min(b[1], hi) if hi is not None else b[1]
@@ -197,8 +247,8 @@ class Calibrador:
             s["encert_suposit_previ"] += score(predicted_assumed)
             s["encert_apres_previ"] += score(predicted_learned)
 
-    @staticmethod
-    def _add(table, key, r):
+    def _add(self, table, key, r):
+        self.version += 1
         s = table.setdefault(key, [0.0, 0])
         s[0] += r
         s[1] += 1
@@ -208,7 +258,8 @@ class Calibrador:
         out = {}
         for name, table, fn in (("ofensiu", self._off, self.offensive), ("defensiu", self._def, self.defensive)):
             for (key, phys), (_, n) in table.items():
-                out[f"{key} {name} {'físic' if phys else 'especial'}"] = {"factor": round(fn(key, phys), 2), "cops": n}
+                how = phys if isinstance(phys, str) else "físic" if phys else "especial"
+                out[f"{key} {name} {how}"] = {"factor": round(fn(key, phys), 2), "cops": n}
         for (key, weather), (lo, hi) in self._speed.items():
             out[f"{key} velocitat" + (f" ({weather})" if weather else "")] = {
                 "minim": round(lo, 1) if lo > 0 else None, "maxim": round(hi, 1) if hi < math.inf else None}

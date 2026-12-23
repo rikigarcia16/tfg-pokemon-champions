@@ -1,0 +1,59 @@
+Glimmora @ Glimmoranite
+Ability: Toxic Debris
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Power Gem
+- Earth Power
+- Sludge Wave
+- Rock Polish
+
+Salamence @ Salamencite
+Ability: Intimidate
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Earthquake
+- Fire Blast
+- Double-Edge
+- Draco Meteor
+
+Gyarados @ Rocky Helmet
+Ability: Intimidate
+Level: 50
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Thunder Wave
+- Waterfall
+- Avalanche
+- Power Whip
+
+Sylveon @ Leftovers
+Ability: Cute Charm
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Yawn
+- Mystical Fire
+- Protect
+- Hyper Voice
+
+Garchomp @ Sitrus Berry
+Ability: Rough Skin
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Stealth Rock
+- Earthquake
+- Spikes
+- Draco Meteor
+
+Gholdengo @ Choice Scarf
+Ability: Good as Gold
+Level: 50
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Shadow Ball
+- Make It Rain
+- Focus Blast
+- Trick

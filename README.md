@@ -7,6 +7,10 @@ probabilitat de guanyar torn a torn i les seves decisions comparades amb les alt
 El format es configura en un sol lloc: `agent/config.py`. Per provar-ho tot pas a pas, amb
 què s'hi ha de veure i quant tarda cada cosa: [COM_PROVAR.md](COM_PROVAR.md).
 
+També juga a **VGC** (`[Gen 9 Champions] VGC 2026 Reg M-D`, dobles, 6 trien 4), el format oficial de
+competició, amb un altre agent, altres models i el mateix informe: [vgc/README.md](vgc/README.md). La
+resta d'aquest document és d'individuals.
+
 Reg M-D està vigent del 2-12-2026 al 3-3-2027 i és Reg M-C sense prohibicions (24 Pokémon
 i 12 objectes més). El servidor local, amb la versió fixada, la continua jugant després.
 La prova de concepte es va fer a Reg M-C: vegeu *Reproduir la prova de concepte*.
@@ -25,27 +29,35 @@ pesen molt). A Windows, des de la carpeta del repositori:
    https://github.com/smogon/pokemon-showdown-client client`, `git -C client checkout 702e90d`,
    compilar-lo segons el seu README (`npm install` i `node build`) i generar la pàgina amb
    `.venv\Scripts\python.exe tools\fer_jugar_html.py`.
+5. **Models** (no es versionen): descarregar les repeticions públiques i entrenar-los. Sense, l'agent
+   d'individuals juga només amb les regles, sense informe, i el de VGC no arrenca. Els d'individuals es
+   fan amb les tres ordres de [Dades](#dades-de-partides-públiques) i
+   [Model](#model-de-probabilitat-de-guanyar); els de VGC, amb les de
+   [vgc/README.md](vgc/README.md#dades-i-models).
 
-## Demo ràpida (per ensenyar)
+## Jugar contra l'agent
 
-1. Doble clic a `1_servidor.bat` i deixar la finestra oberta (el primer cop recompila).
-2. Doble clic a `3_demo_consola.bat`: l'agent juga un combat contra el bot heurístic de
-   poke-env i, a cada torn, mostra les tres millors accions, la seva puntuació i el motiu.
-   La repetició queda a `replays_demo/` i s'obre amb doble clic (necessita internet).
+Doble clic a `2_jugar_contra_agent.bat`. En uns 20 segons (el primer cop, un parell de minuts, perquè
+compila el servidor) engega el servidor del joc, el servidor web i els dos agents, i obre el navegador a
+`http://localhost:8080/`. Allà:
 
-**Jugar contra l'agent** (`2_jugar_contra_agent.bat`, amb `1_servidor.bat` obert):
+- **Juga a individuals** o **Juga a dobles (VGC)** comencen una partida amb un clic: posen un nom i un
+  equip a l'atzar. A `/equips` es pot triar l'equip, i la portada explica com jugar amb un de propi.
+- En començar, l'agent deixa al xat l'enllaç a l'**informe de la partida**, que en acabar també s'obre sol
+  (vegeu [Informe de partida per al jugador](#informe-de-partida-per-al-jugador)).
+- Les decisions de l'agent surten a la finestra. En tancar-la, s'atura tot.
 
-1. S'obre el navegador a `http://localhost:8080/`.
-2. *Elegir nombre* (*Choose name*) → qualsevol nom (no cal contrasenya).
-3. *Editor de equipos* → *Nuevo equipo* → pestanya *Importar/Exportar*, enganxar
-   `teams/equip_b.txt` i, al selector de dalt, triar el format *[Gen 9 Champions] BSS Reg M-D*
-   (escrivint «M-D» es troba de seguida).
-4. *Buscar un usuario* → `TFGAgent` → *Retar*, amb aquest format i equip. L'agent només
-   accepta reptes del seu format: un repte a un altre format s'ignora sense avís.
-5. A la finestra de l'agent es veu el raonament de cada torn. Al xat del combat, l'agent
-   saluda i deixa l'enllaç a l'informe en començar i en acabar.
-6. En acabar cada combat s'obre al navegador l'**informe de la partida** (vegeu
-   [Informe de partida per al jugador](#informe-de-partida-per-al-jugador)).
+Cada agent juga fins a tres partides alhora: si algú més el repta, la seva comença quan n'acaba una. Si
+es recarrega la pàgina a mitja partida, s'hi torna; i si el jugador se'n va, al cap de mig minut l'agent
+posa el temporitzador. Ho engega `agent/jugar.py`, que fa servir el que ja estigui engegat (per exemple,
+`1_servidor.bat`).
+
+Per veure jugar l'agent sense navegador: `1_servidor.bat` i, quan estigui a punt, `3_demo_consola.bat`.
+Juga un combat contra el bot heurístic de poke-env i, a cada torn, mostra les tres millors accions, la
+seva puntuació i el motiu. La repetició queda a `replays_demo/` i s'obre amb doble clic (necessita
+internet).
+
+La guia [COM_PROVAR.md](COM_PROVAR.md) ho recorre tot pas a pas.
 
 El client de Showdown (`client/`, `smogon/pokemon-showdown-client`, commit `702e90d`) el
 serveix `tools/servidor_web.js`: una sola adreça per al client, els equips de prova
@@ -55,7 +67,9 @@ WebSocket). `http://localhost:8000` sol no serveix: redirigeix a `localhost.psim
 client de prova: es connecta a la mateixa adreça des d'on s'obre (també per https, a través d'un
 túnel), envia el nom d'usuari directament al servidor local i no demana res al servidor d'inicis
 de sessió oficial: ni el nom, ni la sessió, ni els equips desats al compte (fins al 21-12-2026
-aquestes dues consultes sortien igualment i el navegador les bloquejava). Tampoc no carrega la
+aquestes dues consultes sortien igualment i el navegador les bloquejava). Com que no hi ha sessió, el
+nom es recorda al navegador, i cap combat s'obre fins que han arribat els gràfics: sense això, recarregar
+la pàgina a mitja partida la perdia (24-12-2026). Tampoc no carrega la
 configuració remota de play.pokemonshowdown.com, que hi
 afegeix publicitat i scripts de seguiment de tercers (Playwire, DoubleClick, Google); els gràfics
 i les dades del Pokédex sí que es baixen de play.pokemonshowdown.com.
@@ -85,7 +99,7 @@ poke-env, sense errors. En quatre execucions el resultat ha estat estable (94–
 .venv\Scripts\python.exe -m unittest agent.test_estimator aprenentatge.test_parser aprenentatge.test_caracteristiques aprenentatge.test_precisio aprenentatge.test_simulador aprenentatge.test_qualitat aprenentatge.test_informe agent.test_servidor_web -v
 ```
 
-228 proves, repartides així:
+235 proves, repartides així:
 
 - **Estimador i agents** (`agent.test_estimator`): objectes i habilitats que canvien el dany,
   immunitats, megues, taula d'ús, pantalles, moviments amb potència pròpia (Body Press, Foul Play,
@@ -103,11 +117,13 @@ poke-env, sense errors. En quatre execucions el resultat ha estat estable (94–
   marcats es perden de veritat i el calibratge amb partides reals.
 - **Informe** (`test_informe`): narració i sort, apostrofació, frases del «per què», les tries i els
   equips que desa el servidor, escapament de l'HTML i una partida de punta a punta.
-- **Servidor web** (`agent.test_servidor_web`): clau d'invitació, camins fora del client, informes
-  per codi, equips de prova, una partida acabada a la vista prèvia, el pont al WebSocket del joc i una
-  partida sencera d'un jugador que entra pel servidor web, rep l'enllaç al xat i obre l'informe. Les
-  dues últimes necessiten el servidor del joc obert (si no hi és, se salten) i la partida sencera, que
-  no hi hagi cap altre `TFGAgent` connectat.
+- **Servidor web i jugadors** (`agent.test_servidor_web`): clau d'invitació, camins fora del client,
+  informes per codi, equips de prova, una partida acabada a la vista prèvia, el llançador (que avisi si
+  un servidor no arrenca i que ho aturi tot), els jugadors que repten quan l'agent és ple, que retiren el
+  repte o que marxen a mitja partida, i una partida sencera contra cada agent d'un jugador que entra pel
+  servidor web, rep l'enllaç al xat i obre l'informe. Set d'aquestes proves necessiten el servidor del joc
+  obert (si no hi és, se salten), i les partides senceres, que no hi hagi cap altre `TFGAgent` ni
+  `TFGAgentVGC` connectat.
 
 ## Dades de partides públiques
 
@@ -291,7 +307,7 @@ a la nota: es jutja la decisió, no el resultat. Té mode clar i fosc i es pot f
 teclat. Opcions: `--jugador` (nom o `p1`/`p2`), `--sortida`, `--anonim` (sense noms ni
 identificador), `--no-obrir` i `--sense-aprendre`.
 
-**Automàtic contra l'agent.** `2_jugar_contra_agent.bat` (`python -m agent.play_vs_human`)
+**Automàtic contra l'agent.** Amb `2_jugar_contra_agent.bat`, l'agent (`python -m agent.play_vs_human`)
 fa l'informe en acabar cada combat i el desa a `informes/web/<codi>.html`, amb un codi aleatori
 (128 bits) que només té el jugador; `informes/web/index.jsonl` diu de quina partida és cada codi.
 L'agent deixa l'enllaç al xat del combat en començar, amb la salutació (així el jugador el té
@@ -300,7 +316,7 @@ encara que tanqui el combat abans d'hora), i en acabar, i en local també l'obre
 es fa, l'enllaç mostra una pàgina d'espera que es recarrega sola; si falla, ho diu (i si la
 partida s'ha acabat a la vista prèvia, explica que no hi ha res a analitzar). L'agent per
 defecte és el que fa servir el model (`--agent heuristic` per a l'altre). Les repeticions públiques només mostren els moviments que s'han fet servir, i l'informe
-compararia menys opcions de les que hi havia: per això `1_servidor.bat` copia l'extensió
+compararia menys opcions de les que hi havia: per això, en engegar el servidor, es copia l'extensió
 `tools/showdown/tfg-equips.ts` al servidor, que en acabar cada combat de `TFGAgent` desa els
 equips, els tres Pokémon triats per cada jugador i el que han triat a cada torn, a
 `showdown/logs/tfg/`. L'informe fa servir l'equip complet i les tries del jugador, però no els de
@@ -340,16 +356,16 @@ està corregit. Les dades de cada informe i una mostra de pàgines són a
 
 ## Prova amb jugadors
 
-`4_prova_amb_jugadors.bat` (amb `1_servidor.bat` obert; `python -m agent.prova_jugadors`)
-prepara la prova pilot amb 3–5 jugadors: engega el servidor web amb una clau d'invitació nova, un
-túnel de Cloudflare perquè s'hi pugui entrar des de qualsevol lloc, i l'agent, que accepta fins a
-3 partides alhora. Escriu l'enllaç d'invitació, que també desa a `informes/web/convidacio.txt`.
+`4_prova_amb_jugadors.bat` (`python -m agent.prova_jugadors`) prepara la prova pilot amb 3–5
+jugadors: engega el servidor del joc, el servidor web amb una clau d'invitació nova, un túnel de
+Cloudflare perquè s'hi pugui entrar des de qualsevol lloc, i els dos agents, que accepten fins a
+3 partides alhora cadascun. Cada jugador obre l'enllaç i clica un dels dos botons. Escriu l'enllaç d'invitació, que també desa a `informes/web/convidacio.txt`.
 
 - Cal `cloudflared` (`winget install --id Cloudflare.cloudflared`, o deixar-lo a
   `tools/cloudflared/`). És un túnel ràpid: no cal compte, l'adreça (`*.trycloudflare.com`) canvia
   cada vegada i el túnel es tanca en acabar. Sense túnel: `4_prova_amb_jugadors.bat --lan`
   (mateixa xarxa) o `--local` (només aquest ordinador, per provar el circuit de la invitació
-  sense cloudflared). Altres opcions: `--port`, `--partides`, `--simultanies`, `--team`.
+  sense cloudflared). Altres opcions: `--port`, `--partides`, `--simultanies`.
 - **Seguretat.** Tot el servidor web, llevat dels informes, demana la galeta que es dona en entrar
   amb l'enllaç d'invitació: sense, respon 403, també al WebSocket. Cada informe té el seu codi
   aleatori. El servidor del joc no s'exposa: només el servidor web, que fa de pont. El servidor
@@ -508,7 +524,7 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `tools/validate.js` | Valida un equip contra un format: `node tools/validate.js <format> <fitxer>` |
 | `tools/megapedres.js` | Llista les megapedres de Champions i la forma que donen a cada espècie |
 | `tools/motor_torn.js` | Juga un torn concret amb el motor de Showdown, per comparar-hi el simulador |
-| `tools/showdown/tfg-equips.ts` | Extensió del servidor: desa els equips dels combats de `TFGAgent` per a l'informe i el deixa escriure al xat dels combats (la copia `1_servidor.bat`) |
+| `tools/showdown/tfg-equips.ts` | Extensió del servidor: desa els equips dels combats de `TFGAgent` per a l'informe i el deixa escriure al xat dels combats (es copia en engegar el servidor) |
 | `tools/servidor_web.js` | Servidor web: client, equips de prova, informes per codi i pont al servidor del joc, amb clau d'invitació |
 | `tools/fer_jugar_html.py` | Genera `jugar.html`: el client de prova que es connecta a la mateixa adreça, sense publicitat |
 | `agent/config.py` | Format que juga l'agent |
@@ -525,7 +541,8 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `agent/banc.py` | Banc de proves: tots els parells d'equips del metajoc contra cada rival |
 | `agent/resum_banc.py` | Taula resum de diverses execucions del banc, amb els intervals per equips (`results/banc_23-12/resum.md`) |
 | `agent/play_vs_human.py` | Jugar contra una persona: decisions narrades, enllaç a l'informe al xat i informe en acabar cada combat |
-| `agent/prova_jugadors.py` | Prova amb jugadors: servidor web amb clau d'invitació, túnel i agent |
+| `agent/jugar.py` | Jugar amb un doble clic: engega els dos servidors i els dos agents i obre el navegador |
+| `agent/prova_jugadors.py` | Prova amb jugadors: el mateix, amb una clau d'invitació i un túnel |
 | `agent/test_servidor_web.py` | Proves del servidor web i del lliurament de l'informe (amb una partida sencera) |
 | `agent/demo.py`, `agent/pilot.py` | Combat narrat contra el bot de poke-env i prova mínima amb jugadors aleatoris |
 | `agent/test_estimator.py` | Proves de l'estimador |
@@ -560,6 +577,9 @@ poke-env fa jugar pitjor). Escriu `aprenentatge/models/accio.json`
 | `aprenentatge/revisar_informes.py` | Revisió de l'informe amb les 617 partides de prova (`results/informe_revisio/`) |
 | `aprenentatge/models/` | Model entrenat i llista de columnes (no es versiona) |
 | `teams/` | Equips de prova validats per a Reg M-D (i M-C); `teams/meta/`: 10 equips del metajoc per jugar-hi; `teams/banc/`: els 40 del banc de proves |
+| `vgc/` | Mode VGC (dobles): agent, models, informe, banc de proves i les seves proves. Cada fitxer, a [vgc/README.md](vgc/README.md) |
+| `teams/vgc/` | Els 30 equips de VGC Reg M-D més fets servir el desembre del 2026 |
+| `results/vgc/` | Mesures del mode VGC: models, motor, informe i combats |
 | `memoria/` | Memòria del TFG, figures i Product Vision Board (figures: `memoria/font/figures.py`; captures de l'informe: `memoria/font/captures_informe.py`) |
 | `notes/` | Notes de treball de cada pas |
 | `prova_jugadors/` | Protocol, full de consentiment i qüestionari de la prova pilot |
@@ -612,6 +632,23 @@ git -C showdown checkout cbdc851
 - numpy i scipy reserven memòria per a tots els fils del processador encara que no els facin servir:
   amb 24 fils, 1,6 GB per procés. Amb molts processos alhora, Windows es quedava sense memòria virtual
   (WinError 1455). Amb `OPENBLAS_NUM_THREADS=1`, que es posa als `__init__.py`, en reserven 0,14.
+- Un model pot fer trampa i donar bones mesures. A VGC, el de victòria marcava quins Pokémon no sortirien
+  en tota la partida, i això gairebé sempre vol dir que es guanya sense necessitar-los. No ho van avisar les
+  mesures, sinó una situació de prova que va deixar de tenir sentit.
+- Separar entrenament i prova per data no n'hi ha prou si hi juguen els mateixos: cinc comptes surten a més
+  de la meitat de les repeticions de VGC, i el model que prediu què farà un jugador semblava encertar-ne el
+  51%. Amb jugadors que no havia vist mai, el 41%.
+- Tots els models que es fan servir junts en una prova han de tenir el mateix tall de data. El de victòria i
+  el de les jugades en tenien dos de diferents, i l'informe es comprovava amb partides que un dels dos ja
+  havia vist.
+- La millor de moltes jugades valorades amb error sembla millor del que és. A dobles, quan el simulador diu
+  que se'n perden fins a 10 punts, a les partides reals no es perd res que es pugui mesurar; quan en diu 20 o
+  més, se'n perd la meitat. Sense corregir-ho, l'informe marcava errors que no ho eren.
+- Si engegar-ho demana dues finestres, un nom, un equip i un repte a mà, qui ho prova no sap què ha de fer.
+  Ara és un doble clic i un botó (`agent/jugar.py`), i provar-ho com un jugador va destapar quatre errors
+  que les proves automàtiques no veien.
+- poke-env comença a escoltar el servidor abans que la classe de l'agent s'acabi de crear: si hi ha un combat
+  a mitges, peta. Cal crear-lo amb `start_listening=False` i connectar-lo al final (`HumanMixin.connect`).
 
 ## Limitacions conegudes (feina del TFG)
 

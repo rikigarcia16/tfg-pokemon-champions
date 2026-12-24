@@ -1,0 +1,365 @@
+{
+ "_nota": "Els 30 equips de VGC Reg M-D més fets servir el desembre del 2026, segons el full de càlcul públic de Hibiki (@openvgcengine, https://openvgcengine.dev/). Cada enllaç porta a l'equip original.",
+ "equips": {
+  "vgc01": {
+   "titol": "Mega Charizard + Regidrago - Tailwind",
+   "enllac": "https://pokepast.es/a62b1c8480d7a02d",
+   "pokemon": [
+    "Regidrago",
+    "Whimsicott",
+    "Rillaboom",
+    "Gholdengo",
+    "Charizard",
+    "Sneasler"
+   ]
+  },
+  "vgc02": {
+   "titol": "Mega Froslass + Heatran",
+   "enllac": "https://pokepast.es/8a99b27f6dd50ab3",
+   "pokemon": [
+    "Froslass",
+    "Regieleki",
+    "Garchomp",
+    "Rillaboom",
+    "Primarina",
+    "Heatran"
+   ]
+  },
+  "vgc03": {
+   "titol": "Mega Salamence / Mega Raichu - Tailwind",
+   "enllac": "https://pokepast.es/c580161393634298",
+   "pokemon": [
+    "Salamence",
+    "Heatran",
+    "Raichu",
+    "Sneasler",
+    "Primarina",
+    "Rillaboom"
+   ]
+  },
+  "vgc04": {
+   "titol": "Mega Floette / Mega Raichu",
+   "enllac": "https://pokepast.es/35e51b9c89b174d3",
+   "pokemon": [
+    "Regirock",
+    "Rillaboom",
+    "Floette-Eternal",
+    "Incineroar",
+    "Basculegion",
+    "Raichu"
+   ]
+  },
+  "vgc05": {
+   "titol": "Mega Camerupt / Mega Raichu - Trick Room",
+   "enllac": "https://pokepast.es/ee86aa91a216a0ab",
+   "pokemon": [
+    "Farigiraf",
+    "Primarina",
+    "Incineroar",
+    "Rillaboom",
+    "Camerupt",
+    "Raichu"
+   ]
+  },
+  "vgc06": {
+   "titol": "Mega Floette / Mega Garchomp",
+   "enllac": "https://pokepast.es/413319948d694ee3",
+   "pokemon": [
+    "Incineroar",
+    "Rillaboom",
+    "Basculegion",
+    "Sneasler",
+    "Floette-Eternal",
+    "Garchomp"
+   ]
+  },
+  "vgc07": {
+   "titol": "Mega Froslass / Mega Latias",
+   "enllac": "https://pokepast.es/51c7254e943e2de1",
+   "pokemon": [
+    "Froslass",
+    "Sneasler",
+    "Regieleki",
+    "Heatran",
+    "Rillaboom",
+    "Latias"
+   ]
+  },
+  "vgc08": {
+   "titol": "Mega Metagross + Regidrago - Tailroom",
+   "enllac": "https://pokepast.es/fa40fd620f80b8ef",
+   "pokemon": [
+    "Regidrago",
+    "Sneasler",
+    "Whimsicott",
+    "Metagross",
+    "Indeedee-F",
+    "Basculegion-F"
+   ]
+  },
+  "vgc09": {
+   "titol": "Mega Heatran / Mega Garchomp - Snow",
+   "enllac": "https://pokepast.es/8e29de67f51b2f72",
+   "pokemon": [
+    "Heatran",
+    "Rillaboom",
+    "Ninetales-Alola",
+    "Basculegion",
+    "Garchomp",
+    "Regieleki"
+   ]
+  },
+  "vgc10": {
+   "titol": "Mega Heatran / Mega Raichu - Snow Tailwind",
+   "enllac": "https://pokepast.es/999f404a263ded4e",
+   "pokemon": [
+    "Heatran",
+    "Latios",
+    "Annihilape",
+    "Ninetales-Alola",
+    "Rillaboom",
+    "Raichu"
+   ]
+  },
+  "vgc11": {
+   "titol": "Mega Glimmora / Mega Staraptor - Tailwind",
+   "enllac": "https://pokepast.es/ef8562d0298fc290",
+   "pokemon": [
+    "Heatran",
+    "Primarina",
+    "Rillaboom",
+    "Dragapult",
+    "Glimmora",
+    "Staraptor"
+   ]
+  },
+  "vgc12": {
+   "titol": "Mega Tyranitar / Mega Staraptor - Sand Tailwind",
+   "enllac": "https://pokepast.es/29391467ffde9b9f",
+   "pokemon": [
+    "Tyranitar",
+    "Excadrill",
+    "Gholdengo",
+    "Milotic",
+    "Sinistcha",
+    "Staraptor"
+   ]
+  },
+  "vgc13": {
+   "titol": "Mega Staraptor / Mega Heatran - Tailroom",
+   "enllac": "https://pokepast.es/a35368cd3ef6214d",
+   "pokemon": [
+    "Staraptor",
+    "Heatran",
+    "Rillaboom",
+    "Primarina",
+    "Regidrago",
+    "Farigiraf"
+   ]
+  },
+  "vgc14": {
+   "titol": "Mega Staraptor + Heatran - Snow Tailroom",
+   "enllac": "https://pokepast.es/ac459f3461566891",
+   "pokemon": [
+    "Heatran",
+    "Ninetales-Alola",
+    "Basculegion",
+    "Staraptor",
+    "Farigiraf",
+    "Regidrago"
+   ]
+  },
+  "vgc15": {
+   "titol": "Mega Raichu / Mega Staraptor - Tailwind",
+   "enllac": "https://pokepast.es/5c98d181b72f95a0",
+   "pokemon": [
+    "Raichu",
+    "Staraptor",
+    "Kingambit",
+    "Primarina",
+    "Rillaboom",
+    "Heatran"
+   ]
+  },
+  "vgc16": {
+   "titol": "Mega Floette / Mega Charizard - Tailwind",
+   "enllac": "https://pokepast.es/c384520d582a341e",
+   "pokemon": [
+    "Whimsicott",
+    "Garchomp",
+    "Floette-Eternal",
+    "Basculegion",
+    "Charizard",
+    "Incineroar"
+   ]
+  },
+  "vgc17": {
+   "titol": "Mega Raichu + Regidrago - Tailwind",
+   "enllac": "https://pokepast.es/61fa0fce93e2a021",
+   "pokemon": [
+    "Basculegion",
+    "Raichu",
+    "Gholdengo",
+    "Incineroar",
+    "Regidrago",
+    "Whimsicott"
+   ]
+  },
+  "vgc18": {
+   "titol": "Mega Salamence / Mega Heatran",
+   "enllac": "https://pokepast.es/f98f4f195deba579",
+   "pokemon": [
+    "Salamence",
+    "Heatran",
+    "Rillaboom",
+    "Basculegion",
+    "Sneasler",
+    "Regieleki"
+   ]
+  },
+  "vgc19": {
+   "titol": "Mega Gardevoir / Mega Gengar - Tailroom",
+   "enllac": "https://pokepast.es/a3846a389fb60021",
+   "pokemon": [
+    "Whimsicott",
+    "Regidrago",
+    "Sneasler",
+    "Indeedee-F",
+    "Gardevoir",
+    "Gengar"
+   ]
+  },
+  "vgc20": {
+   "titol": "Mega Raichu / Mega Golisopod - Rain Tailwind",
+   "enllac": "https://pokepast.es/575df0c9cfb34ec8",
+   "pokemon": [
+    "Raichu",
+    "Archaludon",
+    "Golisopod",
+    "Pelipper",
+    "Grimmsnarl",
+    "Basculegion"
+   ]
+  },
+  "vgc21": {
+   "titol": "Mega Salamence / Mega Tyranitar - Sand Tailwind",
+   "enllac": "https://pokepast.es/9c42b41dea1f8f6f",
+   "pokemon": [
+    "Primarina",
+    "Salamence",
+    "Tyranitar",
+    "Excadrill",
+    "Rillaboom",
+    "Sneasler"
+   ]
+  },
+  "vgc22": {
+   "titol": "Mega Floette / Mega Charizard - Tailwind",
+   "enllac": "https://pokepast.es/100b9f517f68284e",
+   "pokemon": [
+    "Whimsicott",
+    "Regidrago",
+    "Floette-Eternal",
+    "Gliscor",
+    "Charizard",
+    "Kingambit"
+   ]
+  },
+  "vgc23": {
+   "titol": "Mega Charizard + Garchomp - Tailwind",
+   "enllac": "https://pokepast.es/c1d360998d62a7a1",
+   "pokemon": [
+    "Whimsicott",
+    "Charizard",
+    "Garchomp",
+    "Kingambit",
+    "Sneasler",
+    "Basculegion"
+   ]
+  },
+  "vgc24": {
+   "titol": "Mega Gengar / Mega Raichu",
+   "enllac": "https://pokepast.es/ead11675d55aaa51",
+   "pokemon": [
+    "Gengar",
+    "Kommo-o",
+    "Incineroar",
+    "Primarina",
+    "Rillaboom",
+    "Raichu"
+   ]
+  },
+  "vgc25": {
+   "titol": "Mega Gengar + Regidrago - Snow",
+   "enllac": "https://pokepast.es/88799a8b179a059e",
+   "pokemon": [
+    "Gengar",
+    "Regidrago",
+    "Ninetales-Alola",
+    "Rillaboom",
+    "Kingambit",
+    "Sneasler"
+   ]
+  },
+  "vgc26": {
+   "titol": "Mega Raichu / Mega Staraptor - Tailwind",
+   "enllac": "https://pokepast.es/5bcb8233bcd672c8",
+   "pokemon": [
+    "Raichu",
+    "Staraptor",
+    "Rillaboom",
+    "Basculegion",
+    "Heatran",
+    "Sylveon"
+   ]
+  },
+  "vgc27": {
+   "titol": "Mega Froslass + Heatran",
+   "enllac": "https://pokepast.es/919baa44f79ca395",
+   "pokemon": [
+    "Regice",
+    "Froslass",
+    "Regieleki",
+    "Basculegion",
+    "Heatran",
+    "Scrafty"
+   ]
+  },
+  "vgc28": {
+   "titol": "Mega Raichu / Mega Staraptor",
+   "enllac": "https://pokepast.es/85154fd2fddc3e44",
+   "pokemon": [
+    "Raichu",
+    "Staraptor",
+    "Dondozo",
+    "Glimmora",
+    "Tatsugiri",
+    "Heatran"
+   ]
+  },
+  "vgc29": {
+   "titol": "Mega Froslass + Heatran - Tailwind",
+   "enllac": "https://pokepast.es/cac47d14ef15e41a",
+   "pokemon": [
+    "Basculegion",
+    "Sneasler",
+    "Heatran",
+    "Froslass",
+    "Whimsicott",
+    "Kingambit"
+   ]
+  },
+  "vgc30": {
+   "titol": "Mega Raichu / Mega Staraptor - Tailwind",
+   "enllac": "https://pokepast.es/edbe4a07904c175a",
+   "pokemon": [
+    "Gholdengo",
+    "Primarina",
+    "Arcanine-Hisui",
+    "Rillaboom",
+    "Raichu",
+    "Staraptor"
+   ]
+  }
+ }
+}

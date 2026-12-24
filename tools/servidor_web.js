@@ -9,7 +9,8 @@
  * Què serveix:
  *   /                       -> /jugar.html, el client web de Showdown (client/play.pokemonshowdown.com)
  *   /<fitxer del client>    -> els fitxers del client, sense llistar carpetes
- *   /equips                 -> equips de prova per copiar al Teambuilder (teams/)
+ *   /equips                 -> equips de prova (teams/), amb un botó per jugar-hi amb un clic
+ *   /equips.json            -> els mateixos equips, per al botó (el client: tools/fer_jugar_html.py)
  *   /informes/<codi>.html   -> l'informe d'una partida (informes/web/), amb una pàgina d'espera
  *                              mentre es fa. El codi és aleatori i només el té el jugador.
  *   /showdown/...           -> el servidor de Showdown (127.0.0.1:8000), també el WebSocket
@@ -31,6 +32,11 @@ const ROOT = path.resolve(__dirname, '..');
 const CLIENT = path.join(ROOT, 'client', 'play.pokemonshowdown.com');
 const REPORTS = path.join(ROOT, 'informes', 'web');
 const TEAMS = [path.join(ROOT, 'teams', 'meta'), path.join(ROOT, 'teams')];
+const VGC_TEAMS = path.join(ROOT, 'teams', 'vgc');      // dobles: equips.json en diu el títol i d'on surt cadascun
+const MODES = {
+	bss: {nom: 'Individuals (BSS)', format: 'gen9championsbssregmd', nomFormat: '[Gen 9 Champions] BSS Reg M-D', agent: 'TFGAgent'},
+	vgc: {nom: 'Dobles (VGC)', format: 'gen9championsvgc2026regmd', nomFormat: '[Gen 9 Champions] VGC 2026 Reg M-D', agent: 'TFGAgentVGC'},
+};
 
 function option(name, fallback) {
 	const i = process.argv.indexOf(name);
@@ -100,8 +106,8 @@ function page(title, body, extraHead = '') {
 		`<title>${title}</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:12vh auto;` +
 		'padding:0 20px;color:#1f2328;background:#fff}p,li{color:#424a53}pre{background:#f6f8fa;padding:12px;' +
 		'border-radius:8px;overflow:auto;font-size:13px}button{font:inherit;padding:4px 12px;cursor:pointer}' +
-		'h2{margin-top:32px}@media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}' +
-		'p,li{color:#9198a1}pre{background:#161b22}}</style></head><body>' + body + '</body></html>';
+		'h2{margin-top:32px}a{color:#0969da}@media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}' +
+		'p,li{color:#9198a1}pre{background:#161b22}a{color:#4493f8}}</style></head><body>' + body + '</body></html>';
 }
 
 function send(res, status, html, headers = {}) {
@@ -179,27 +185,58 @@ function esc(text) {
 	return String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 }
 
+// Els equips d'una carpeta: {id, mode, titol, especies, text}. L'identificador és el nom del fitxer.
+function readTeams(dir, mode, titles = {}) {
+	let names = [];
+	try {
+		names = fs.readdirSync(dir).filter(n => n.endsWith('.txt')).sort();
+	} catch {}
+	return names.map(name => {
+		const id = name.slice(0, -4);
+		const text = fs.readFileSync(path.join(dir, name), 'utf-8').trim();
+		const especies = text.split(/\r?\n\r?\n/).map(b => b.split(/\r?\n/)[0].split(' @ ')[0].trim()).filter(Boolean);
+		return {id, mode, titol: titles[id] ? titles[id].titol : '', especies, text};
+	});
+}
+
+function allTeams() {
+	let titles = {};
+	try {
+		titles = JSON.parse(fs.readFileSync(path.join(VGC_TEAMS, 'equips.json'), 'utf-8')).equips;
+	} catch {}
+	return [...TEAMS.flatMap(dir => readTeams(dir, 'bss')), ...readTeams(VGC_TEAMS, 'vgc', titles)];
+}
+
+function teamBlock(t) {
+	const species = t.especies.join(', ');
+	return `<h2>${esc(t.titol || species)}</h2>${t.titol ? `<p>${esc(species)}</p>` : ''}` +
+		`<p><a class="juga" href="/jugar.html?equip=${encodeURIComponent(t.id)}">Juga amb aquest equip</a> ` +
+		`<button type="button" onclick="copia(this)">Copia l'equip</button></p><pre>${esc(t.text)}</pre>`;
+}
+
 function teamsPage(res) {
-	const blocks = [];
-	for (const dir of TEAMS) {
-		let names = [];
-		try {
-			names = fs.readdirSync(dir).filter(n => n.endsWith('.txt')).sort();
-		} catch {}
-		for (const name of names) {
-			const text = fs.readFileSync(path.join(dir, name), 'utf-8').trim();
-			const species = text.split(/\r?\n\r?\n/).map(b => b.split(/\r?\n/)[0].split(' @ ')[0].trim()).filter(Boolean);
-			blocks.push(`<h2>${esc(species.join(', '))}</h2>` +
-				`<button type="button" onclick="copia(this)">Copia l'equip</button><pre>${esc(text)}</pre>`);
-		}
-	}
+	const teams = allTeams();
+	const blocks = mode => teams.filter(t => t.mode === mode).map(teamBlock).join('');
 	send(res, 200, page('Equips de prova', '<h1>Equips de prova</h1>' +
-		'<p>Copia un equip i, al client, ves a <b>Teambuilder</b> / <b>Editor de equipos</b> → <b>New Team</b> / ' +
-		'<b>Nuevo equipo</b> → pestanya <b>Import/Export</b> / <b>Importar/Exportar</b>, i enganxa\'l. Al selector ' +
-		'de dalt, tria el format <b>[Gen 9 Champions] BSS Reg M-D</b> (escriu «M-D» per trobar-lo).</p>' +
-		blocks.join('') +
-		'<script>function copia(b){navigator.clipboard.writeText(b.nextElementSibling.textContent)' +
-		'.then(function(){b.textContent="Copiat!";setTimeout(function(){b.textContent="Copia l\'equip"},1500)})}</script>'));
+		'<p>Clica <b>Juga amb aquest equip</b> i comença una partida contra l\'agent: no cal fer res més.</p>' +
+		'<p><a href="#individuals">Individuals (BSS)</a> · <a href="#vgc">Dobles (VGC)</a></p>' +
+		'<details><summary>Fer-ho a mà, o canviar l\'equip</summary><p>Copia l\'equip i, al client, ves a ' +
+		'<b>Teambuilder</b> / <b>Editor de equipos</b> → <b>New Team</b> / <b>Nuevo equipo</b> → pestanya ' +
+		'<b>Import/Export</b> / <b>Importar/Exportar</b>, i enganxa\'l. Al selector de dalt, tria el format (escriu ' +
+		'«M-D» per trobar-lo). Després busca l\'agent i repta\'l amb el mateix format:</p><ul>' +
+		Object.values(MODES).map(m => `<li>${esc(m.nom)}: <b>${esc(m.nomFormat)}</b>, contra ${esc(m.agent)}.</li>`).join('') +
+		'</ul></details>' +
+		'<h1 id="individuals">Individuals (BSS)</h1>' + blocks('bss') +
+		'<h1 id="vgc">Dobles (VGC)</h1><p>Els 30 equips més fets servir el desembre del 2026, recollits per ' +
+		'<a href="https://openvgcengine.dev/">Hibiki (@openvgcengine)</a>.</p>' + blocks('vgc') +
+		'<script>function copia(b){navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent)' +
+		'.then(function(){b.textContent="Copiat!";setTimeout(function(){b.textContent="Copia l\'equip"},1500)})}</script>',
+	'<style>.juga{display:inline-block;padding:6px 14px;border-radius:8px;background:#1a7f37;color:#fff;font-weight:600;' +
+		'text-decoration:none}.juga:hover,.juga:focus-visible{background:#116329}</style>'));
+}
+
+function teamsJson(res) {
+	send(res, 200, JSON.stringify({modes: MODES, equips: allTeams()}), {'Content-Type': 'application/json; charset=utf-8'});
 }
 
 // ------------------------------------------------------------------ servidor del joc
@@ -224,7 +261,7 @@ function proxyHttp(req, res) {
 	up.on('error', () => {
 		if (!res.headersSent) {
 			send(res, 502, page('Sense servidor', '<h1>El servidor del joc no respon</h1>' +
-				'<p>Cal tenir obert <code>1_servidor.bat</code>.</p>'));
+				'<p>A l\'ordinador del TFG, s\'engega amb <code>2_jugar_contra_agent.bat</code>.</p>'));
 		} else {
 			res.destroy();
 		}
@@ -288,6 +325,7 @@ function handle(req, res) {
 		return res.end();
 	}
 	if (p === '/equips' || p === '/equips.html') return teamsPage(res);
+	if (p === '/equips.json') return teamsJson(res);
 	const file = clientFile(p);
 	if (!file) return notFound(res);
 	serveFile(req, res, file);

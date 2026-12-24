@@ -12,8 +12,8 @@ Grau d'Enginyeria Informàtica, Universitat Rovira i Virgili.
 
 ## Què és aquesta prova
 
-El TFG és un agent que juga a Pokémon Champions (format BSS Reg M-D) en un servidor de Pokémon
-Showdown propi, i un **informe de partida** que, en acabar, explica al jugador com ha anat la
+El TFG és un agent que juga a Pokémon Champions (individuals, BSS, o dobles, VGC; Reg M-D) en un
+servidor de Pokémon Showdown propi, i un **informe de partida** que, en acabar, explica al jugador com ha anat la
 partida i quines decisions podia millorar. Aquesta prova serveix per saber si l'informe s'entén i
 és útil, i per millorar-lo. No t'avalua a tu com a jugador.
 
@@ -27,8 +27,9 @@ En total, uns 30–40 minuts. **No es grava ni àudio ni vídeo**: només prenc 
 
 ## Quines dades es recullen
 
-- El **nom d'usuari** que triïs al servidor de la prova. Et demano que no sigui el teu nom real ni
-  el teu usuari d'altres llocs.
+- El **nom d'usuari** amb què juguis al servidor de la prova. Se'n posa un de provisional
+  («Jugador» i un número); si te'l canvies, et demano que no sigui el teu nom real ni el teu usuari
+  d'altres llocs.
 - El teu **equip** i el **desenvolupament de les partides**: els moviments i canvis que tries a cada
   torn (també els que no s'arriben a fer) i el resultat.
 - L'**informe** de cada partida, que es fa a partir d'això.

@@ -1220,7 +1220,8 @@ def headline(r: dict) -> list[str]:
     if s["jutjades"]:
         ref = s["referencia"].get("precisio")
         ref_txt = f" (la mitjana dels jugadors és de {ref:.0f})" if ref else ""
-        out.append(f"La teva precisió ha estat de {s['precisio']:.0f}{ref_txt}: has triat la millor opció "
+        encert = r.get("textos", {}).get("encert", "has triat la millor opció")          # a VGC es compta diferent
+        out.append(f"La teva precisió ha estat de {s['precisio']:.0f}{ref_txt}: {encert} "
                    f"en {s['encerts']} de les {s['jutjades']} decisions que es poden comparar.")
     want = 1 if r["resultat"] == "victoria" else -1
     key = [m for m in r["moments"] if m["canvi"] * want > 0]
@@ -1230,10 +1231,10 @@ def headline(r: dict) -> list[str]:
                    f"{m['win_despres']:.0f}%), sobretot {per(m['frase'])}.")
     worst = max(r["decisions"], key=lambda d: d["perdua"], default=None)
     if worst is not None and worst["perdua"] >= DECISION_LABELS[-1][0]:
-        when, best = f"al torn {worst['torn']}", worst["nom_millor"]
+        when, best = f"al torn {worst['torn']}", worst.get("curt_millor") or worst["nom_millor"]
         if worst["entrada"]:
             when, best = f"{when}, després del KO", best.removeprefix(ENTRY)
-        out.append(f"La decisió que més t'ha costat: {when}, {worst['nom_triada']} en lloc {de(best)} "
+        out.append(f"La decisió que més t'ha costat: {when}, {worst.get('curt_triada') or worst['nom_triada']} en lloc {de(best)} "
                    f"({shown_loss(worst['perdua']):.0f} punts menys).")
     return out
 

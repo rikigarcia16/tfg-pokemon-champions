@@ -7,14 +7,18 @@ verifica amb la clau que l'extensió del servidor (tools/showdown/tfg-equips.ts)
 showdown/logs/tfg/agent.clau: el servidor només deixa xatejar als combats els usuaris
 registrats. No va per missatge privat: el servidor no en deixa rebre als jugadors sense registrar.
 
-Normalment es llança amb 2_jugar_contra_agent.bat (amb 1_servidor.bat obert), que també engega
-el servidor web (tools/servidor_web.js): el client, els informes i el joc a la mateixa adreça.
+Normalment es llança amb 2_jugar_contra_agent.bat (agent/jugar.py), que també engega l'agent de
+dobles, el servidor del joc i el servidor web (tools/servidor_web.js): el client, els informes i el
+joc a la mateixa adreça.
 A mà:
 1. Engegar el servidor del joc:   1_servidor.bat
 2. Engegar el servidor web:       tools\\node-v22.11.0-win-x64\\node.exe tools\\servidor_web.js
 3. Engegar l'agent:               python -m agent.play_vs_human
-4. Obrir http://localhost:8080/, triar un nom i reptar "TFGAgent" al format
-   [Gen 9 Champions] BSS Reg M-D amb un equip legal (n'hi ha a http://localhost:8080/equips).
+4. Obrir http://localhost:8080/ i clicar «Juga a individuals». Amb un equip propi: triar un nom i
+   reptar "TFGAgent" al format [Gen 9 Champions] BSS Reg M-D.
+
+Pot jugar tres partides alhora (--simultanies). Si algú el repta quan ja hi és, la seva comença quan n'acaba una; i
+si un jugador marxa a mitja partida, l'agent posa el temporitzador per no quedar-se esperant.
 
 Cada informe es desa a informes/web/<codi>.html amb un codi aleatori: l'enllaç només el té el
 jugador. informes/web/index.jsonl diu de quina partida és cada codi (privat, no se serveix).
@@ -43,6 +47,7 @@ from pathlib import Path
 
 from poke_env import AccountConfiguration
 from poke_env.concurrency import POKE_LOOP
+from poke_env.data import to_id_str
 
 from . import rival
 from .config import FORMAT, FORMAT_NAME
@@ -90,14 +95,16 @@ def index_report(code: str, battle) -> None:
         fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
-def launch_report(battle, code: str, open_browser: bool = True) -> tuple[Path, subprocess.Popen, threading.Thread]:
+def launch_report(battle, code: str, open_browser: bool = True, module: str = "aprenentatge.informe",
+                  format_name: str = FORMAT_NAME) -> tuple[Path, subprocess.Popen, threading.Thread]:
     """Fa l'informe per al jugador humà en un procés a part (l'agent pot començar una altra
-    partida mentrestant). Si falla, deixa <codi>.err perquè l'enllaç ho digui."""
+    partida mentrestant). Si falla, deixa <codi>.err perquè l'enllaç ho digui.
+    module: el que fa l'informe (vgc.informe per a dobles, amb les mateixes opcions)."""
     log_path = save_log(battle)
     WEB_REPORTS.mkdir(parents=True, exist_ok=True)
     out = WEB_REPORTS / f"{code}.html"
-    cmd = [sys.executable, "-m", "aprenentatge.informe", str(log_path), "--jugador", human_side(battle),
-           "--format", FORMAT_NAME, "--sortida", str(out), "--esperar-equips", "5"]
+    cmd = [sys.executable, "-m", module, str(log_path), "--jugador", human_side(battle),
+           "--format", format_name, "--sortida", str(out), "--esperar-equips", "5"]
     if not open_browser:
         cmd.append("--no-obrir")
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
@@ -122,15 +129,15 @@ def launch_report(battle, code: str, open_browser: bool = True) -> tuple[Path, s
     return out, proc, thread
 
 
-def narrate(entry: dict) -> None:
+def narrate(entry: dict, rival_name: str) -> None:
     """Escriu una decisió de l'agent: amb el valor de cada opció (agent amb el model) o amb la
     puntuació i el motiu de les regles (agent heurístic, o quan el model no pot decidir)."""
     if entry["type"] == "team preview":
-        print(f"\n[Vista prèvia] triats: {', '.join(entry['chosen'])}")
+        print(f"\n[{rival_name} · vista prèvia] triats: {', '.join(entry['chosen'])}")
         return
     cands = entry.get("candidates") or []
     if cands and "value" in cands[0]:
-        print(f"\n[Torn {entry['turn']}] {entry['type']} · probabilitat de guanyar ara: {entry['win_now']:.0f}%")
+        print(f"\n[{rival_name} · torn {entry['turn']}] {entry['type']} · probabilitat de guanyar ara: {entry['win_now']:.0f}%")
         for c in cands[:4]:
             mark = "->" if c["action"] == entry["chosen"] else "  "
             print(f"  {mark} {c['action']:<30} {c['value']:5.1f}%")
@@ -142,17 +149,86 @@ def narrate(entry: dict) -> None:
             print("     s'espera del rival: " + ", ".join(f"{e['action']} ({round(100 * e['p'])}%)"
                                                      for e in expected))
         return
-    print(f"\n[Torn {entry['turn']}] {entry.get('context') or entry['type']}")
+    print(f"\n[{rival_name} · torn {entry['turn']}] {entry.get('context') or entry['type']}")
     for c in cands[:3]:
         mark = "->" if c["action"] == entry["chosen"] else "  "
         print(f"  {mark} {c['action']:<24} {c['score']:>6.2f}  {c['reason']}")
 
 
-class ReportMixin:
+class HumanMixin:
+    """Jugar contra persones sense deixar ningú esperant un combat que no avança."""
+    start_seconds = 15.0             # el que pot tardar a obrir-se un combat acceptat
+    away_seconds = 30.0              # el que s'espera un jugador que ha marxat abans de posar el temporitzador
+
+    def __init__(self, *args, **kwargs):
+        self._away: dict[str, bool] = {}          # combats sense el jugador -> si ja hi ha el temporitzador
+        super().__init__(*args, **{**kwargs, "start_listening": False})
+
+    def connect(self) -> None:
+        """Entra al servidor, un cop l'agent ja ho té tot a punt: si s'havia tancat a mitja partida, el servidor
+        l'hi torna a posar de seguida i la segueix on era."""
+        self.ps_client._listening_coroutine = asyncio.run_coroutine_threadsafe(self.ps_client.listen(), self.ps_client.loop)
+
+    async def _accept_challenges(self, opponent, n_challenges, packed_team):
+        """Com la de poke-env, però només accepta un repte quan el pot jugar. poke-env l'acceptava igualment
+        i, si ja hi havia max_concurrent_battles partides, el jugador veia un combat que no avançava. I si el
+        repte ja no hi és (l'han retirat), passa al següent en lloc d'esperar un combat que no començarà."""
+        await self.ps_client.logged_in.wait()
+        only = {to_id_str(x) for x in ([opponent] if isinstance(opponent, str) else opponent or [])}
+        started = 0
+        while started < n_challenges:
+            username = to_id_str(await self._challenge_queue.get())
+            if only and username not in only:
+                continue
+            while self._battle_count_queue.full():
+                await asyncio.sleep(0.2)
+            await self.ps_client.accept_challenge(username, packed_team or self.next_team)
+            try:
+                await asyncio.wait_for(self._battle_semaphore.acquire(), self.start_seconds)
+                started += 1
+            except asyncio.TimeoutError:
+                pass
+        await self._battle_count_queue.join()
+
+    async def _handle_battle_message(self, split_messages):
+        await self._watch_player(split_messages)
+        await super()._handle_battle_message(split_messages)
+
+    async def _watch_player(self, split_messages) -> None:
+        """|l|☆Anna: ha marxat del combat (o ha tancat la pàgina); |j|☆Anna: hi ha tornat."""
+        tag = split_messages[0][0][1:]
+        for m in split_messages[1:]:
+            if len(m) < 3 or m[1] not in ("j", "J", "l", "L") or self._finished(tag) or \
+                    to_id_str(m[2]) != to_id_str(self._battles[tag].opponent_username or ""):
+                continue                                      # o és un espectador
+            if m[1] in "lL" and tag not in self._away:
+                self._away[tag] = False
+                asyncio.get_running_loop().create_task(self._timer_if_away(tag))
+            elif m[1] in "jJ" and self._away.pop(tag, False):
+                await self.ps_client.send_message("/timer off", room=tag)
+
+    async def _timer_if_away(self, tag: str) -> None:
+        await asyncio.sleep(self.away_seconds)                # recarregar la pàgina també és marxar i tornar
+        if self._away.get(tag) is False and not self._finished(tag):
+            self._away[tag] = True
+            print(f"\n[{tag}] El jugador ha marxat: si no torna, el temporitzador acabarà la partida.")
+            await self.ps_client.send_message("/timer on", room=tag)
+
+    def _finished(self, tag: str) -> bool:
+        battle = self._battles.get(tag)
+        return battle is None or battle.finished
+
+    def _battle_finished_callback(self, battle) -> None:
+        self._away.pop(battle.battle_tag, None)
+        super()._battle_finished_callback(battle)
+
+
+class ReportMixin(HumanMixin):
     """Salutació i enllaç en començar; en acabar, l'informe per al jugador humà i l'enllaç."""
     reports = True
     open_reports = True
     base_url = LOCAL_URL
+    report_module, report_format = "aprenentatge.informe", FORMAT_NAME      # a VGC, els de vgc/jugar.py
 
     def _init_reports(self) -> None:
         self._pending: list[tuple[subprocess.Popen, threading.Thread]] = []
@@ -184,7 +260,7 @@ class ReportMixin:
             key = ""
         if not key:
             print("\n[Informe] El servidor no té l'extensió del TFG i l'agent no podrà escriure l'enllaç "
-                  "al xat. Tanca el servidor i torna a obrir 1_servidor.bat.")
+                  "al xat. Tanca el servidor i torna'l a engegar amb 1_servidor.bat o 2_jugar_contra_agent.bat.")
             return
         await self._send(f"/tfgagent {key}")
 
@@ -216,7 +292,7 @@ class ReportMixin:
         try:
             code = self._code(battle)
             self._codes.pop(battle.battle_tag, None)
-            _, proc, thread = launch_report(battle, code, self.open_reports)
+            _, proc, thread = launch_report(battle, code, self.open_reports, self.report_module, self.report_format)
             self._pending.append((proc, thread))
             url = report_url(self.base_url, code)
             self._before_leave[battle.battle_tag] = LINK_END.format(url=url)
@@ -238,7 +314,7 @@ class NarratedAgent(ReportMixin, HeuristicAgent):
 
     def _record(self, battle, entry):
         super()._record(battle, entry)
-        narrate(entry)
+        narrate(entry, battle.opponent_username or "Combat")
 
 
 class NarratedValueAgent(ReportMixin, ValueAgent):
@@ -248,11 +324,11 @@ class NarratedValueAgent(ReportMixin, ValueAgent):
 
     def _record(self, battle, entry):
         super()._record(battle, entry)
-        narrate(entry)
+        narrate(entry, battle.opponent_username or "Combat")
 
 
 def make_agent(team: str, kind: str = "valor", report: bool = True, open_report: bool = True,
-               base_url: str | None = None, server_configuration=None, max_concurrent_battles: int = 1):
+               base_url: str | None = None, server_configuration=None, max_concurrent_battles: int = 3):
     """L'agent que juga contra persones. Les dades de cada combat van per battle_tag, així que
     pot jugar-ne uns quants alhora (prova amb jugadors)."""
     rival.use("producte")              # què sol portar cada espècie, també amb les partides de M-D
@@ -269,19 +345,17 @@ def make_agent(team: str, kind: str = "valor", report: bool = True, open_report:
     )
     agent.reports, agent.open_reports = report, open_report
     agent.base_url = base_url or LOCAL_URL
+    agent.connect()
     return agent
 
 
 async def main(team: str, n: int, kind: str = "valor", report: bool = True, open_report: bool = True,
-               base_url: str | None = None) -> None:
-    agent = make_agent(team, kind, report, open_report, base_url)
+               base_url: str | None = None, concurrent: int = 3) -> None:
+    agent = make_agent(team, kind, report, open_report, base_url, max_concurrent_battles=concurrent)
     which = "amb el model" if kind == "valor" else "heurístic"
     if kind == "valor" and agent._model is None:
         which = "amb el model, però sense model entrenat: jugarà com l'heurístic"
-    print(f"TFGAgent ({which}) connectat amb {team}. Repta'l al format {FORMAT_NAME}.")
-    if report:
-        where = "i s'obrirà en aquest ordinador" if open_report else "(no s'obre aquí)"
-        print(f"En acabar cada partida, l'agent deixarà al xat l'enllaç a l'informe {where}.")
+    print(f"TFGAgent ({which}) connectat: juga al format {FORMAT_NAME} amb {team}.")
     await agent.accept_challenges(None, n)
     agent.wait_reports()
 
@@ -297,6 +371,10 @@ if __name__ == "__main__":
     parser.add_argument("--no-obrir", action="store_true", help="fer l'informe però no obrir-lo en aquest ordinador")
     parser.add_argument("--url", help="adreça del servidor web per als enllaços (p. ex. la del túnel); "
                                       "llavors l'informe no s'obre en aquest ordinador")
+    parser.add_argument("--simultanies", type=int, default=3, help="partides alhora com a màxim")
     args = parser.parse_args()
-    asyncio.run(main(args.team, args.battles, args.agent, not args.sense_informe,
-                     not (args.no_obrir or args.url), args.url))
+    try:
+        asyncio.run(main(args.team, args.battles, args.agent, not args.sense_informe,
+                         not (args.no_obrir or args.url), args.url, args.simultanies))
+    except KeyboardInterrupt:
+        pass

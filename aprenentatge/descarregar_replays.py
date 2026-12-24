@@ -35,14 +35,14 @@ BASE = "https://replay.pokemonshowdown.com"
 USER_AGENT = "tfg-pokemon-champions-dataset/0.1 (+https://github.com/rikigarcia16/tfg-pokemon-champions)"
 DATA = Path(__file__).resolve().parent / "dades"
 
-# El TFG treballa només amb individuals (BSS). Format principal: Reg M-D (2-12-2026 a 3-3-2027).
+# Individuals (BSS), el que es baixa si no es diu res. Format principal: Reg M-D (2-12-2026 a 3-3-2027).
 # M-D és M-C sense prohibicions, així que les partides de M-C i M-B continuen sent útils.
 FORMATS = [
     "gen9championsbssregmd",
     "gen9championsbssregmc",
     "gen9championsbssregmb",
 ]
-# Dobles (VGC), per si més endavant s'amplia el TFG: --formats amb aquests noms.
+# Dobles (VGC), per al mode VGC (vgc/README.md): --formats amb aquests noms.
 VGC_FORMATS = [
     "gen9championsvgc2026regmd",
     "gen9championsvgc2026regmdbo3",

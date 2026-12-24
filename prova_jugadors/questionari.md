@@ -17,7 +17,7 @@ totalment d'acord.
 
 ## B. Després de cada partida (pas 5 del protocol)
 
-Partida ☐ 1 ☐ 2 ☐ 3
+Partida ☐ 1 ☐ 2 ☐ 3  ·  Format ☐ individuals (BSS) ☐ dobles (VGC)
 
 1. Per a cada decisió marcada (?!, ? o ??): hi estàs d'acord?
 

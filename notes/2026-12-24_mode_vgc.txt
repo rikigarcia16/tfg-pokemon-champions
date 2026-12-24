@@ -1,0 +1,262 @@
+24-12-2026 · Mode VGC: l'agent i l'informe també juguen a dobles
+
+OBJECTIU
+Fins ara el projecte només jugava a individuals (BSS). VGC és el format oficial de competició de Pokémon:
+dobles, amb quatre Pokémon triats d'un equip de sis. L'objectiu és tenir-hi el mateix que a individuals: un
+agent contra qui jugar des del navegador, un informe de la partida per al jugador i mesures que diguin si
+funcionen. Tot és a la carpeta vgc/ (vgc/README.md en fa el resum).
+
+
+1. PER QUÈ NO N'HI HAVIA PROU D'ADAPTAR EL D'INDIVIDUALS
+--------------------------------------------------------
+A individuals cada jugador té unes vuit opcions per torn, i es poden provar totes contra totes. A dobles
+cada Pokémon en té una dotzena (cada moviment es pot dirigir a un rival o a l'altre) i les dues es trien
+juntes: més de cent parelles per jugador, i més de 10.000 combinacions per torn. A més, moltes jugades
+només tenen sentit pel que fa el company: Follow Me, Fake Out per guanyar un torn, Tailwind, Trick Room...
+Per això el disseny és un altre, semblant al dels programes d'escacs i de go:
+  - un model que diu quines jugades val la pena mirar (la política),
+  - un simulador exacte que les juga (el motor de Showdown),
+  - un model que diu com de bona és cada situació (el model de victòria).
+El simulador d'individuals (aprenentatge/torn.py) és escrit a mà i ràpid. A dobles hauria calgut refer-lo
+quasi sencer, amb moltes més regles, i s'ha preferit fer servir directament el motor. Costa 0,9 ms per torn: en
+un quart de segon juga les 240 combinacions que es miren, i no s'equivoca de regles.
+
+
+2. DADES
+--------
+  - 3.799 repeticions públiques de VGC Reg M-C, que ja eren al dataset de desembre (de M-D gairebé no n'hi
+    ha). En 873 els dos jugadors van ensenyar els fulls d'equip (Open Team Sheets, com als tornejos):
+    d'aquestes se sap tot menys els punts d'estadística.
+  - Els 30 equips de Reg M-D més fets servir el desembre, del full de càlcul públic de Hibiki
+    (@openvgcengine). Són a teams/vgc/, comprovats amb el validador de Showdown.
+  - 9.988 partides de l'agent contra ell mateix amb 20 dels 30 equips (autojoc.py), i 1.000 més amb els altres
+    10, que serveixen per mesurar amb equips que els models no han vist mai.
+Un problema de les repeticions: les juguen pocs comptes. N'hi ha 493, però els cinc que més juguen surten a
+2.064 de les 3.799 partides, i a 525 de les 570 més noves, que són les de prova. Per això tot el que es compta
+(què porta cada espècie) es compta per compte i no per partida, i els models s'han provat també amb comptes
+que no havien vist mai.
+Els cinc juguen a totes hores del dia, fins a 31 partides en una hora: segurament són programes, com els de
+les partides d'individuals. Són bons rivals (uns 1.760 punts de rànquing), però els models aprenen sobretot
+de com juguen ells.
+
+
+3. EL MOTOR DE SHOWDOWN COM A SIMULADOR (motor.js, situacio.py)
+---------------------------------------------------------------
+Per jugar un torn amb el motor cal donar-li la situació sencera: els vuit Pokémon amb vida, millores,
+estats, objectes i moviments, el temps, els camps i els comptadors. El que no es veu del rival se suposa: de
+tots els conjunts que se li coneixen a l'espècie, el més freqüent que encaixa amb el que ja ha ensenyat.
+Comprovació (validar_motor.py): es munten torns de partides reals de fulls oberts, s'hi juguen les mateixes
+accions amb 12 atzars i es compara com queda cada Pokémon.
+  300 partides, 1.372 torns i 9.056 Pokémon comparats:
+    - la vida que queda és dins del que donen els 12 atzars (± 6 punts) el 98,7% de les vegades;
+    - l'error mitjà és de l'1,3% de la vida, i en l'1,3% dels casos passa del 25%;
+    - cauen els mateixos Pokémon en el 97,8% dels casos;
+    - en 4 torns el motor no accepta la jugada: són de Struggle (quan ja no queda cap moviment).
+
+
+4. EL MODEL DE VICTÒRIA (caracteristiques.py, entrenar.py)
+----------------------------------------------------------
+XGBoost amb 101 característiques: vius i vida, millores, estats, camps, quant mal fa cada parella a l'altra,
+quants KO pot fer, qui es mou abans, què aporta el banc... Sense noms de Pokémon: el model no pot aprendre
+«si hi ha X, guanya».
+
+LA TRAMPA. La primera versió donava AUC 0,800 i era massa bona. A cada torn el model rep el que sap qui
+decideix, i un jugador sap quins quatre Pokémon porta. Però a les repeticions els que no surten mai no se
+saben, i hi quedaven marcats com a desconeguts. Que un dels teus Pokémon no hagi de sortir en tota la partida
+vol dir gairebé sempre que guanyes sense necessitar-lo: el model hi veia el futur. Es va descobrir perquè
+una prova que abans passava (dos rivals a punt de caure) va deixar de tenir sentit. Ara els que no surten
+s'omplen amb els que més se solen portar i no hi ha cap marca (situacio.py: que_porta). Una prova ho vigila
+(test_no_es_nota_qui_no_surt_mai).
+
+Resultats, amb el 15% de partides més noves (570, IC 95% per partida):
+                                          model                  vius i vida     guany
+  Repeticions (570 partides, 11.032 situacions)
+    AUC                                   0,791 [0,765, 0,817]   0,758           +0,020 a +0,049
+    log-loss                              0,536 [0,510, 0,566]   0,574           -0,021 a -0,053
+    error de calibratge                   0,021                  0,031
+    AUC als torns 1-2 / 3-5 / 6-9 / 10+   0,61 / 0,74 / 0,86 / 0,89    0,57 / 0,70 / 0,84 / 0,86
+  Autojoc amb equips que no ha vist mai (1.000 partides)
+    AUC                                   0,848 [0,833, 0,863]   0,807           +0,033 a +0,052
+    log-loss                              0,471                  0,533
+«Vius i vida» és el mateix XGBoost amb només els Pokémon que queden i la seva vida.
+El que més pesa: la diferència de vida, qui tomba abans a qui i la diferència de vius.
+
+QUANT AJUDA L'AUTOJOC. S'ha provat amb pesos de 0 a 1 per a les partides de l'agent contra ell mateix:
+  pes de l'autojoc      repeticions (AUC / log-loss)  autojoc, equips nous
+  0 (sense autojoc)     0,804 / 0,522               0,838 / 0,485
+  0,1                   0,801 / 0,525               0,846 / 0,474
+  0,2                   0,798 / 0,528               0,849 / 0,469
+  0,4                   0,793 / 0,534               0,852 / 0,466
+  només autojoc         0,761 / 0,595               0,858 / 0,458
+(Mesurat amb les partides de validació; amb jugadors que no havia vist mai, de 0 a 0,2 no canvia res: 0,790.)
+Es queda amb pes 0,2: perd molt poc amb les repeticions i guanya força amb equips i situacions de M-D, que són
+els que es jugaran. Jugant, la diferència és petita: el model amb autojoc guanya el 52,4% dels combats [48,0,
+56,8] contra el que només ha après de les repeticions, i el 50,2% [46,5, 54,0] amb els equips que cap dels dos
+havia vist (400 combats cada mesura). També s'han provat 12 característiques més (què porta el banc, els
+enfrontaments de tot l'equip): no ajudaven amb jugadors nous i s'han tret.
+
+
+5. LA POLÍTICA (politica.py)
+----------------------------
+Dona una probabilitat a cada opció legal de cada Pokémon. Ha après de les 873 partides de fulls oberts. De
+cada opció mira el que passa si es fa ella sola (ho juga el motor): dany, KO, estats, quant canvia la
+probabilitat de guanyar... Les dues accions es decideixen juntes: la segona es puntua sabent la primera.
+
+COM ES MESURA. La primera mesura deia que encertava la jugada el 51% de les vegades, i era enganyosa per dues
+raons. Els comptes que més juguen eren tant a l'entrenament com a la prova: el model aprenia què fan ells. I
+el «què sol fer aquesta espècie» es calculava comptant també la partida que s'havia d'endevinar. Ara es
+compta sense la partida que toca, i el nombre d'arbres es tria per validació creuada per comptes: cada
+jugador es prediu amb un model que no l'ha vist mai (i compta com a molt 100 tries, perquè cap no pesi massa).
+                                       encerta    entre les tres    log-loss
+  Jugadors que no havia vist mai (90 comptes)
+    la política                        41,0%      76,8%             1,580
+    només el que se sol fer            25,3%      57,1%             1,937
+    a l'atzar                                                       1,972
+  Partides més noves (455), entrenant amb les 417 més antigues
+    la política                        43,3%      78,2%             1,531
+    només el que se sol fer            27,6%      61,3%             1,853
+El que més pesa: quant canvia la probabilitat de guanyar, què se sol fer amb l'espècie i el dany que fa.
+La política corregida juga una mica millor que l'anterior (52,8% [48,8, 56,5] en 400 combats).
+
+
+6. COM DECIDEIX (cervell.py)
+----------------------------
+A cada torn:
+  1. La política tria les 24 jugades més probables meves (i algunes que no són habituals però semblen
+     bones) i les 10 del rival.
+  2. El motor les juga totes contra totes amb el torn «esperat» (tot el que depèn de l'atzar surt com és més
+     probable) i les millors es repeteixen amb atzar de veritat.
+  3. El model de victòria puntua cada final. Surt una taula, i es tria la jugada que dona més contra el que
+     s'espera del rival: meitat la política, meitat l'equilibri de Nash.
+Quan un Pokémon cau es proven tots els que poden entrar. A la vista prèvia es miren les 90 maneres de triar
+quatre Pokémon i els dos que surten, contra les parelles que és més probable que tregui el rival.
+
+Proves d'ajustos (400 combats cadascuna, agent contra agent, amb la cerca reduïda):
+  - Pes de l'equilibri de Nash: 0 i 0,5 són iguals (50,2%); amb 1 (suposar que el rival és perfecte) es
+    guanya només el 39,5%. És el mateix que va passar a individuals: contra jugadors normals, suposar que
+    ho faran perfecte és massa prudent.
+  - Triar amb el model qui entra quan en cau un durant el torn simulat: no canvia res (50,2%). S'ha deixat.
+  - Mirar dos torns endavant en lloc d'un: 49,8% [46,0, 53,5] i tarda més del doble. L'agent en mira un;
+    l'informe, dos (secció 7).
+  - Donar més pes a la política quan dues jugades empaten (0,03 en lloc de 0,01): 48,2% [44,5, 51,8].
+  - Sense cerca (jugar sempre la jugada que la política creu més probable): l'agent amb cerca en guanya el
+    75,5% [69,5, 80,5] (200 combats, amb els ajustos definitius). La cerca és el que més aporta.
+
+
+7. L'INFORME DE PARTIDA (qualitat.py, informe.py, narrador.py, refa.js)
+-----------------------------------------------------------------------
+És la mateixa pàgina que a individuals. Cada decisió és la parella de jugades dels dos Pokémon, comparada amb
+les que tenia sentit fer, només amb el que el jugador sabia en aquell moment. Si el combat s'ha jugat al
+servidor local, es torna a jugar sencer amb la mateixa llavor (refa.js) i se sap què veia i què podia triar
+el jugador a cada torn, encara que el Pokémon caigués abans de moure's.
+
+ELS PUNTS QUE DIU, ES PERDEN DE VERITAT? És la pregunta important, i no es pot respondre jugada a jugada: una
+bona jugada també pot perdre. S'han jutjat les decisions de les 455 partides de fulls oberts més noves, amb
+models que no les havien vist, i s'ha mirat com van acabar. En van sortir 453 partides i 10.143 decisions, cap
+error, i de 7.548 se sap del cert quina jugada es va triar (a dobles, si l'objectiu cau abans, el joc desvia
+el cop i ja no se sap a qui anava). «Es perden de veritat» és el que valia la millor jugada menys el resultat
+de la partida, respecte dels torns en què sí que es tria la millor. IC del 95% comptant cada partida com una
+observació.
+    el simulador diu       decisions    diu, de mitjana    es perden de veritat
+    de 0,5 a 5 punts          1.953           2,4             0,3 ± 1,8
+    de 5 a 10                 1.134           7,3             0,2 ± 3,0
+    de 10 a 20                1.168          13,8             4,6 ± 3,1
+    20 o més                    362          25,4            12,8 ± 5,1
+Fins a 10 punts, el que diu el simulador és soroll; a partir d'aquí, se'n perd una part. És el que s'espera
+quan es tria la millor de moltes opcions valorades amb error: la millor ho és en part per sort.
+
+LA CORRECCIÓ. Dues xifres, ajustades alhora perquè facin versemblants els resultats de les partides:
+  - OPTIMISME: 0,2 (log-odds; surt 0,21 [0,15, 0,28]). El valor de totes les opcions surt una mica alt.
+  - CONFIANCA: 0,4 (surt 0,38 [0,19, 0,56]). De la diferència amb la millor jugada es compta el 40%.
+S'han comparat cinc maneres de corregir-ho amb validació creuada per partides (log-loss, com més baix millor):
+sense corregir 0,5129; comptar-ne una part 0,5090; un llindar i una part 0,5093; un llindar i la resta sencera
+0,5092; no comptar cap diferència 0,5110. S'ha triat la més senzilla de les que encerten més. No es veu cap
+diferència clara per tipus de jugada (canvis, proteccions, estat, atacs), a diferència d'individuals, on
+preparar-se en lloc d'atacar es corregia a part. Corregides, i en partides que l'ajust no ha vist, es marquen
+el 12,7% de les decisions (5 punts o més): l'informe diu que perden 7,4 punts i en perden 6,1 ± 3,6. De 10 o
+més n'hi ha poques (1,2%): 12,7 i 13,3 ± 9,3.
+
+UN TORN O DOS. Mirar també el torn següent encerta més el resultat: log-loss 0,5090 contra 0,5184 (diferència
+-0,0094 ± 0,0033). L'agent no hi guanya combats, però per jutjar les jugades sí que val la pena, i l'informe
+no té pressa: tarda uns 13 segons.
+
+L'ATZAR DEL SIMULADOR gairebé no hi compta: jutjant dues vegades 1.366 decisions amb atzars diferents (mirant
+un torn), els punts perduts tenen una correlació de 0,98 i la diferència és de menys de 2 punts el 90% de les
+vegades. El que falla és el model i el que se suposa del rival, no que es facin pocs assajos.
+
+UN ERROR QUE VA SORTIR EN CORREGIR. Cada moment clau es reparteix entre la teva decisió, la jugada del rival i
+l'atzar. En comptar només una part dels punts perduts, el que faltava anava a parar a la jugada del rival
+encara que hagués fet exactament el que s'esperava. Ara la part del rival és el que canvia entre el que
+s'esperava d'ell i el que va fer. A més, «Bones jugades» compta les que no porten cap marca: abans exigia
+menys de 2 punts, i la pàgina podia dir «2 de 7» quan només en marcava dues.
+
+La precisió mitjana és de 92,5 (93,0 els que guanyen i 92,1 els que perden). No s'ha pogut comprovar que els
+jugadors amb més rànquing en treguin més, com a individuals: les repeticions són de pocs comptes i tots tenen
+un rànquing semblant.
+
+
+8. JUGAR-HI
+-----------
+La primera versió demanava massa coses: obrir dues finestres per ordre, triar un nom, copiar un equip a
+l'editor, buscar l'agent i reptar-lo amb el format bo. Provant-ho, no quedava clar què s'havia de fer. Ara:
+  - 2_jugar_contra_agent.bat ho engega tot (agent/jugar.py): el servidor del joc si no hi és, el servidor web i
+    els dos agents. Tarda uns 17 segons i, en tancar la finestra, s'atura tot.
+  - A la portada hi ha «Juga a individuals» i «Juga a dobles (VGC)»: posen un nom i un equip a l'atzar i la
+    partida comença sola. A /equips, cada equip té el botó «Juga amb aquest equip».
+  - 4_prova_amb_jugadors.bat també ho engega tot, amb els dos agents.
+Provant-ho com un jugador van sortir quatre problemes més, ja arreglats, que també hi eren a individuals:
+  - L'agent acceptava un segon repte encara que no el pogués jugar, i el jugador veia un combat que no avançava.
+    Ara juga fins a tres partides alhora i, si és ple, el repte espera i la pàgina ho diu.
+  - Si el jugador marxava a mitja partida, l'agent es quedava esperant per sempre. Ara, al cap de mig minut posa
+    el temporitzador, i el treu si torna.
+  - Recarregar la pàgina a mitja partida la perdia: el client petava («BattleScene is not defined») perquè
+    obria el combat abans que arribessin els gràfics, i a més el jugador hi tornava amb un altre nom.
+  - Si l'agent es reiniciava a mitja partida, petava en tornar-hi. Ara la segueix on era.
+Al mòbil, la portada s'obria pel menú i no es veien els botons: també arreglat.
+
+
+9. RESULTATS (vgc/banc.py)
+--------------------------
+Combats sense servidor amb el mateix motor. Cada enfrontament de dos equips es juga dos cops, canviant qui
+porta cada equip. Al rival, l'agent no li coneix l'equip.
+  Rival                                             combats   victòries (IC 95%)
+  Aleatori                                            200     99,5% [98,5, 100]
+  Màxima potència (poke-env)                          200     94,0% [90,5, 97,0]
+  SimpleHeuristicsPlayer (poke-env)                   400     90,5% [87,2, 93,5]
+  Ídem, amb els 10 equips que no ha vist cap model    200     88,5% [83,5, 93,0]
+  El mateix agent sense cerca                         200     75,5% [69,5, 80,5]
+Cap jugada refusada en 1.200 combats. Pensa 1,7-2,1 segons per decisió, amb 12 combats alhora. Els bots de
+poke-env són fluixos a dobles, perquè trien cada Pokémon per separat: serveixen per saber que l'agent funciona,
+no per saber fins a quin punt juga bé.
+
+
+10. ERRORS TROBATS PEL CAMÍ
+---------------------------
+  - La trampa del banc (secció 4).
+  - Quan només quedava un Pokémon i era al segon lloc, la consola i l'informe deien la seva jugada amb el nom
+    del que havia caigut («Earth Power de Dragapult»). Ara el lloc buit s'escriu («pass»).
+  - El model de política amb què es comprovava l'informe s'havia entrenat amb algunes de les partides que
+    després servien per comprovar-lo. Ara hi ha una sola data de tall per a tot (entrenar.tall).
+  - Dins de la boca de Dondozo, Tatsugiri no pot fer res (Commander). Si Dondozo queia, la situació que rebia
+    el motor encara l'hi tenia a dins i el torn no es podia jugar. Va sortir en l'autojoc i ja té una prova.
+
+
+11. EL QUE FALTA O NO ES POT ASSEGURAR
+--------------------------------------
+  - Les repeticions són de Reg M-C i de pocs comptes. Què sol portar cada espècie i què sol fer cada jugador
+    surt d'aquí. De M-D, els models només en saben el que han après jugant contra ells mateixos amb 20 dels 30
+    equips. Amb més repeticions de M-D, i de més jugadors, tot plegat milloraria.
+  - Els rivals de les mesures són programes senzills. No hi ha cap mesura contra persones: caldria incloure
+    dobles a la prova amb jugadors (el protocol ja ho preveu).
+  - L'agent mira un torn endavant, i el que no s'ha vist del rival se suposa.
+  - L'informe no jutja quins quatre es porten ni qui entra quan un cau.
+  - La memòria encara no parla de VGC: amplia el que es va acordar amb el tutor, i s'hi ha d'afegir quan ell
+    ho sàpiga.
+
+
+FITXERS
+-------
+vgc/ (codi i vgc/README.md), teams/vgc/ (30 equips), results/vgc/ (mesures), agent/jugar.py i
+2_jugar_contra_agent.bat (engegar-ho tot), agent/play_vs_human.py (HumanMixin), tools/servidor_web.js i
+tools/fer_jugar_html.py (els botons).
+Proves: python -W ignore -m unittest vgc.test_vgc vgc.test_informe

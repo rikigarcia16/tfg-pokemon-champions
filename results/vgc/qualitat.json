@@ -1,0 +1,140 @@
+{
+ "partides": 453,
+ "decisions": 10143,
+ "errors": 0,
+ "jugades_sabudes": 7548,
+ "optimisme": [
+  0.21,
+  0.15,
+  0.28
+ ],
+ "confianca": [
+  0.38,
+  0.19,
+  0.56
+ ],
+ "log_loss": {
+  "dos_torns": 0.509,
+  "un_torn": 0.5184,
+  "diferencia": [
+   -0.0094,
+   0.0033
+  ]
+ },
+ "trams": {
+  "menys de 0,5": {
+   "decisions": 2931,
+   "diu_el_simulador": 0.0,
+   "perdut": [
+    0.0,
+    1.3
+   ]
+  },
+  "0,5-5": {
+   "decisions": 1953,
+   "diu_el_simulador": 2.4,
+   "perdut": [
+    0.3,
+    1.8
+   ]
+  },
+  "5-10": {
+   "decisions": 1134,
+   "diu_el_simulador": 7.3,
+   "perdut": [
+    0.2,
+    3.0
+   ]
+  },
+  "10-20": {
+   "decisions": 1168,
+   "diu_el_simulador": 13.8,
+   "perdut": [
+    4.6,
+    3.1
+   ]
+  },
+  "20 o més": {
+   "decisions": 362,
+   "diu_el_simulador": 25.4,
+   "perdut": [
+    12.8,
+    5.1
+   ]
+  }
+ },
+ "marcades": {
+  "5 punts o més": {
+   "dels_torns": 0.127,
+   "diu": 7.4,
+   "perdut": [
+    6.1,
+    3.6
+   ]
+  },
+  "10 punts o més": {
+   "dels_torns": 0.012,
+   "diu": 12.7,
+   "perdut": [
+    13.3,
+    9.3
+   ]
+  },
+  "15 punts o més": {
+   "dels_torns": 0.002,
+   "diu": 18.2,
+   "perdut": [
+    27.2,
+    27.2
+   ]
+  }
+ },
+ "grafica": {
+  "0-20%": {
+   "torns": 1406,
+   "diu": 7.9,
+   "guanyades": [
+    5.9,
+    2.0
+   ]
+  },
+  "20-40%": {
+   "torns": 1642,
+   "diu": 31.0,
+   "guanyades": [
+    32.3,
+    4.4
+   ]
+  },
+  "40-60%": {
+   "torns": 2862,
+   "diu": 50.3,
+   "guanyades": [
+    48.1,
+    1.3
+   ]
+  },
+  "60-80%": {
+   "torns": 2163,
+   "diu": 68.9,
+   "guanyades": [
+    61.5,
+    3.8
+   ]
+  },
+  "80-100%": {
+   "torns": 2070,
+   "diu": 92.6,
+   "guanyades": [
+    91.1,
+    2.3
+   ]
+  }
+ },
+ "precisio": {
+  "tots": 92.5,
+  "guanyadors": 93.0,
+  "perdedors": 92.1
+ },
+ "bones": 0.869
+}

@@ -1,14 +1,15 @@
 """Prova amb jugadors: engega el servidor web amb una clau d'invitació, opcionalment un túnel
-perquè s'hi pugui entrar des de fora, i l'agent, que deixa a cada jugador l'enllaç al seu informe.
+perquè s'hi pugui entrar des de fora, i els dos agents (individuals i dobles), que deixen a cada
+jugador l'enllaç al seu informe.
 
     python -m agent.prova_jugadors --local      només en aquest ordinador (per provar-ho; també
                                                 sense cap opció)
     python -m agent.prova_jugadors --lan        des d'altres ordinadors de la mateixa xarxa
     python -m agent.prova_jugadors --tunel      des de qualsevol lloc, amb un túnel de Cloudflare
 
-Cal tenir obert 1_servidor.bat (el servidor del joc, al port 8000). Normalment es llança amb
-4_prova_amb_jugadors.bat, que sense opcions fa servir el túnel; per provar el circuit de la
-invitació en aquest ordinador sense cloudflared: 4_prova_amb_jugadors.bat --local.
+Normalment es llança amb 4_prova_amb_jugadors.bat, que sense opcions fa servir el túnel; per provar
+el circuit de la invitació en aquest ordinador sense cloudflared: 4_prova_amb_jugadors.bat --local.
+El servidor del joc (port 8000) també l'engega, si no hi és.
 
 Seguretat:
 - Tot el servidor web (llevat dels informes) demana l'enllaç d'invitació amb la clau, que és
@@ -24,7 +25,6 @@ informat dels participants (vegeu prova_jugadors/).
 from __future__ import annotations
 
 import argparse
-import asyncio
 import re
 import secrets
 import shutil
@@ -33,32 +33,11 @@ import subprocess
 import sys
 import threading
 import time
-from pathlib import Path
 
-from .config import FORMAT_NAME
-from .play_vs_human import WEB_REPORTS, make_agent
+from .jugar import GAME_PORT, ROOT, online, port_open, start_agents, start_game, start_web, stop, supervise, wait_agents
+from .play_vs_human import WEB_REPORTS
 
-ROOT = Path(__file__).resolve().parent.parent
-NODE = ROOT / "tools" / "node-v22.11.0-win-x64" / "node.exe"
-WEB_SERVER = ROOT / "tools" / "servidor_web.js"
 TUNNEL_RE = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
-
-
-def port_open(port: int, host: str = "127.0.0.1", timeout: float = 0.5) -> bool:
-    try:
-        with socket.create_connection((host, port), timeout=timeout):
-            return True
-    except OSError:
-        return False
-
-
-def wait_port(port: int, seconds: float) -> bool:
-    end = time.time() + seconds
-    while time.time() < end:
-        if port_open(port):
-            return True
-        time.sleep(0.2)
-    return False
 
 
 def lan_address() -> str | None:
@@ -74,17 +53,6 @@ def lan_address() -> str | None:
 def find_cloudflared() -> str | None:
     local = ROOT / "tools" / "cloudflared" / "cloudflared.exe"
     return str(local) if local.exists() else shutil.which("cloudflared")
-
-
-def start_web(key: str, lan: bool, port: int) -> subprocess.Popen:
-    node = str(NODE) if NODE.exists() else (shutil.which("node") or "node")
-    cmd = [node, str(WEB_SERVER), "--clau", key, "--port", str(port)] + (["--lan"] if lan else [])
-    proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-    if not wait_port(port, 10):
-        proc.terminate()
-        err = proc.stderr.read() if proc.stderr else ""
-        raise SystemExit(f"No s'ha pogut engegar el servidor web al port {port}. {err.strip()}")
-    return proc
 
 
 def start_tunnel(port: int, seconds: float = 60) -> tuple[subprocess.Popen, str]:
@@ -113,17 +81,8 @@ def start_tunnel(port: int, seconds: float = 60) -> tuple[subprocess.Popen, str]
     return proc, found[0]
 
 
-async def run_agent(base: str, team: str, battles: int, concurrent: int) -> None:
-    agent = make_agent(team, "valor", report=True, open_report=False, base_url=base,
-                       max_concurrent_battles=concurrent)
-    print(f"TFGAgent connectat amb {team}: espera reptes (fins a {concurrent} partides alhora).")
-    await agent.accept_challenges(None, battles)
-    agent.wait_reports()
-
-
 def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
-    ap = argparse.ArgumentParser(description="Prova amb jugadors: servidor web, túnel i agent")
+    ap = argparse.ArgumentParser(description="Prova amb jugadors: servidors, túnel i agents")
     where = ap.add_mutually_exclusive_group()
     where.add_argument("--tunel", action="store_true", help="adreça pública amb un túnel de Cloudflare")
     where.add_argument("--lan", action="store_true", help="accés des de la mateixa xarxa local")
@@ -131,44 +90,50 @@ def main() -> None:
                        help="només en aquest ordinador, per provar-ho (és el que es fa sense cap opció)")
     ap.add_argument("--clau", help="clau d'invitació (per defecte, una de nova)")
     ap.add_argument("--port", type=int, default=8080, help="port del servidor web")
-    ap.add_argument("--team", default="equip_a", help="equip de l'agent (teams/<nom>.txt)")
-    ap.add_argument("--partides", type=int, default=50, help="quantes partides acceptarà l'agent")
-    ap.add_argument("--simultanies", type=int, default=3, help="partides alhora com a màxim")
+    ap.add_argument("--partides", type=int, default=50, help="quantes partides acceptarà cada agent")
+    ap.add_argument("--simultanies", type=int, default=3, help="partides alhora com a màxim, per agent")
     args = ap.parse_args()
 
-    if not port_open(8000):
-        raise SystemExit("El servidor del joc no respon al port 8000: engega abans 1_servidor.bat.")
     if port_open(args.port):
         raise SystemExit(f"El port {args.port} ja és ocupat (potser hi ha obert 2_jugar_contra_agent.bat).")
-    key = args.clau or secrets.token_urlsafe(9)
-    children = [start_web(key, args.lan, args.port)]
+    key, children = args.clau or secrets.token_urlsafe(9), {}
     try:
+        if not port_open(GAME_PORT):
+            print("Engegant el servidor del joc... (el primer cop pot tardar un parell de minuts)")
+            children["servidor del joc"] = start_game()
+        elif here := online():
+            raise SystemExit(f"{' i '.join(sorted(here))} ja juga en una altra finestra. Tanca-la: a la prova, els "
+                             "enllaços als informes han de portar l'adreça de la invitació.")
+        children["servidor web"] = start_web(args.port, key, args.lan)
         if args.tunel:
-            tunnel, base = start_tunnel(args.port)
-            children.append(tunnel)
+            children["túnel"], base = start_tunnel(args.port)
         elif args.lan and lan_address():
             base = f"http://{lan_address()}:{args.port}"
         else:
             base = f"http://localhost:{args.port}"
+        print("Engegant els agents... (uns segons)")
+        agents = start_agents(("TFGAgent", "TFGAgentVGC"), args.partides, args.simultanies, base)
+        children.update(agents)
+        wait_agents(agents)
         invite = f"{base}/?clau={key}"
         WEB_REPORTS.mkdir(parents=True, exist_ok=True)
         (WEB_REPORTS / "convidacio.txt").write_text(invite + "\n", encoding="utf-8")
-        print("\n" + "=" * 72)
+        print("\n" + "=" * 78)
         print("Enllaç d'invitació per als jugadors (també a informes/web/convidacio.txt):\n")
         print(f"    {invite}\n")
-        print(f"Cada jugador tria un nom, carrega un equip ({base}/equips) i repta TFGAgent")
-        print(f"al format {FORMAT_NAME}. L'agent li deixa al xat del combat l'enllaç a l'informe.")
+        print("Cada jugador l'obre i clica «Juga a individuals» o «Juga a dobles (VGC)». En acabar, l'agent li")
+        print("deixa al xat del combat l'enllaç al seu informe.")
         if args.tunel:
             print("L'adreça del túnel canvia cada vegada que s'engega: torna a enviar l'enllaç si cal.")
-        print("Per acabar la prova: Ctrl+C.")
-        print("=" * 72 + "\n")
-        asyncio.run(run_agent(base, args.team, args.partides, args.simultanies))
+        print("Per acabar la prova, tanca aquesta finestra.")
+        print("=" * 78 + "\n")
+        supervise(children)
     except KeyboardInterrupt:
         print("\nProva acabada.")
     finally:
-        for proc in children:
-            proc.terminate()
+        stop(children.values())
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     main()

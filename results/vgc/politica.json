@@ -1,0 +1,114 @@
+{
+ "partides": {
+  "entrena": 417,
+  "prova": 455
+ },
+ "tries": 49812,
+ "comptes": 90,
+ "arbres": 300,
+ "jugadors nous": {
+  "sense saber el company": {
+   "politica": {
+    "n": 27552,
+    "log_loss": 1.58,
+    "log_loss_atzar": 1.972,
+    "encerta": 0.41,
+    "entre_les_tres": 0.768
+   },
+   "només l'ús": {
+    "n": 27552,
+    "log_loss": 1.937,
+    "log_loss_atzar": 1.972,
+    "encerta": 0.253,
+    "entre_les_tres": 0.571
+   }
+  },
+  "sabent el company": {
+   "politica": {
+    "n": 22260,
+    "log_loss": 1.581,
+    "log_loss_atzar": 2.001,
+    "encerta": 0.411,
+    "entre_les_tres": 0.771
+   },
+   "només l'ús": {
+    "n": 22260,
+    "log_loss": 1.962,
+    "log_loss_atzar": 2.001,
+    "encerta": 0.251,
+    "entre_les_tres": 0.561
+   }
+  },
+  "log_loss per arbres": {
+   "50": 1.6233,
+   "100": 1.5968,
+   "150": 1.5886,
+   "200": 1.5838,
+   "250": 1.5819,
+   "300": 1.5804,
+   "350": 1.581,
+   "400": 1.5814,
+   "450": 1.5832,
+   "500": 1.5853,
+   "550": 1.588,
+   "600": 1.5901
+  }
+ },
+ "partides més noves": {
+  "sense saber el company": {
+   "politica": {
+    "n": 17169,
+    "log_loss": 1.531,
+    "log_loss_atzar": 1.944,
+    "encerta": 0.433,
+    "entre_les_tres": 0.782
+   },
+   "només l'ús": {
+    "n": 17169,
+    "log_loss": 1.853,
+    "log_loss_atzar": 1.944,
+    "encerta": 0.276,
+    "entre_les_tres": 0.613
+   }
+  },
+  "sabent el company": {
+   "politica": {
+    "n": 14040,
+    "log_loss": 1.502,
+    "log_loss_atzar": 1.966,
+    "encerta": 0.445,
+    "entre_les_tres": 0.804
+   },
+   "només l'ús": {
+    "n": 14040,
+    "log_loss": 1.859,
+    "log_loss_atzar": 1.966,
+    "encerta": 0.29,
+    "entre_les_tres": 0.611
+   }
+  }
+ },
+ "importancia": {
+  "dv": 0.113,
+  "us_mov": 0.093,
+  "mal_total": 0.085,
+  "us_esp": 0.065,
+  "mal_rel": 0.046,
+  "mal_max": 0.041,
+  "obj_perill": 0.039,
+  "rep": 0.038,
+  "ara": 0.031,
+  "mort_abans": 0.031,
+  "obj_ps": 0.029,
+  "prioritat": 0.028,
+  "rep_max": 0.026,
+  "obj_protegit": 0.025,
+  "rep_company": 0.023,
+  "abans": 0.021,
+  "entra_primer": 0.018,
+  "area": 0.017,
+  "opcions": 0.016,
+  "protegeix": 0.015
+ },
+ "segons": 145.1
+}

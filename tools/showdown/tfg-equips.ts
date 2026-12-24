@@ -1,5 +1,6 @@
 /**
- * TFG Pokémon Champions: extensió del servidor local per als combats de TFGAgent.
+ * TFG Pokémon Champions: extensió del servidor local per als combats de TFGAgent (individuals) i
+ * TFGAgentVGC (dobles).
  *
  * 1. En acabar un combat en què juga TFGAgent, desa els equips i les tries del combat (les dades
  *    que dona el simulador al final: p1team, p2team i inputLog) a logs/tfg/<sala>.json.
@@ -19,7 +20,7 @@
 
 import * as crypto from 'crypto';
 
-const AGENT = 'tfgagent';
+const AGENTS = ['tfgagent', 'tfgagentvgc'];
 const AGENT_KEY = crypto.randomBytes(24).toString('base64url');
 
 // Monitor encara pot no existir mentre es carreguen les extensions: la clau es desa just després.
@@ -31,7 +32,7 @@ setImmediate(() => {
 export const handlers: Chat.Handlers = {
 	onBattleEnd(battle, winner, players) {
 		const data = battle.logData;
-		if (!data || !players.includes(AGENT as ID)) return;
+		if (!data || !players.some(p => AGENTS.includes(p))) return;
 		const file = Monitor.logPath(`tfg/${battle.roomid}.json`);
 		const out = JSON.stringify({
 			roomid: battle.roomid, format: battle.format, players, winner,
@@ -45,7 +46,7 @@ export const commands: Chat.ChatCommands = {
 	tfgagent(target, room, user) {
 		const given = Buffer.from(target.trim());
 		const key = Buffer.from(AGENT_KEY);
-		if (user.id !== AGENT || given.length !== key.length || !crypto.timingSafeEqual(given, key)) {
+		if (!AGENTS.includes(user.id) || given.length !== key.length || !crypto.timingSafeEqual(given, key)) {
 			throw new Chat.ErrorMessage('Clau de TFGAgent incorrecta.');
 		}
 		user.autoconfirmed = user.id;

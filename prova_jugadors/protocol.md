@@ -14,17 +14,20 @@ mesura l'informe.
 
 ## Preparació (el dia de la prova)
 
-1. Obrir `1_servidor.bat` i esperar que el servidor estigui a punt.
-2. Obrir `4_prova_amb_jugadors.bat`. Engega el servidor web amb una clau d'invitació nova, el
-   túnel i l'agent, i escriu l'**enllaç d'invitació** (també a `informes/web/convidacio.txt`).
+1. Obrir `4_prova_amb_jugadors.bat`. Engega els servidors amb una clau d'invitació nova, el túnel i
+   els dos agents, i escriu l'**enllaç d'invitació** (també a `informes/web/convidacio.txt`).
    Sense túnel, només per a la mateixa xarxa: `4_prova_amb_jugadors.bat --lan`.
-3. Provar l'enllaç des del mòbil amb dades mòbils (fora de la xarxa de casa) abans d'enviar-lo.
+2. Provar l'enllaç des del mòbil amb dades mòbils (fora de la xarxa de casa) abans d'enviar-lo.
+3. Decidir amb cada participant si juga a individuals (BSS) o a dobles (VGC): el format que ja juga.
 4. Enviar a cada participant, en privat: l'enllaç d'invitació, el full de consentiment i aquestes
    tres línies d'instruccions (també surten a la portada del client):
-   - tria un nom que no sigui el teu nom real ni el teu usuari d'altres llocs;
-   - carrega el teu equip de BSS Reg M-D o un dels de la pàgina d'equips de prova;
-   - busca TFGAgent i repta'l al format [Gen 9 Champions] BSS Reg M-D.
-5. Assignar a cada participant un codi (P1, P2...) i apuntar quin nom d'usuari fa servir. Aquesta
+   - obre l'enllaç i clica «Juga a individuals» o «Juga a dobles (VGC)»: la partida comença sola, amb un
+     nom provisional i un equip a l'atzar;
+   - si vols triar l'equip, obre la pàgina d'equips de prova i clica «Juga amb aquest equip»; per jugar
+     amb un de teu, segueix «Jugar amb un equip teu» a la portada;
+   - si et canvies el nom, que no sigui el teu nom real ni el teu usuari d'altres llocs.
+5. Assignar a cada participant un codi (P1, P2...) i apuntar quin nom li ha sortit (es manté encara que
+   tanqui la pàgina, si torna amb el mateix navegador). Aquesta
    correspondència es guarda a part (`prova_jugadors/respostes/`, que no es puja a GitHub).
 
 L'adreça del túnel canvia cada vegada que s'engega: si cal tornar-lo a engegar, cal tornar a
@@ -38,8 +41,8 @@ només es prenen notes.
 | Pas | Què es fa | Temps |
 |---|---|---|
 | 1 | Llegir el full de consentiment, resoldre dubtes i acceptar-lo | 5 min |
-| 2 | Entrar amb l'enllaç, triar un nom i carregar l'equip | 5 min |
-| 3 | Partida 1 contra TFGAgent | 5–10 min |
+| 2 | Entrar amb l'enllaç i, si vol, triar l'equip o carregar el seu | 5 min |
+| 3 | Partida 1 contra l'agent (`TFGAgent` o `TFGAgentVGC`) | 5–10 min |
 | 4 | Obrir l'informe (l'enllaç és al xat del combat) i llegir-lo **pensant en veu alta**: què entén, què no, què li sorprèn. No l'ajudo, només prenc notes | 5 min |
 | 5 | Preguntes curtes sobre aquest informe (part B del qüestionari) | 3 min |
 | 6 | Partida 2 (i 3 si hi ha temps), amb els passos 4 i 5 | 10–15 min |
@@ -71,6 +74,8 @@ només es prenen notes.
 
 ## Problemes coneguts
 
+- Si dos participants fan servir el mateix ordinador, cal canviar el nom (el botó de dalt a la dreta)
+  entre l'un i l'altre: el navegador recorda l'últim.
 - El client surt en l'idioma del navegador: les instruccions donen els noms dels botons en anglès
   i en castellà.
 - Algunes imatges de megaevolucions de Champions no surten al client local (es veu una imatge

@@ -537,7 +537,7 @@ def tiles(r: dict) -> str:
     return ('<section class="rajoles" aria-label="Resum">'
             f'<div class="rajola principal"><div class="nom">Precisió</div><div class="valor">{esc(prec)}</div>'
             f'<div class="detall">{esc(" · ".join(prec_ref))}</div></div>'
-            f'<div class="rajola"><div class="nom">Millor opció</div><div class="valor">{esc(best)}</div>'
+            f'<div class="rajola"><div class="nom">{esc(r.get("textos", {}).get("encerts", "Millor opció"))}</div><div class="valor">{esc(best)}</div>'
             f'<div class="detall">{esc(best_ref)}</div></div>'
             f'<div class="rajola"><div class="nom">Decisions marcades</div><div class="valor">{flagged}</div>'
             f'<div class="detall">{esc(marks)}</div></div>'
@@ -655,12 +655,13 @@ def anchor(d: dict) -> str:
 def decisions_section(r: dict) -> str:
     turns = {t["torn"]: t for t in r["torns"]}
     flagged = [d for d in r["decisions"] if d["valoracio"] in SEVERITY]
+    sub = r.get("textos", {}).get("decisions") or (
+        "Cada decisió comparada amb les altres opcions que tenies en aquell torn, mirant dos torns endavant i contra el que "
+        "s'esperava del rival. També hi ha a qui has fet entrar després d'un KO. La sort no hi compta: es jutja l'opció, no el "
+        "resultat. Marques: ?! imprecisió (5 punts de probabilitat menys que la millor opció, o més), ? error (10 o més) i "
+        "?? errada greu (15 o més), com a Lichess.")
     out = ['<section class="targeta" aria-labelledby="t-decisions"><h2 id="t-decisions">Les teves decisions</h2>',
-           '<p class="sub">Cada decisió comparada amb les altres opcions que tenies en aquell torn, mirant dos torns '
-           'endavant i contra el que s\'esperava del rival. També hi ha a qui has fet entrar després d\'un KO. La sort '
-           'no hi compta: es jutja l\'opció, no el resultat. '
-           'Marques: ?! imprecisió (5 punts de probabilitat menys que la millor opció, o més), ? error (10 o més) i '
-           '?? errada greu (15 o més), com a Lichess.</p>']
+           f'<p class="sub">{esc(sub)}</p>']
     if not r["decisions"]:
         out.append("<p>No hi ha cap decisió que es pugui comparar (calen dues opcions o més).</p></section>")
         return "".join(out)
@@ -725,7 +726,8 @@ def turns_section(r: dict) -> str:
             acts.append(f'<span class="s-acc">Rival: <b>{esc(capital(t["accio_rival"]))}</b></span>')
         luck = "".join(f'<span class="triangle {"favor" if s["a_favor"] == me else "contra"}" '
                        f'title="{esc(plain(s["text"], me))}"></span>' for s in t["sort"])
-        luck_sr = (f'<span class="sr">{len(t["sort"])} cops de sort</span>' if t["sort"] else "")
+        luck_sr = (f'<span class="sr">{len(t["sort"])} {"cop" if len(t["sort"]) == 1 else "cops"} de sort</span>'
+                   if t["sort"] else "")
         summary = (f'<summary><span class="s-torn">Torn {t["torn"]}</span>{win}{"".join(acts)}'
                    f'{"".join(badge(d) for d in made if d["valoracio"] in SEVERITY)}{luck}{luck_sr}</summary>')
         body = ['<div class="cos-torn">']
@@ -776,8 +778,10 @@ def team_html(team: list[dict], title: str) -> str:
 
 
 def teams_section(r: dict) -> str:
+    propi = r.get("textos", {}).get("equips")
     return ('<section class="targeta" aria-labelledby="t-equips"><h2 id="t-equips">Equips</h2>'
-            + ('<p class="sub">Els sis de la vista prèvia. Del teu equip, tot el que portaves (el servidor local el '
+            + (f'<p class="sub">{esc(propi)}</p>' if propi else
+               '<p class="sub">Els sis de la vista prèvia. Del teu equip, tot el que portaves (el servidor local el '
                'desa en acabar el combat); del rival, el que s\'ha vist a la partida.</p>' if r.get("equip_complet") else
                '<p class="sub">Els sis de la vista prèvia. Dels Pokémon que han sortit, l\'objecte, l\'habilitat i els '
                'moviments que s\'han vist a la partida.</p>')
@@ -787,6 +791,10 @@ def teams_section(r: dict) -> str:
 
 
 def method_section(r: dict) -> str:
+    propi = r.get("textos", {}).get("metode")            # [(títol, text)] d'un altre mode de joc (vgc/informe.py)
+    if propi:
+        return ('<section class="targeta metode" aria-labelledby="t-metode"><h2 id="t-metode">Com es calcula</h2>'
+                + "".join(f"<p><b>{esc(a)}.</b> {esc(b)}</p>" for a, b in propi) + "</section>")
     ref = r["resum"].get("referencia") or {}
     n = f"{ref['partides']:,}".replace(",", ".") if ref.get("partides") else ""
     validated = (f" Amb {n} partides reals s'ha comprovat que els jugadors amb més rànquing en treuen més, també quan "

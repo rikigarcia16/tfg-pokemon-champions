@@ -3,9 +3,9 @@
     python -m vgc.politica --dades      # refà el dataset (el motor prova cada opció de cada torn)
     python -m vgc.politica              # entrena, mesura i desa el model
 
-A dobles cada Pokémon té una dotzena d'opcions i cada jugador més d'un centenar de parelles
-d'opcions: provar-les totes contra totes les del rival és impossible. La política diu quines val la
-pena mirar i què és probable que faci el rival.
+A dobles, al primer torn cada jugador té unes cent parelles d'opcions: provar-les totes contra
+totes les del rival seria massa lent. La política diu quines val la pena mirar i què és probable
+que faci el rival.
 
 És un model de tria (logit condicional amb XGBoost): puntua cada opció legal d'un Pokémon i les
 puntuacions es converteixen en probabilitats que sumen 1. Ha après de les partides amb els fulls

@@ -9,10 +9,12 @@ funcionen. Tot és a la carpeta vgc/ (vgc/README.md en fa el resum).
 
 1. PER QUÈ NO N'HI HAVIA PROU D'ADAPTAR EL D'INDIVIDUALS
 --------------------------------------------------------
-A individuals cada jugador té unes vuit opcions per torn, i es poden provar totes contra totes. A dobles
-cada Pokémon en té una dotzena (cada moviment es pot dirigir a un rival o a l'altre) i les dues es trien
-juntes: més de cent parelles per jugador, i més de 10.000 combinacions per torn. A més, moltes jugades
-només tenen sentit pel que fa el company: Follow Me, Fake Out per guanyar un torn, Tailwind, Trick Room...
+A individuals cada jugador té com a molt deu opcions per torn (quatre moviments, amb megaevolució o sense, i
+dos canvis), i es poden provar totes contra totes. A dobles cada moviment es pot dirigir a un rival o a
+l'altre, i les jugades dels dos Pokémon es trien juntes. Al primer torn són unes 110 parelles per jugador i
+unes 13.000 combinacions amb les del rival. Després n'hi ha menys, perquè van caient Pokémon: comptant tots
+els torns, 47 parelles i unes 2.000 combinacions (medianes de 60 partides reals). A més, moltes jugades només
+tenen sentit pel que fa el company: Follow Me, Fake Out per guanyar un torn, Tailwind, Trick Room...
 Per això el disseny és un altre, semblant al dels programes d'escacs i de go:
   - un model que diu quines jugades val la pena mirar (la política),
   - un simulador exacte que les juga (el motor de Showdown),
@@ -250,8 +252,8 @@ no per saber fins a quin punt juga bé.
     dobles a la prova amb jugadors (el protocol ja ho preveu).
   - L'agent mira un torn endavant, i el que no s'ha vist del rival se suposa.
   - L'informe no jutja quins quatre es porten ni qui entra quan un cau.
-  - La memòria encara no parla de VGC: amplia el que es va acordar amb el tutor, i s'hi ha d'afegir quan ell
-    ho sàpiga.
+  - La memòria encara no explica el mode VGC. El tutor va deixar triar el format al novembre, i li semblava bé
+    fer dobles si facilitava les dades i els experiments. Falta parlar amb ell de quin pes ha de tenir al TFG.
 
 
 FITXERS

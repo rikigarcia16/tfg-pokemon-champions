@@ -27,8 +27,9 @@ d'equip oberts (els dos jugadors s'ensenyen l'equip, com als tornejos).
 
 ## Com decideix l'agent
 
-A cada torn cada jugador tria alhora què fan els seus dos Pokémon: són més de cent parelles de
-jugades per costat, i no es poden provar totes contra totes. L'agent (`cervell.py`) ho fa en quatre passos:
+A cada torn cada jugador tria alhora què fan els seus dos Pokémon. Al primer torn són unes cent parelles de
+jugades per costat, més de 10.000 combinacions, i provar-les totes seria massa lent. L'agent (`cervell.py`) ho
+fa en quatre passos:
 
 1. **La política** (`politica.py`) diu quines jugades faria un bon jugador i amb quina probabilitat. Se'n
    miren les 24 més probables de l'agent, més les que semblen bones tot i no ser habituals, i les
